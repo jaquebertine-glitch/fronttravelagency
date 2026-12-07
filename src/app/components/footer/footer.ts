@@ -2,6 +2,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { CatalogService } from '../../services/catalog.service';
 import { I18n } from '../../i18n/i18n.service';
+import { MOTION_DIRECTIVES } from '../../motion/motion.directives';
 
 interface FooterLink {
   label: string; // clé i18n ou texte déjà traduit selon `raw`
@@ -18,7 +19,7 @@ interface FooterColumn {
 
 @Component({
   selector: 'app-footer',
-  imports: [RouterLink],
+  imports: [RouterLink, ...MOTION_DIRECTIVES],
   templateUrl: './footer.html',
 })
 export class Footer {

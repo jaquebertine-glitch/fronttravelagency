@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 import Swiper from 'swiper';
 import { Autoplay, EffectCoverflow, EffectFade, Navigation, Pagination } from 'swiper/modules';
 import { I18n, LText, T } from '../../i18n/i18n.service';
+import { MOTION_DIRECTIVES } from '../../motion/motion.directives';
 import { ApiService, toApiError } from '../../services/api.service';
 
 interface Destination {
@@ -33,7 +34,7 @@ interface Slide {
 
 @Component({
   selector: 'app-home',
-  imports: [RouterLink],
+  imports: [RouterLink, MOTION_DIRECTIVES],
   templateUrl: './home.html',
 })
 export class Home implements AfterViewInit, OnDestroy {

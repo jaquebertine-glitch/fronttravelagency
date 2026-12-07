@@ -1,17 +1,17 @@
 <section class="page-hero page-hero--small">
-  <div class="container">
+  <div class="container" motionInView="fade-down">
     <span class="page-hero__breadcrumb"><a routerLink="/">{{ t('nav.home') }}</a> / {{ t('bk.crumb') }}</span>
   </div>
 </section>
 
 <section class="section details">
   <div class="container">
-    <h1 class="tours__title bk__title">{{ t('bk.title') }}</h1>
-    <p class="bk__subtitle">{{ t('bk.subtitle') }}</p>
+    <h1 class="tours__title bk__title" motionInView="fade-up">{{ t('bk.title') }}</h1>
+    <p class="bk__subtitle" motionInView="fade-up" [motionDelay]="0.06">{{ t('bk.subtitle') }}</p>
 
     @if (done()) {
       <!--==================== CONFIRMATION ====================-->
-      <div class="bk__done">
+      <div class="bk__done" motionInView="zoom">
         <i class="ri-checkbox-circle-line bk__done-icon"></i>
         <h2 class="details__heading">{{ t('bk.done.title') }}</h2>
         <p>{{ t('bk.done.text') }} <b>{{ reference() }}</b></p>
@@ -85,13 +85,13 @@
                 <input type="search" class="booking__field bk__search" [placeholder]="t('bk.search')" [attr.aria-label]="t('bk.search')" [value]="query()" (input)="onQuery($event)">
                 <div class="tours__chips">
                   @for (c of chips(); track c.slug) {
-                    <button type="button" class="tours__chip" [class.active-chip]="filter() === c.slug" (click)="filter.set(c.slug)">{{ c.label ? l(c.label) : t(c.key) }}</button>
+                    <button type="button" class="tours__chip" motionInteractive="button" [class.active-chip]="filter() === c.slug" (click)="filter.set(c.slug)">{{ c.label ? l(c.label) : t(c.key) }}</button>
                   }
                 </div>
 
-                <div class="bk__cards" role="radiogroup" [attr.aria-label]="t('bk.activity')">
+                <div class="bk__cards" role="radiogroup" [attr.aria-label]="t('bk.activity')" motionStagger [motionStaggerDelay]="0.05">
                   @for (i of visibleItems(); track i.slug) {
-                    <button type="button" class="bk__card" role="radio" [id]="'bk-card-' + i.slug" [class.selected]="i.slug === itemSlug()"
+                    <button type="button" class="bk__card" motionInteractive="card" role="radio" [id]="'bk-card-' + i.slug" [class.selected]="i.slug === itemSlug()"
                             [attr.aria-checked]="i.slug === itemSlug()" (click)="pickItem(i.slug)">
                       <span class="bk__card-media">
                         <img [src]="i.image" [alt]="l(i.name)" class="bk__card-img">
@@ -117,10 +117,10 @@
               @if (hasPrivate()) {
                 <span class="booking__label">{{ t('bk.formula') }}</span>
                 <div class="booking__slots">
-                  <button type="button" class="booking__slot" [class.active-slot]="!isPrivate()" (click)="isPrivate.set(false)">
+                  <button type="button" class="booking__slot" motionInteractive="button" [class.active-slot]="!isPrivate()" (click)="isPrivate.set(false)">
                     {{ t('book.shared') }} · {{ priceText(item()?.price) }}
                   </button>
-                  <button type="button" class="booking__slot" [class.active-slot]="isPrivate()" (click)="isPrivate.set(true)">
+                  <button type="button" class="booking__slot" motionInteractive="button" [class.active-slot]="isPrivate()" (click)="isPrivate.set(true)">
                     {{ t('book.private') }} · {{ priceText(item()?.privatePrice) }}
                   </button>
                 </div>
@@ -210,17 +210,17 @@
           }
 
           <div class="bk__nav">
-            @if (step() > 1) { <button type="button" class="button button--light bk__ghost" (click)="back()">{{ t('bk.back') }}</button> }
+            @if (step() > 1) { <button type="button" class="button button--light bk__ghost" motionInteractive="button" (click)="back()">{{ t('bk.back') }}</button> }
             @if (step() < 3) {
-              <button type="button" class="button" (click)="next()">{{ t('bk.next') }}</button>
+              <button type="button" class="button" motionInteractive="button" (click)="next()">{{ t('bk.next') }}</button>
             } @else {
-              <button type="button" class="button" [disabled]="submitting()" (click)="confirm()">{{ submitting() ? t('bk.sending') : t('bk.confirm') }}</button>
+              <button type="button" class="button" motionInteractive="button" [disabled]="submitting()" (click)="confirm()">{{ submitting() ? t('bk.sending') : t('bk.confirm') }}</button>
             }
           </div>
         </div>
 
         <!--==================== RESUME ====================-->
-        <aside class="booking">
+        <aside class="booking" motionInView="fade-left" [motionDelay]="0.1">
           <span class="booking__from">{{ t('bk.sum.title') }}</span>
           @if (item(); as it) {
             <h2 class="bk__sum-name">{{ l(it.name) }}</h2>

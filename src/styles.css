@@ -818,3 +818,19 @@ body.dark-theme .bk__alert { background-color: hsl(0, 30%, 20%); color: hsl(0, 8
 /* Champ piège anti-robot : hors écran, jamais affiché */
 .hp { position: absolute !important; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 
+/*=============== BARRE DE PROGRESSION MOTION ===============*/
+.motion-scroll-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 200;
+  background-color: var(--first-color);
+  pointer-events: none;
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+@media (prefers-reduced-motion: reduce) {
+  .motion-scroll-bar { display: none; }
+}

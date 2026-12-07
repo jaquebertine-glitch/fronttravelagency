@@ -1,10 +1,11 @@
 import { Component, computed, inject, input, linkedSignal, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { I18n } from '../../i18n/i18n.service';
+import { MOTION_DIRECTIVES } from '../../motion/motion.directives';
 
 @Component({
   selector: 'app-booking',
-  imports: [RouterLink],
+  imports: [RouterLink, MOTION_DIRECTIVES],
   templateUrl: './booking.html',
 })
 export class Booking {

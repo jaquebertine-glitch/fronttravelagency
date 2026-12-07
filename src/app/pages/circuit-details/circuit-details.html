@@ -1,6 +1,6 @@
 @if (circuit(); as c) {
   <section class="page-hero page-hero--small">
-    <div class="container">
+    <div class="container" motionInView="fade-down">
       <span class="page-hero__breadcrumb">
         <a routerLink="/">{{ t('nav.home') }}</a> / <a routerLink="/circuits">{{ t('tours.crumb') }}</a> / {{ l(c.name) }}
       </span>
@@ -10,10 +10,10 @@
   <section class="section details">
     <div class="container">
       <div class="gallery">
-        <div class="gallery__main"><img [src]="mainImage()" [alt]="l(c.name)" class="gallery__main-img"></div>
-        <div class="gallery__thumbs">
+        <div class="gallery__main" motionInView="zoom"><img [src]="mainImage()" [alt]="l(c.name)" class="gallery__main-img"></div>
+        <div class="gallery__thumbs" motionStagger [motionStaggerDelay]="0.06">
           @for (img of c.gallery; track img) {
-            <button type="button" class="gallery__thumb" [class.active-thumb]="mainImage() === img"
+            <button type="button" class="gallery__thumb" motionInteractive="button" [class.active-thumb]="mainImage() === img"
                     [attr.aria-label]="t('det.photo', { name: l(c.name) })" (click)="mainImage.set(img)">
               <img [src]="img" alt="">
             </button>
@@ -27,7 +27,7 @@
           <h1 class="details__title details__title--spaced">{{ l(c.name) }}</h1>
           <p class="details__description">{{ l(c.description) }}</p>
 
-          <div class="details__info">
+          <div class="details__info" motionStagger [motionStaggerDelay]="0.06">
             @for (f of c.facts; track $index) {
               <div class="details__info-card"><span class="details__info-label">{{ l(f.label) }}</span><span class="details__info-value">{{ l(f.value) }}</span></div>
             }
@@ -49,8 +49,8 @@
           </div>
           <div class="route__map">{{ t('det.map') }}</div>
 
-          <h2 class="details__heading">{{ t('det.program') }}</h2>
-          <div class="itinerary">
+          <h2 class="details__heading" motionInView="fade-up">{{ t('det.program') }}</h2>
+          <div class="itinerary" motionStagger [motionStaggerDelay]="0.07">
             @for (s of c.itinerary; track $index) {
               <div class="itinerary__item">
                 <span class="itinerary__day">{{ t('det.dayPrefix') }}{{ $index + 1 }}</span>
@@ -88,10 +88,10 @@
 
   @if (others().length) {
   <section class="related section">
-    <h2 class="section__title">{{ t('det.otherCircuits') }}</h2>
-    <div class="related__container container grid">
+    <h2 class="section__title" motionInView="fade-up">{{ t('det.otherCircuits') }}</h2>
+    <div class="related__container container grid" motionStagger [motionStaggerDelay]="0.07">
       @for (o of others(); track o.slug) {
-        <a [routerLink]="['/circuits', o.slug]" class="related__card">
+        <a [routerLink]="['/circuits', o.slug]" class="related__card" motionInteractive="card">
           <img [src]="o.image" [alt]="l(o.name)" class="related__img">
           <div class="related__data">
             <h3 class="related__title">{{ l(o.name) }}</h3>

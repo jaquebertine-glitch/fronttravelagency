@@ -1,6 +1,6 @@
 <!--==================== PAGE HERO ====================-->
 <section class="page-hero">
-  <div class="container">
+  <div class="container" motionStagger [motionStaggerDelay]="0.08">
     <span class="page-hero__breadcrumb"><a routerLink="/">{{ t('nav.home') }}</a> / {{ t('tours.crumb') }}</span>
     <h1 class="page-hero__title">{{ t('tours.h1a') }} <b>{{ t('tours.h1b') }}</b></h1>
     <p class="page-hero__description">{{ t('tours.heroDesc') }}</p>
@@ -15,22 +15,22 @@
     }
 
     <div class="tours__tabs" role="tablist">
-      <button type="button" class="tours__tab" role="tab" [class.active-tab]="activeTab() === 'circuits'"
+      <button type="button" class="tours__tab" role="tab" motionInteractive="button" [class.active-tab]="activeTab() === 'circuits'"
               [attr.aria-selected]="activeTab() === 'circuits'" (click)="go('circuits')">{{ t('tab.circuits') }}</button>
-      <button type="button" class="tours__tab" role="tab" [class.active-tab]="activeTab() === 'excursions'"
+      <button type="button" class="tours__tab" role="tab" motionInteractive="button" [class.active-tab]="activeTab() === 'excursions'"
               [attr.aria-selected]="activeTab() === 'excursions'" (click)="go('excursions')">{{ t('tab.excursions') }}</button>
     </div>
 
     <!-- Circuits -->
     <div class="tours__block" id="circuits">
-      <div class="tours__head">
+      <div class="tours__head" motionInView="fade-up">
         <h2 class="tours__title">{{ t('circuits.t1') }} <br> {{ t('circuits.t2') }}</h2>
         <p class="tours__subtitle">{{ t('circuits.sub') }}</p>
       </div>
 
-      <div class="circuits">
+      <div class="circuits" motionStagger [motionStaggerDelay]="0.07">
         @for (c of circuits(); track c.slug) {
-          <article class="circuit">
+          <article class="circuit" motionInteractive="card">
             <img [src]="c.image" [alt]="l(c.name)" class="circuit__img">
             <div class="circuit__body">
               <span class="circuit__eyebrow">{{ t('circuit.eyebrow', { n: c.days }) }}</span>
@@ -55,21 +55,21 @@
 
     <!-- Excursions -->
     <div class="tours__block tours__block--excursions" id="excursions">
-      <div class="tours__head">
+      <div class="tours__head" motionInView="fade-up">
         <h2 class="tours__title">{{ t('exc.t1') }} <br> {{ t('exc.t2') }}</h2>
         <p class="tours__subtitle">{{ t('exc.sub') }}</p>
       </div>
 
       <div class="tours__chips">
-        <button type="button" class="tours__chip" [class.active-chip]="selected() === 'all'" (click)="select('all')">{{ t('chips.all') }}</button>
+        <button type="button" class="tours__chip" motionInteractive="button" [class.active-chip]="selected() === 'all'" (click)="select('all')">{{ t('chips.all') }}</button>
         @for (c of categories(); track c.slug) {
-          <button type="button" class="tours__chip" [class.active-chip]="selected() === c.slug" (click)="select(c.slug)">{{ l(c.label) }}</button>
+          <button type="button" class="tours__chip" motionInteractive="button" [class.active-chip]="selected() === c.slug" (click)="select(c.slug)">{{ l(c.label) }}</button>
         }
       </div>
 
-      <div class="excursions">
+      <div class="excursions" motionStagger [motionStaggerDelay]="0.055">
         @for (e of filtered(); track e.slug) {
-          <article class="excursion">
+          <article class="excursion" motionInteractive="card">
             <div class="excursion__media">
               <img [src]="e.image" [alt]="l(e.name)" class="excursion__img">
               <span class="excursion__badge">{{ t('dur.' + e.duration) }}</span>
@@ -95,10 +95,10 @@
 <!--==================== CTA ====================-->
 <section class="cta section" id="contact">
   <div class="container">
-    <div class="cta__box">
+    <div class="cta__box" motionInView="zoom">
       <h2 class="section__title cta__title">{{ t('cta.t1') }} <br> {{ t('cta.t2') }}</h2>
       <p class="cta__description">{{ t('cta.desc') }}</p>
-      <a routerLink="/contact" class="button button--light">{{ t('cta.button') }}</a>
+      <a routerLink="/contact" class="button button--light" motionInteractive="button">{{ t('cta.button') }}</a>
     </div>
   </div>
 </section>

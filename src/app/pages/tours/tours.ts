@@ -3,12 +3,13 @@ import { RouterLink } from '@angular/router';
 import { inCategory } from '../../data/tours.data';
 import { CatalogService } from '../../services/catalog.service';
 import { I18n, LText } from '../../i18n/i18n.service';
+import { MOTION_DIRECTIVES } from '../../motion/motion.directives';
 
 type TabName = 'circuits' | 'excursions';
 
 @Component({
   selector: 'app-tours',
-  imports: [RouterLink],
+  imports: [RouterLink, MOTION_DIRECTIVES],
   templateUrl: './tours.html',
 })
 export class Tours {
