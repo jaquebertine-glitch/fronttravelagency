@@ -1,0 +1,31 @@
+<div class="adm">
+  <aside class="adm__side" [class.open]="menuOpen()">
+    <a routerLink="/admin" class="adm__brand">Lotus Holidays <small>Administration</small></a>
+
+    <nav class="adm__nav" aria-label="Menu d'administration">
+      @for (item of nav; track item.path) {
+        <a [routerLink]="['/admin', item.path]" routerLinkActive="active" class="adm__nav-link" (click)="menuOpen.set(false)">
+          <i [class]="item.icon"></i> {{ item.label }}
+        </a>
+      }
+    </nav>
+
+    <div class="adm__side-foot">
+      <a routerLink="/" class="adm__nav-link"><i class="ri-external-link-line"></i> Voir le site</a>
+      @if (auth.user(); as user) {
+        <span class="adm__user">{{ user.email }}</span>
+      }
+      <button type="button" class="adm__nav-link adm__logout" (click)="logout()"><i class="ri-logout-box-r-line"></i> Déconnexion</button>
+    </div>
+  </aside>
+
+  <div class="adm__main">
+    <header class="adm__topbar">
+      <button type="button" class="adm__burger" aria-label="Ouvrir le menu" (click)="menuOpen.set(!menuOpen())"><i class="ri-menu-line"></i></button>
+      <span class="adm__topbar-title">Administration</span>
+    </header>
+    <main class="adm__content">
+      <router-outlet />
+    </main>
+  </div>
+</div>

@@ -1,0 +1,94 @@
+<h1 class="adm__title">Réservations</h1>
+
+@if (message()) { <p class="adm__toast" role="status">{{ message() }}</p> }
+
+<div class="adm__filters">
+  <div class="tours__chips">
+    <button type="button" class="tours__chip" [class.active-chip]="status() === ''" (click)="setStatus('')">Toutes</button>
+    @for (s of statuses; track s) {
+      <button type="button" class="tours__chip" [class.active-chip]="status() === s" (click)="setStatus(s)">{{ labels[s] }}</button>
+    }
+  </div>
+
+  <div class="adm__filter-row">
+    <input type="search" class="booking__field" placeholder="Rechercher (référence, nom, e-mail, téléphone)" aria-label="Rechercher" [value]="search()" (input)="onSearch($event)">
+    <label class="adm__inline">Du <input type="date" class="booking__field" [value]="from()" (change)="onDate('from', $event)"></label>
+    <label class="adm__inline">au <input type="date" class="booking__field" [value]="to()" (change)="onDate('to', $event)"></label>
+    <select class="booking__field" aria-label="Tri" (change)="onSort($event)">
+      <option value="created_at" [selected]="sort() === 'created_at'">Plus récentes d’abord</option>
+      <option value="travel_date" [selected]="sort() === 'travel_date'">Date du voyage</option>
+    </select>
+  </div>
+</div>
+
+@if (error()) {
+  <p class="bk__alert" role="alert">Impossible de charger les réservations.</p>
+} @else {
+  <div class="adm__layout" [class.has-drawer]="selected()">
+    <section class="adm__card">
+      <div class="adm__table-wrap">
+        <table class="adm__table adm__table--click">
+          <thead>
+            <tr><th>Référence</th><th>Client</th><th>Activité</th><th>Voyage</th><th>Pers.</th><th>Total</th><th>Statut</th></tr>
+          </thead>
+          <tbody>
+            @for (b of items(); track b.id) {
+              <tr [class.selected]="selected()?.id === b.id" (click)="open(b)" tabindex="0" (keydown.enter)="open(b)">
+                <td><strong>{{ b.reference }}</strong><br><small class="adm__muted">{{ b.created_at | date: 'dd/MM/yyyy HH:mm' }}</small></td>
+                <td>{{ b.customer.first_name }} {{ b.customer.last_name }}<br><small class="adm__muted">{{ b.customer.email }}</small></td>
+                <td>{{ b.activity.name }}@if (b.formula === 'private') { <span class="adm__tag">Privé</span> }</td>
+                <td>{{ b.travel_date | date: 'dd/MM/yyyy' }}@if (b.slot) { <br><small class="adm__muted">{{ b.slot }}</small> }</td>
+                <td>{{ b.travellers }}</td>
+                <td>{{ eur(b.total) }}</td>
+                <td><span class="adm__badge adm__badge--{{ b.status }}">{{ labels[b.status] }}</span></td>
+              </tr>
+            } @empty {
+              <tr><td colspan="7" class="adm__muted">{{ loading() ? 'Chargement…' : 'Aucune réservation.' }}</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <adm-pagination [page]="page()" [lastPage]="lastPage()" [total]="total()" (pageChange)="goTo($event)" />
+    </section>
+
+    @if (selected(); as b) {
+      <aside class="adm__drawer" aria-label="Détail de la réservation">
+        <div class="adm__card-head">
+          <h2 class="adm__subtitle">{{ b.reference }}</h2>
+          <button type="button" class="adm__icon-btn" aria-label="Fermer" (click)="close()"><i class="ri-close-line"></i></button>
+        </div>
+        <span class="adm__badge adm__badge--{{ b.status }}">{{ labels[b.status] }}</span>
+
+        <dl class="adm__dl">
+          <div><dt>Activité</dt><dd>{{ b.activity.name }}</dd></div>
+          <div><dt>Formule</dt><dd>{{ b.formula === 'private' ? 'Privé (groupe)' : 'Standard (par personne)' }}</dd></div>
+          <div><dt>Date</dt><dd>{{ b.travel_date | date: 'dd/MM/yyyy' }}@if (b.slot) { · {{ b.slot }} }</dd></div>
+          <div><dt>Voyageurs</dt><dd>{{ b.travellers }}</dd></div>
+          <div><dt>Prix</dt><dd>{{ eur(b.unit_price) }} · total {{ eur(b.total) }}</dd></div>
+          <div><dt>Client</dt><dd>{{ b.customer.first_name }} {{ b.customer.last_name }}</dd></div>
+          <div><dt>Contact</dt><dd><a [href]="'mailto:' + b.customer.email" class="details__link">{{ b.customer.email }}</a><br><a [href]="'tel:' + b.customer.phone" class="details__link">{{ b.customer.phone }}</a></dd></div>
+          <div><dt>Prise en charge</dt><dd>{{ b.customer.hotel }}</dd></div>
+          @if (b.notes) { <div><dt>Remarques</dt><dd>{{ b.notes }}</dd></div> }
+          <div><dt>Langue</dt><dd>{{ b.locale === 'en' ? 'Anglais' : 'Français' }}</dd></div>
+        </dl>
+
+        <h3 class="adm__subtitle">Changer le statut</h3>
+        <select class="booking__field" aria-label="Nouveau statut" (change)="newStatus.set($any($event.target).value)">
+          @for (s of statuses; track s) { <option [value]="s" [selected]="newStatus() === s">{{ labels[s] }}</option> }
+        </select>
+        <textarea class="booking__field bk__textarea" rows="3" placeholder="Note interne ou message au client (ex. heure de prise en charge)" [value]="note()" (input)="note.set($any($event.target).value)"></textarea>
+        <label class="bk__check">
+          <input type="checkbox" [checked]="notify()" (change)="notify.set(!notify())">
+          <span>Prévenir le client par e-mail (confirmation ou annulation)</span>
+        </label>
+
+        @if (failure()) { <p class="bk__alert" role="alert">{{ failure() }}</p> }
+
+        <div class="bk__nav">
+          <button type="button" class="button" [disabled]="saving()" (click)="save()">{{ saving() ? 'Enregistrement…' : 'Enregistrer' }}</button>
+          <button type="button" class="button adm__btn-danger" (click)="remove()">Supprimer</button>
+        </div>
+      </aside>
+    }
+  </div>
+}

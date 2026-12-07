@@ -1,0 +1,43 @@
+<aside class="booking">
+  <span class="booking__from">{{ t('book.from') }}</span>
+  <div class="booking__price">{{ i18n.price(current()) }} @if (current() !== undefined) { <span>{{ isPrivate() ? t('book.perGroup') : t('book.perPerson') }}</span> }</div>
+  @if (priceNote()) { <p class="booking__pricenote">{{ priceNote() }}</p> }
+
+  @if (privatePrice() !== undefined) {
+    <span class="booking__label">{{ t('book.format') }}</span>
+    <div class="booking__slots">
+      <button type="button" class="booking__slot" [class.active-slot]="!isPrivate()" (click)="isPrivate.set(false)">{{ t('book.shared') }}</button>
+      <button type="button" class="booking__slot" [class.active-slot]="isPrivate()" (click)="isPrivate.set(true)">{{ t('book.private') }}</button>
+    </div>
+  }
+
+  <label class="booking__label" for="booking-date">{{ dateLabel() }}</label>
+  <input id="booking-date" type="date" class="booking__field" [value]="date()" (input)="onDate($event)">
+
+  @if (slots().length) {
+    <span class="booking__label">{{ t('book.time') }}</span>
+    <div class="booking__slots">
+      @for (s of slots(); track s) {
+        <button type="button" class="booking__slot" [class.active-slot]="slot() === s" (click)="slot.set(s)">{{ s }}</button>
+      }
+    </div>
+  }
+
+  <label class="booking__label" for="booking-guests">{{ t('book.guests') }}</label>
+  <select id="booking-guests" class="booking__field" (change)="onGuests($event)">
+    @for (n of guestOptions; track n) {
+      <option [value]="n" [selected]="n === guests()">{{ t(n > 1 ? 'book.guestMany' : 'book.guestOne', { n: n }) }}</option>
+    }
+  </select>
+
+  <div class="booking__total"><span>{{ t('book.total') }}</span><span>{{ total() }}</span></div>
+
+  @if (slug()) {
+    <a [routerLink]="['/booking', slug()]" [queryParams]="queryParams()" class="button booking__button">{{ t('book.button') }}</a>
+  } @else {
+    <a [href]="mailto()" class="button booking__button">{{ t('book.button') }}</a>
+  }
+  @if (note()) {
+    <p class="booking__note">{{ note() }}</p>
+  }
+</aside>

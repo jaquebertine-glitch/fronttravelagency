@@ -1,0 +1,81 @@
+import { Component, HostListener, computed, effect, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Meta, Title } from '@angular/platform-browser';
+import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
+import { filter } from 'rxjs';
+import { Header } from './components/header/header';
+import { Footer } from './components/footer/footer';
+import { I18n } from './i18n/i18n.service';
+
+@Component({
+  selector: 'app-root',
+  imports: [Header, Footer, RouterOutlet],
+  templateUrl: './app.html',
+})
+export class App {
+  private readonly i18n = inject(I18n);
+  private readonly title = inject(Title);
+  private readonly meta = inject(Meta);
+  protected readonly t = this.i18n.t;
+
+  protected readonly showScrollUp = signal(false);
+  private readonly path = signal('/');
+  /** Le back-office a sa propre mise en page (sans header ni footer du site) */
+  protected readonly isAdmin = computed(() => this.path().startsWith('/admin'));
+
+  constructor() {
+    // Si une photo distante ne charge pas, on affiche l'image de remplacement locale
+    document.addEventListener(
+      'error',
+      (e) => {
+        const el = e.target;
+        if (el instanceof HTMLImageElement && !el.dataset['fallback'] && el.src.startsWith('http')) {
+          el.dataset['fallback'] = '1';
+          el.src = 'img/fallback.svg';
+        }
+      },
+      true,
+    );
+
+    inject(Router)
+      .events.pipe(filter((e) => e instanceof NavigationEnd), takeUntilDestroyed())
+      .subscribe((e) => {
+        const path = e.urlAfterRedirects.split(/[?#]/)[0];
+        this.path.set(path);
+        // Les pages internes passent sous le header : pas de marge sur le body
+        document.body.classList.toggle('page-inner', path !== '/');
+      });
+
+    // Titre de l'onglet selon la page et la langue
+    effect(() => {
+      const p = this.path();
+      this.meta.updateTag({ name: 'robots', content: p.startsWith('/admin') ? 'noindex, nofollow' : 'index, follow' });
+      if (p.startsWith('/admin')) {
+        this.title.setTitle('Administration | Lotus Holidays');
+        return;
+      }
+      const key =
+        p === '/'
+          ? 'title.home'
+          : p.startsWith('/circuits/')
+            ? 'title.circuit'
+            : p.startsWith('/contact')
+              ? 'title.contact'
+              : p.startsWith('/booking')
+              ? 'title.booking'
+              : p.startsWith('/excursions/')
+              ? 'title.excursion'
+              : 'title.tours';
+      this.title.setTitle(this.t(key));
+    });
+  }
+
+  @HostListener('window:scroll')
+  onScroll(): void {
+    this.showScrollUp.set(window.scrollY >= 460);
+  }
+
+  protected scrollUp(): void {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+}

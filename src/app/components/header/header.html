@@ -1,0 +1,64 @@
+<header class="header" [class.scroll-header]="scrolled()">
+  <nav class="nav container">
+    <a routerLink="/" class="nav__logo" aria-label="Lotus Holidays">
+      @if (logoOk()) {
+        <img src="img/logo.jpg" alt="Lotus Holidays" class="nav__logo-img" data-fallback="skip" (error)="logoOk.set(false)">
+      } @else {
+        Lotus Holidays
+      }
+    </a>
+
+    <div class="nav__menu" [class.show-menu]="menuOpen()">
+      <ul class="nav__list">
+        @for (link of links; track link.key) {
+          <li class="nav__item">
+            <a
+              [routerLink]="link.path"
+              [fragment]="link.fragment"
+              class="nav__link"
+              [routerLinkActive]="link.fragment ? '' : 'active-link'"
+              [routerLinkActiveOptions]="{ exact: !!link.exact }"
+              (click)="closeMenu()"
+              >{{ t(link.key) }}</a
+            >
+          </li>
+        }
+      </ul>
+
+      <div class="nav__dark">
+        <div class="nav__lang" role="group" [attr.aria-label]="t('aria.language')">
+          @for (lg of langs; track lg.code) {
+            <button
+              type="button"
+              class="nav__lang-btn"
+              [class.active-lang]="i18n.lang() === lg.code"
+              [attr.aria-label]="lg.label"
+              [attr.aria-pressed]="i18n.lang() === lg.code"
+              (click)="i18n.setLang(lg.code)"
+            >
+              <img [src]="lg.flag" [alt]="lg.label">
+            </button>
+          }
+        </div>
+
+        <span class="change-theme-name">{{ dark() ? t('theme.light') : t('theme.dark') }}</span>
+        <button
+          type="button"
+          class="change-theme"
+          [attr.aria-label]="dark() ? t('aria.themeLight') : t('aria.themeDark')"
+          (click)="toggleTheme()"
+        >
+          <i [class]="dark() ? 'ri-sun-line' : 'ri-moon-line'"></i>
+        </button>
+      </div>
+
+      <button type="button" class="nav__close" [attr.aria-label]="t('aria.closeMenu')" (click)="closeMenu()">
+        <i class="ri-close-line"></i>
+      </button>
+    </div>
+
+    <button type="button" class="nav__toggle" [attr.aria-label]="t('aria.openMenu')" (click)="toggleMenu()">
+      <i class="ri-function-line"></i>
+    </button>
+  </nav>
+</header>

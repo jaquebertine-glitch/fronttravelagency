@@ -1,0 +1,69 @@
+<div class="adm__head">
+  <h1 class="adm__title">Catégories</h1>
+  <button type="button" class="button" (click)="add()"><i class="ri-add-line"></i> Nouvelle catégorie</button>
+</div>
+
+@if (message()) { <p class="adm__toast" role="status">{{ message() }}</p> }
+
+@if (editing() !== null) {
+  <section class="adm__card">
+    <h2 class="adm__subtitle">{{ editing() === 0 ? 'Nouvelle catégorie' : 'Modifier la catégorie' }}</h2>
+
+    @if (problems().length) {
+      <div class="bk__alert" role="alert"><ul class="adm__errors">@for (p of problems(); track $index) { <li>{{ p }}</li> }</ul></div>
+    }
+
+    <div class="adm__grid-2">
+      <div>
+        <label class="booking__label" for="c-fr">Nom (français)</label>
+        <input id="c-fr" type="text" class="booking__field" [value]="fr()" (input)="onFr($event)">
+      </div>
+      <div>
+        <label class="booking__label" for="c-en">Nom (anglais)</label>
+        <input id="c-en" type="text" class="booking__field" [value]="en()" (input)="en.set($any($event.target).value)">
+      </div>
+      <div>
+        <label class="booking__label" for="c-slug">Identifiant (slug)</label>
+        <input id="c-slug" type="text" class="booking__field" [value]="slug()" (input)="slug.set($any($event.target).value)">
+      </div>
+      <div>
+        <label class="booking__label" for="c-order">Ordre</label>
+        <input id="c-order" type="number" min="0" class="booking__field" [value]="order()" (input)="order.set($any($event.target).value)">
+      </div>
+    </div>
+
+    <div class="bk__nav">
+      <button type="button" class="button" (click)="save()">Enregistrer</button>
+      <button type="button" class="button button--light bk__ghost" (click)="cancel()">Annuler</button>
+    </div>
+  </section>
+}
+
+@if (error()) {
+  <p class="bk__alert" role="alert">Impossible de charger les catégories.</p>
+} @else {
+  <section class="adm__card">
+    <div class="adm__table-wrap">
+      <table class="adm__table">
+        <thead><tr><th>Ordre</th><th>Français</th><th>Anglais</th><th>Identifiant</th><th>Activités</th><th></th></tr></thead>
+        <tbody>
+          @for (c of items(); track c.id) {
+            <tr>
+              <td>{{ c.sort_order }}</td>
+              <td><strong>{{ c.label.fr }}</strong></td>
+              <td>{{ c.label.en }}</td>
+              <td><small class="adm__muted">{{ c.slug }}</small></td>
+              <td>{{ c.activities_count ?? 0 }}</td>
+              <td class="adm__row-actions">
+                <button type="button" class="adm__icon-btn" aria-label="Modifier" (click)="edit(c)"><i class="ri-edit-line"></i></button>
+                <button type="button" class="adm__icon-btn adm__icon-btn--danger" aria-label="Supprimer" (click)="remove(c)"><i class="ri-delete-bin-line"></i></button>
+              </td>
+            </tr>
+          } @empty {
+            <tr><td colspan="6" class="adm__muted">{{ loading() ? 'Chargement…' : 'Aucune catégorie.' }}</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+}

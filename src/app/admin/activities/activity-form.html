@@ -1,0 +1,172 @@
+<div class="adm__head">
+  <h1 class="adm__title">{{ editing() ? 'Modifier l’activité' : 'Nouvelle activité' }}</h1>
+  <a routerLink="/admin/activities" class="details__link">← Retour à la liste</a>
+</div>
+
+@if (loading()) {
+  <p class="adm__muted">Chargement…</p>
+} @else if (loadFailed()) {
+  <p class="bk__alert" role="alert">Impossible de charger l’activité.</p>
+} @else {
+  @if (errors().length) {
+    <div class="bk__alert" role="alert">
+      <ul class="adm__errors">
+        @for (e of errors(); track $index) { <li>{{ e }}</li> }
+      </ul>
+    </div>
+  }
+
+  <form class="adm__form" (submit)="$event.preventDefault(); submit()" novalidate>
+    <!-- Informations générales -->
+    <section class="adm__card">
+      <h2 class="adm__subtitle">Informations générales</h2>
+
+      <span class="booking__label">Type</span>
+      <div class="booking__slots">
+        <button type="button" class="booking__slot" [class.active-slot]="!isCircuit()" [disabled]="editing()" (click)="setType('excursion')">Excursion</button>
+        <button type="button" class="booking__slot" [class.active-slot]="isCircuit()" [disabled]="editing()" (click)="setType('circuit')">Circuit</button>
+      </div>
+
+      <adm-bilingual label="Nom" [required]="true" [value]="form().name" (valueChange)="setName($event)" />
+
+      <label class="booking__label" for="f-slug">Identifiant dans l’adresse (slug) <b class="adm__req">*</b></label>
+      <input id="f-slug" type="text" class="booking__field" [value]="form().slug" (input)="setStr('slug', $event)">
+
+      <adm-bilingual label="Description" [required]="true" [multiline]="true" [rows]="5" [value]="form().description" (valueChange)="patch({ description: $event })" />
+
+      @if (!isCircuit()) {
+        <adm-bilingual label="Lieu" [value]="form().place" (valueChange)="patch({ place: $event })" />
+      } @else {
+        <adm-bilingual label="Type de circuit (Terre, Mer, Tout compris…)" [value]="form().tag" (valueChange)="patch({ tag: $event })" />
+      }
+    </section>
+
+    <!-- Tarifs et horaires -->
+    <section class="adm__card">
+      <h2 class="adm__subtitle">Tarifs et horaires</h2>
+
+      <div class="adm__grid-2">
+        <div>
+          <label class="booking__label" for="f-price">Prix par personne (€)</label>
+          <input id="f-price" type="number" min="0" step="1" class="booking__field" [value]="form().price" (input)="setStr('price', $event)">
+        </div>
+        @if (!isCircuit()) {
+          <div>
+            <label class="booking__label" for="f-private">Prix de la formule privée, pour le groupe (€)</label>
+            <input id="f-private" type="number" min="0" step="1" class="booking__field" [value]="form().privatePrice" (input)="setStr('privatePrice', $event)">
+          </div>
+        }
+      </div>
+      <p class="adm__hint">Laissez vide pour afficher « Sur demande ».</p>
+
+      <adm-bilingual label="Précision sur le tarif (ex. tarif relevé pour le 5 décembre)" [value]="form().priceNote" (valueChange)="patch({ priceNote: $event })" />
+
+      @if (!isCircuit()) {
+        <div class="adm__grid-3">
+          <div>
+            <label class="booking__label" for="f-duration">Durée</label>
+            <select id="f-duration" class="booking__field" (change)="setStr('duration', $event)">
+              <option value="half" [selected]="form().duration === 'half'">Demi-journée</option>
+              <option value="full" [selected]="form().duration === 'full'">Journée</option>
+            </select>
+          </div>
+          <div>
+            <label class="booking__label" for="f-kind">Type de sortie</label>
+            <select id="f-kind" class="booking__field" (change)="setStr('kind', $event)">
+              <option value="mer" [selected]="form().kind === 'mer'">En mer</option>
+              <option value="terre" [selected]="form().kind === 'terre'">Sur terre</option>
+            </select>
+          </div>
+          <div>
+            <label class="booking__label" for="f-slots">Horaires de départ</label>
+            <input id="f-slots" type="text" class="booking__field" placeholder="09:00, 14:00" [value]="form().slots" (input)="setStr('slots', $event)">
+          </div>
+        </div>
+        <p class="adm__hint">Sans horaire, le site propose 09:00 et 14:00 (demi-journée) ou 08:30 (journée).</p>
+      } @else {
+        <label class="booking__label" for="f-days">Nombre de jours</label>
+        <input id="f-days" type="number" min="1" max="30" class="booking__field" [value]="form().days" (input)="setStr('days', $event)">
+      }
+    </section>
+
+    <!-- Catégories -->
+    @if (!isCircuit()) {
+      <section class="adm__card">
+        <h2 class="adm__subtitle">Catégories</h2>
+        <div class="adm__checks">
+          @for (c of categories(); track c.slug) {
+            <label class="bk__check">
+              <input type="checkbox" [checked]="form().categories.includes(c.slug)" (change)="toggleCategory(c.slug)">
+              <span>{{ c.label.fr }}</span>
+            </label>
+          }
+        </div>
+        <p class="adm__hint">« Activités exclusives » se remplit automatiquement quand une formule privée existe.</p>
+
+        @if (form().categories.length > 1) {
+          <label class="booking__label" for="f-primary">Catégorie principale</label>
+          <select id="f-primary" class="booking__field" (change)="setStr('primary', $event)">
+            @for (slug of form().categories; track slug) {
+              <option [value]="slug" [selected]="form().primary === slug">{{ slug }}</option>
+            }
+          </select>
+        }
+      </section>
+    }
+
+    <!-- Photos -->
+    <section class="adm__card">
+      <h2 class="adm__subtitle">Photos</h2>
+
+      <label class="booking__label" for="f-image">Photo principale (adresse)</label>
+      <input id="f-image" type="text" class="booking__field" placeholder="https://…" [value]="form().image" (input)="setStr('image', $event)">
+
+      <div class="adm__upload">
+        <label class="button bk__ghost adm__btn-sm">
+          {{ uploading() ? 'Envoi…' : 'Envoyer une photo' }}
+          <input type="file" accept="image/jpeg,image/png,image/webp" hidden (change)="upload($event)">
+        </label>
+        @if (form().image) { <img [src]="form().image" alt="Aperçu" class="adm__preview"> }
+      </div>
+
+      @if (isCircuit()) {
+        <label class="booking__label" for="f-gallery">Galerie (une adresse par ligne)</label>
+        <textarea id="f-gallery" class="booking__field bk__textarea" rows="4" [value]="form().gallery" (input)="setStr('gallery', $event)"></textarea>
+      }
+    </section>
+
+    <!-- Contenu -->
+    <section class="adm__card">
+      <h2 class="adm__subtitle">Contenu de la fiche</h2>
+
+      @if (isCircuit()) {
+        <adm-list-editor label="Étapes du trajet" addLabel="Ajouter une étape" [fields]="textField" [items]="form().route" (itemsChange)="patch({ route: $event })" />
+      }
+      <adm-list-editor label="Informations clés (durée, départ, rendez-vous…)" addLabel="Ajouter une information" [fields]="factFields" [items]="form().facts" (itemsChange)="patch({ facts: $event })" />
+      <adm-list-editor label="Points forts" addLabel="Ajouter un point fort" [fields]="textField" [items]="form().highlights" (itemsChange)="patch({ highlights: $event })" />
+      <adm-list-editor [label]="isCircuit() ? 'Programme jour par jour' : 'Programme'" addLabel="Ajouter une étape" [fields]="stopFields" [items]="form().stops" (itemsChange)="patch({ stops: $event })" />
+      <adm-list-editor label="Inclus" addLabel="Ajouter" [fields]="textField" [items]="form().included" (itemsChange)="patch({ included: $event })" />
+      <adm-list-editor label="Non inclus" addLabel="Ajouter" [fields]="textField" [items]="form().excluded" (itemsChange)="patch({ excluded: $event })" />
+      <adm-list-editor label="Bon à savoir" addLabel="Ajouter" [fields]="textField" [items]="form().notes" (itemsChange)="patch({ notes: $event })" />
+      @if (!isCircuit()) {
+        <adm-list-editor label="À apporter" addLabel="Ajouter" [fields]="textField" [items]="form().bring" (itemsChange)="patch({ bring: $event })" />
+      }
+    </section>
+
+    <!-- Publication -->
+    <section class="adm__card">
+      <h2 class="adm__subtitle">Publication</h2>
+      <label class="bk__check">
+        <input type="checkbox" [checked]="form().isActive" (change)="patch({ isActive: !form().isActive })">
+        <span>Afficher cette activité sur le site</span>
+      </label>
+      <label class="booking__label" for="f-sort">Ordre d’affichage</label>
+      <input id="f-sort" type="number" min="0" class="booking__field adm__narrow" [value]="form().sortOrder" (input)="setStr('sortOrder', $event)">
+    </section>
+
+    <div class="adm__sticky-bar">
+      <a routerLink="/admin/activities" class="button button--light bk__ghost">Annuler</a>
+      <button type="submit" class="button" [disabled]="saving()">{{ saving() ? 'Enregistrement…' : 'Enregistrer' }}</button>
+    </div>
+  </form>
+}

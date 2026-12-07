@@ -1,0 +1,241 @@
+<section class="page-hero page-hero--small">
+  <div class="container">
+    <span class="page-hero__breadcrumb"><a routerLink="/">{{ t('nav.home') }}</a> / {{ t('bk.crumb') }}</span>
+  </div>
+</section>
+
+<section class="section details">
+  <div class="container">
+    <h1 class="tours__title bk__title">{{ t('bk.title') }}</h1>
+    <p class="bk__subtitle">{{ t('bk.subtitle') }}</p>
+
+    @if (done()) {
+      <!--==================== CONFIRMATION ====================-->
+      <div class="bk__done">
+        <i class="ri-checkbox-circle-line bk__done-icon"></i>
+        <h2 class="details__heading">{{ t('bk.done.title') }}</h2>
+        <p>{{ t('bk.done.text') }} <b>{{ reference() }}</b></p>
+        @if (result(); as r) {
+          @if (r.total !== null) { <p class="bk__done-total">{{ t('bk.done.total') }} : <b>{{ priceText(r.total) }}</b></p> }
+        }
+        <div class="bk__nav bk__nav--center">
+          <button type="button" class="button button--light bk__ghost" (click)="restart()">{{ t('bk.done.new') }}</button>
+        </div>
+      </div>
+    } @else {
+      <ol class="bk__steps">
+        @for (n of [1, 2, 3]; track n) {
+          <li class="bk__step" [class.active]="step() === n" [class.past]="step() > n">
+            <span class="bk__step-num">{{ n }}</span> {{ t('bk.step' + n) }}
+          </li>
+        }
+      </ol>
+
+      <div class="details__layout">
+        <div class="bk__main">
+          @switch (step()) {
+            @case (1) {
+              <!--==================== ETAPE 1 ====================-->
+              <span class="booking__label">{{ t('bk.activity') }}</span>
+
+              @if (item(); as it) {
+                @if (!choosing()) {
+                  <!-- Activité choisie (ex. demandée depuis la liste) -->
+                  <article class="bk__chosen">
+                    <div class="bk__card bk__card--static selected">
+                      <span class="bk__card-media">
+                        <img [src]="it.image" [alt]="l(it.name)" class="bk__card-img">
+                        <span class="excursion__badge">{{ t(it.badge.key, { n: it.badge.n ?? 0 }) }}</span>
+                      </span>
+                      <span class="bk__card-body">
+                        <span class="bk__card-kicker">{{ t('bk.chosen') }}</span>
+                        <span class="bk__card-title">{{ l(it.name) }}</span>
+                        <span class="bk__card-place">{{ l(it.place) }}</span>
+                        <span class="bk__card-price">
+                          @if (it.price !== undefined) { {{ t('price.from') }} }{{ priceText(it.price) }}
+                          @if (it.privatePrice !== undefined) { <span class="bk__card-tag">{{ t('book.private') }}</span> }
+                        </span>
+                      </span>
+                    </div>
+                    <div class="bk__detail">
+                      <p class="bk__detail-text">{{ l(it.description) }}</p>
+                      <div class="bk__detail-facts">
+                        @for (f of it.facts.slice(0, 4); track $index) {
+                          <div><span class="details__info-label">{{ l(f.label) }}</span><span class="details__info-value">{{ l(f.value) }}</span></div>
+                        }
+                      </div>
+                      @if (it.highlights.length) {
+                        <div class="included">
+                          @for (h of it.highlights.slice(0, 3); track $index) { <div class="included__item"><i class="ri-check-line"></i> {{ l(h) }}</div> }
+                        </div>
+                      }
+                      @if (it.notes.length) {
+                        <p class="bk__detail-note"><i class="ri-information-line"></i> {{ l(it.notes[0]) }}</p>
+                      }
+                      <div class="bk__detail-actions">
+                        <button type="button" class="button button--light bk__ghost" (click)="changeItem()">{{ t('bk.change') }}</button>
+                        <a [routerLink]="[it.kind === 'circuit' ? '/circuits' : '/excursions', it.slug]" class="details__link">{{ t('bk.view') }}</a>
+                      </div>
+                    </div>
+                  </article>
+                }
+              }
+
+              @if (choosing()) {
+                <input type="search" class="booking__field bk__search" [placeholder]="t('bk.search')" [attr.aria-label]="t('bk.search')" [value]="query()" (input)="onQuery($event)">
+                <div class="tours__chips">
+                  @for (c of chips(); track c.slug) {
+                    <button type="button" class="tours__chip" [class.active-chip]="filter() === c.slug" (click)="filter.set(c.slug)">{{ c.label ? l(c.label) : t(c.key) }}</button>
+                  }
+                </div>
+
+                <div class="bk__cards" role="radiogroup" [attr.aria-label]="t('bk.activity')">
+                  @for (i of visibleItems(); track i.slug) {
+                    <button type="button" class="bk__card" role="radio" [id]="'bk-card-' + i.slug" [class.selected]="i.slug === itemSlug()"
+                            [attr.aria-checked]="i.slug === itemSlug()" (click)="pickItem(i.slug)">
+                      <span class="bk__card-media">
+                        <img [src]="i.image" [alt]="l(i.name)" class="bk__card-img">
+                        <span class="excursion__badge">{{ t(i.badge.key, { n: i.badge.n ?? 0 }) }}</span>
+                        @if (i.slug === itemSlug()) { <span class="bk__card-check" [attr.aria-label]="t('bk.selected')"><i class="ri-check-line"></i></span> }
+                      </span>
+                      <span class="bk__card-body">
+                        <span class="bk__card-title">{{ l(i.name) }}</span>
+                        <span class="bk__card-place">{{ l(i.place) }}</span>
+                        <span class="bk__card-price">
+                          @if (i.price !== undefined) { {{ t('price.from') }} }{{ priceText(i.price) }}
+                          @if (i.privatePrice !== undefined) { <span class="bk__card-tag">{{ t('book.private') }}</span> }
+                        </span>
+                      </span>
+                    </button>
+                  } @empty {
+                    <p class="bk__sum-empty">{{ t('exc.empty') }}</p>
+                  }
+                </div>
+              }
+              @if (tried()[1] && errors1().activity) { <p class="bk__error">{{ t('bk.err.activity') }}</p> }
+
+              @if (hasPrivate()) {
+                <span class="booking__label">{{ t('bk.formula') }}</span>
+                <div class="booking__slots">
+                  <button type="button" class="booking__slot" [class.active-slot]="!isPrivate()" (click)="isPrivate.set(false)">
+                    {{ t('book.shared') }} · {{ priceText(item()?.price) }}
+                  </button>
+                  <button type="button" class="booking__slot" [class.active-slot]="isPrivate()" (click)="isPrivate.set(true)">
+                    {{ t('book.private') }} · {{ priceText(item()?.privatePrice) }}
+                  </button>
+                </div>
+              }
+
+              <label class="booking__label" for="bk-date">{{ t('bk.date') }}</label>
+              <input id="bk-date" type="date" class="booking__field" [min]="today" [value]="dateValue()" (input)="setDate($event)">
+              @if (tried()[1] && errors1().date) { <p class="bk__error">{{ t('bk.err.date') }}</p> }
+
+              @if (item()?.slots?.length) {
+                <span class="booking__label">{{ t('bk.time') }}</span>
+                <div class="booking__slots">
+                  @for (s of item()?.slots; track s) {
+                    <button type="button" class="booking__slot" [class.active-slot]="slotValue() === s" (click)="slotValue.set(s)">{{ s }}</button>
+                  }
+                </div>
+              }
+
+              <span class="booking__label">{{ t('bk.travellers') }}</span>
+              <div class="bk__counter">
+                <button type="button" class="bk__counter-btn" [attr.aria-label]="t('bk.less')" [disabled]="travellers() <= 1" (click)="setTravellers(-1)"><i class="ri-subtract-line"></i></button>
+                <span class="bk__counter-value" aria-live="polite">{{ travellers() }}</span>
+                <button type="button" class="bk__counter-btn" [attr.aria-label]="t('bk.more')" [disabled]="travellers() >= 12" (click)="setTravellers(1)"><i class="ri-add-line"></i></button>
+              </div>
+            }
+
+            @case (2) {
+              <!--==================== ETAPE 2 ====================-->
+              <div class="bk__row">
+                <div>
+                  <label class="booking__label" for="bk-first">{{ t('bk.first') }}</label>
+                  <input id="bk-first" type="text" class="booking__field" autocomplete="given-name" [value]="details().first" (input)="setField('first', $event)">
+                  @if (tried()[2] && errors2().first) { <p class="bk__error">{{ t('bk.err.required') }}</p> }
+                </div>
+                <div>
+                  <label class="booking__label" for="bk-last">{{ t('bk.last') }}</label>
+                  <input id="bk-last" type="text" class="booking__field" autocomplete="family-name" [value]="details().last" (input)="setField('last', $event)">
+                  @if (tried()[2] && errors2().last) { <p class="bk__error">{{ t('bk.err.required') }}</p> }
+                </div>
+              </div>
+              <div class="bk__row">
+                <div>
+                  <label class="booking__label" for="bk-email">{{ t('bk.email') }}</label>
+                  <input id="bk-email" type="email" class="booking__field" autocomplete="email" [value]="details().email" (input)="setField('email', $event)">
+                  @if (tried()[2] && errors2().email) { <p class="bk__error">{{ t('bk.err.email') }}</p> }
+                </div>
+                <div>
+                  <label class="booking__label" for="bk-phone">{{ t('bk.phone') }}</label>
+                  <input id="bk-phone" type="tel" class="booking__field" autocomplete="tel" [value]="details().phone" (input)="setField('phone', $event)">
+                  @if (tried()[2] && errors2().phone) { <p class="bk__error">{{ t('bk.err.phone') }}</p> }
+                </div>
+              </div>
+              <label class="booking__label" for="bk-hotel">{{ t('bk.hotel') }}</label>
+              <input id="bk-hotel" type="text" class="booking__field" [value]="details().hotel" (input)="setField('hotel', $event)">
+              @if (tried()[2] && errors2().hotel) { <p class="bk__error">{{ t('bk.err.required') }}</p> }
+
+              <label class="booking__label" for="bk-notes">{{ t('bk.notes') }}</label>
+              <textarea id="bk-notes" class="booking__field bk__textarea" rows="4" [value]="details().notes" (input)="setField('notes', $event)"></textarea>
+            }
+
+            @case (3) {
+              <!--==================== ETAPE 3 ====================-->
+              <h2 class="details__heading">{{ t('bk.review') }}</h2>
+              <dl class="bk__review">
+                <div><dt>{{ t('bk.activity') }}</dt><dd>{{ item() ? l(item()!.name) : '' }}</dd></div>
+                @if (hasPrivate()) { <div><dt>{{ t('bk.formula') }}</dt><dd>{{ usePrivate() ? t('book.private') : t('book.shared') }}</dd></div> }
+                <div><dt>{{ t('bk.date') }}</dt><dd>{{ dateValue() }}</dd></div>
+                @if (slotValue()) { <div><dt>{{ t('bk.time') }}</dt><dd>{{ slotValue() }}</dd></div> }
+                <div><dt>{{ t('bk.travellers') }}</dt><dd>{{ travellers() }}</dd></div>
+                <div><dt>{{ t('bk.mail.contact') }}</dt><dd>{{ details().first }} {{ details().last }} · {{ details().email }} · {{ details().phone }}</dd></div>
+                <div><dt>{{ t('bk.mail.pickup') }}</dt><dd>{{ details().hotel }}</dd></div>
+                @if (details().notes.trim()) { <div><dt>{{ t('bk.mail.notes') }}</dt><dd>{{ details().notes }}</dd></div> }
+              </dl>
+              <label class="bk__check">
+                <input type="checkbox" [checked]="accepted()" (change)="accepted.set(!accepted())">
+                <span>{{ t('bk.terms') }}</span>
+              </label>
+              @if (tried()[3] && !accepted()) { <p class="bk__error">{{ t('bk.err.terms') }}</p> }
+            }
+          }
+
+          @if (submitError()) {
+            <p class="bk__alert" role="alert">
+              {{ t('bk.err.' + submitError()) }}
+              @if (submitError() !== 'validation') { <a [href]="mailto()" class="details__link">{{ t('bk.err.mail') }}</a> }
+            </p>
+          }
+
+          <div class="bk__nav">
+            @if (step() > 1) { <button type="button" class="button button--light bk__ghost" (click)="back()">{{ t('bk.back') }}</button> }
+            @if (step() < 3) {
+              <button type="button" class="button" (click)="next()">{{ t('bk.next') }}</button>
+            } @else {
+              <button type="button" class="button" [disabled]="submitting()" (click)="confirm()">{{ submitting() ? t('bk.sending') : t('bk.confirm') }}</button>
+            }
+          </div>
+        </div>
+
+        <!--==================== RESUME ====================-->
+        <aside class="booking">
+          <span class="booking__from">{{ t('bk.sum.title') }}</span>
+          @if (item(); as it) {
+            <h2 class="bk__sum-name">{{ l(it.name) }}</h2>
+            <div class="bk__sum-row"><span>{{ t('bk.sum.price') }}</span><span>{{ priceText(unitPrice()) }}</span></div>
+            @if (breakdown()) { <div class="bk__sum-row bk__sum-row--muted"><span></span><span>{{ breakdown() }}</span></div> }
+            <div class="bk__sum-row"><span>{{ t('bk.sum.travellers') }}</span><span>{{ travellers() }}</span></div>
+            @if (dateValue()) { <div class="bk__sum-row"><span>{{ t('bk.date') }}</span><span>{{ dateValue() }}</span></div> }
+            <div class="booking__total"><span>{{ t('book.total') }}</span><span>{{ priceText(total()) }}</span></div>
+            <p class="booking__note">{{ usePrivate() ? t('bk.sum.privateNote') : (unitPrice() === undefined ? t('bk.sum.onRequest') : '') }}</p>
+          } @else {
+            <p class="bk__sum-empty">{{ t('bk.sum.empty') }}</p>
+          }
+          <p class="booking__note">{{ t('bk.sum.note') }}</p>
+        </aside>
+      </div>
+    }
+  </div>
+</section>

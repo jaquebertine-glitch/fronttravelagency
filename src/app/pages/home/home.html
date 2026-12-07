@@ -1,0 +1,197 @@
+<!--==================== HOME (slider) ====================-->
+<section class="home" id="home" [attr.aria-label]="t('hero.label')">
+  <div class="home__slider swiper" #heroSwiper>
+    <div class="swiper-wrapper">
+      @for (sl of slides; track sl.image; let i = $index) {
+        <div class="swiper-slide home__slide">
+          <img [src]="sl.image" alt="" class="home__img" [attr.fetchpriority]="i === 0 ? 'high' : null">
+          <div class="home__shade"></div>
+          <div class="home__content">
+            <div class="container home__data">
+              <span class="home__data-subtitle home__anim home__anim--sub">{{ l(sl.subtitle) }}</span>
+              <div class="home__data-title" role="heading" [attr.aria-level]="i === 0 ? 1 : 2">
+                @for (line of sl.lines; track $index) {
+                  <span class="home__line"><span class="home__line-in" [class.home__bold]="$index === 1" [style.--i]="$index">{{ l(line) }}</span></span>
+                }
+              </div>
+              <a [routerLink]="sl.link" [queryParams]="sl.query" [fragment]="sl.fragment" class="button home__anim home__anim--cta">{{ l(sl.cta) }}</a>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+
+  <div class="home__overlay">
+    <button type="button" class="home__arrow home__arrow--prev" #heroPrev [attr.aria-label]="t('hero.prev')"><i class="ri-arrow-left-s-line"></i></button>
+    <button type="button" class="home__arrow home__arrow--next" #heroNext [attr.aria-label]="t('hero.next')"><i class="ri-arrow-right-s-line"></i></button>
+
+    <div class="container home__overlay-inner">
+      <div class="home__social">
+        @for (s of socials; track s.label) {
+          <a [href]="s.href" target="_blank" rel="noopener" class="home__social-link" [attr.aria-label]="s.label">
+            <i [class]="s.icon"></i>
+          </a>
+        }
+      </div>
+
+      <div class="home__info">
+        <div>
+          <span class="home__info-title">{{ t('home.infoTitle') }}</span>
+          <a href="#place" class="button button--flex button--link home__info-button">
+            {{ t('home.more') }} <i class="ri-arrow-right-line"></i>
+          </a>
+        </div>
+        <div class="home__info-overlay">
+          <img src="https://images.pexels.com/photos/7836851/pexels-photo-7836851.jpeg?auto=compress&cs=tinysrgb&w=400" alt="" class="home__info-img">
+        </div>
+      </div>
+    </div>
+
+    <div class="swiper-pagination home__pagination" #heroPag></div>
+    <span class="home__progress" aria-hidden="true"><span class="home__progress-bar" #heroBar></span></span>
+  </div>
+</section>
+
+<!--==================== ABOUT ====================-->
+<section class="about section" id="about">
+  <div class="about__container container grid">
+    <div class="about__data">
+      <h2 class="section__title about__title">{{ t('about.t1') }} <br> {{ t('about.t2') }}</h2>
+      <p class="about__description">{{ t('about.desc') }}</p>
+      <a routerLink="/excursions" class="button">{{ t('about.cta') }}</a>
+    </div>
+
+    <div class="about__img">
+      <div class="about__img-overlay"><img src="https://images.pexels.com/photos/7836851/pexels-photo-7836851.jpeg?auto=compress&cs=tinysrgb&w=600" alt="" class="about__img-one"></div>
+      <div class="about__img-overlay"><img src="https://images.pexels.com/photos/7836850/pexels-photo-7836850.jpeg?auto=compress&cs=tinysrgb&w=700" alt="" class="about__img-two"></div>
+    </div>
+  </div>
+</section>
+
+<!--==================== DISCOVER (Swiper) ====================-->
+<section class="discover section" id="discover">
+  <h2 class="section__title">{{ t('discover.t1') }} <br> {{ t('discover.t2') }}</h2>
+
+  <div class="discover__container container swiper" #discoverSwiper>
+    <div class="swiper-wrapper">
+      @for (d of destinations; track d.name.fr) {
+        <div class="discover__card swiper-slide">
+          <img [src]="d.image" [alt]="l(d.name)" class="discover__img">
+          <div class="discover__data">
+            <h2 class="discover__title">{{ l(d.name) }}</h2>
+            <span class="discover__description">{{ l(d.subtitle) }}</span>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+</section>
+
+<!--==================== EXPERIENCE ====================-->
+<section class="experience section" id="experience">
+  <h2 class="section__title">{{ t('exp.t1') }} <br> {{ t('exp.t2') }}</h2>
+
+  <div class="experience__container container grid">
+    <div class="experience__content grid">
+      @for (s of stats; track s.value) {
+        <div class="experience__data">
+          <h2 class="experience__number">{{ s.value }}</h2>
+          <span class="experience__description">{{ l(s.label[0]) }} <br> {{ l(s.label[1]) }}</span>
+        </div>
+      }
+    </div>
+
+    <div class="experience__img grid">
+      <div class="experience__overlay"><img src="https://images.pexels.com/photos/7836849/pexels-photo-7836849.jpeg?auto=compress&cs=tinysrgb&w=900" alt="" class="experience__img-one"></div>
+      <div class="experience__overlay"><img src="https://images.pexels.com/photos/7450260/pexels-photo-7450260.jpeg?auto=compress&cs=tinysrgb&w=600" alt="" class="experience__img-two"></div>
+    </div>
+  </div>
+</section>
+
+<!--==================== VIDEO ====================-->
+<section class="video section" id="video">
+  <h2 class="section__title">{{ t('video.title') }}</h2>
+
+  <div class="video__container container">
+    <p class="video__description">{{ t('video.desc') }}</p>
+
+    <div class="video__content">
+      <video #videoFile class="video__file" poster="https://images.pexels.com/photos/7744992/pexels-photo-7744992.jpeg?auto=compress&cs=tinysrgb&w=1400" preload="none" (ended)="playing.set(false)">
+        <source src="video.mp4" type="video/mp4">
+      </video>
+
+      <button
+        type="button"
+        class="button button--flex video__button"
+        [attr.aria-label]="playing() ? t('video.pause') : t('video.play')"
+        (click)="toggleVideo()"
+      >
+        <i [class]="(playing() ? 'ri-pause-line' : 'ri-play-fill') + ' video__button-icon'"></i>
+      </button>
+    </div>
+  </div>
+</section>
+
+<!--==================== PLACES ====================-->
+<section class="place section" id="place">
+  <h2 class="section__title">{{ t('place.title') }}</h2>
+
+  <div class="place__container container grid">
+    @for (p of places; track p.cat) {
+      <div class="place__card">
+        <img [src]="p.image" [alt]="l(p.name)" class="place__img">
+
+        <div class="place__content">
+          <span class="place__rating"><span class="place__rating-number">{{ l(p.type) }}</span></span>
+
+          <div class="place__data">
+            <h3 class="place__title">{{ l(p.name) }}</h3>
+            <span class="place__subtitle">{{ l(p.zone) }}</span>
+          </div>
+        </div>
+
+        <a routerLink="/excursions" [queryParams]="{ cat: p.cat }" class="button button--flex place__button" [attr.aria-label]="t('place.view', { name: l(p.name) })">
+          <i class="ri-arrow-right-line"></i>
+        </a>
+      </div>
+    }
+  </div>
+</section>
+
+<!--==================== SUBSCRIBE ====================-->
+<section class="subscribe section">
+  <div class="subscribe__bg">
+    <div class="subscribe__container container">
+      <h2 class="section__title subscribe__title">{{ t('subscribe.t1') }} <br> {{ t('subscribe.t2') }}</h2>
+      <p class="subscribe__description">{{ t('subscribe.desc') }}</p>
+
+      <form class="subscribe__form" (submit)="subscribe($event)" novalidate>
+        <input
+          type="email"
+          [placeholder]="t('subscribe.placeholder')"
+          class="subscribe__input"
+          [attr.aria-label]="t('subscribe.aria')"
+          [value]="email()"
+          (input)="onEmailInput($event)"
+        >
+        <button type="submit" class="button" [disabled]="sending()">{{ t('subscribe.button') }}</button>
+      </form>
+
+      @if (status()) {
+        <p class="subscribe__msg" role="status">{{ t('subscribe.' + status()) }}</p>
+      }
+    </div>
+  </div>
+</section>
+
+<!--==================== SPONSORS ====================-->
+<section class="sponsor section">
+  <div class="sponsor__container container grid">
+    @for (s of sponsors; track s) {
+      <div class="sponsor__content">
+        <img [src]="'img/sponsors/' + s + '.svg'" [alt]="s" class="sponsor__img">
+      </div>
+    }
+  </div>
+</section>

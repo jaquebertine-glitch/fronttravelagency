@@ -1,0 +1,17 @@
+@if (!isAdmin()) {
+  <app-header />
+}
+
+<main class="main">
+  <router-outlet />
+</main>
+
+@if (!isAdmin()) {
+  <app-footer />
+}
+
+@if (!isAdmin()) {
+<button type="button" class="scrollup" [class.show-scroll]="showScrollUp()" [attr.aria-label]="t('aria.scrollUp')" (click)="scrollUp()">
+  <i class="ri-arrow-up-line scrollup__icon"></i>
+</button>
+}

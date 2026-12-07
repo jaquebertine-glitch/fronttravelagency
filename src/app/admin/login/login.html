@@ -1,0 +1,17 @@
+<section class="adm__login">
+  <form class="adm__login-card" (submit)="submit($event)" novalidate>
+    <h1 class="adm__login-title">Lotus Holidays</h1>
+    <p class="adm__muted">Connexion à l’administration</p>
+
+    <label class="booking__label" for="adm-email">E-mail</label>
+    <input id="adm-email" type="email" class="booking__field" autocomplete="username" [value]="email()" (input)="email.set($any($event.target).value)">
+
+    <label class="booking__label" for="adm-password">Mot de passe</label>
+    <input id="adm-password" type="password" class="booking__field" autocomplete="current-password" [value]="password()" (input)="password.set($any($event.target).value)">
+
+    @if (error()) { <p class="bk__alert" role="alert">{{ error() }}</p> }
+
+    <button type="submit" class="button adm__login-btn" [disabled]="loading()">{{ loading() ? 'Connexion…' : 'Se connecter' }}</button>
+    <a routerLink="/" class="details__link adm__login-back">← Retour au site</a>
+  </form>
+</section>

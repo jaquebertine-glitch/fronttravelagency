@@ -1,0 +1,63 @@
+<h1 class="adm__title">Messages de contact</h1>
+
+@if (message()) { <p class="adm__toast" role="status">{{ message() }}</p> }
+
+<div class="adm__filters">
+  <div class="tours__chips">
+    <button type="button" class="tours__chip" [class.active-chip]="status() === ''" (click)="setStatus('')">Tous</button>
+    @for (s of statuses; track s) {
+      <button type="button" class="tours__chip" [class.active-chip]="status() === s" (click)="setStatus(s)">{{ statusLabels[s] }}</button>
+    }
+  </div>
+  <input type="search" class="booking__field" placeholder="Rechercher (nom, e-mail, texte)" aria-label="Rechercher" [value]="search()" (input)="onSearch($event)">
+</div>
+
+@if (error()) {
+  <p class="bk__alert" role="alert">Impossible de charger les messages.</p>
+} @else {
+  <div class="adm__layout" [class.has-drawer]="selected()">
+    <section class="adm__card">
+      <ul class="adm__messages">
+        @for (m of items(); track m.id) {
+          <li>
+            <button type="button" class="adm__message" [class.selected]="selected()?.id === m.id" [class.unread]="m.status === 'new'" (click)="open(m)">
+              <span class="adm__message-top">
+                <strong>{{ m.name }}</strong>
+                <span class="adm__badge adm__badge--{{ m.status }}">{{ statusLabels[m.status] }}</span>
+              </span>
+              <span class="adm__message-subject">{{ subjectLabels[m.subject] }}</span>
+              <span class="adm__message-preview">{{ m.message }}</span>
+              <small class="adm__muted">{{ m.created_at | date: 'dd/MM/yyyy HH:mm' }}</small>
+            </button>
+          </li>
+        } @empty {
+          <li class="adm__muted adm__pad">{{ loading() ? 'Chargement…' : 'Aucun message.' }}</li>
+        }
+      </ul>
+      <adm-pagination [page]="page()" [lastPage]="lastPage()" [total]="total()" (pageChange)="goTo($event)" />
+    </section>
+
+    @if (selected(); as m) {
+      <aside class="adm__drawer" aria-label="Message">
+        <div class="adm__card-head">
+          <h2 class="adm__subtitle">{{ subjectLabels[m.subject] }}</h2>
+          <button type="button" class="adm__icon-btn" aria-label="Fermer" (click)="selected.set(null)"><i class="ri-close-line"></i></button>
+        </div>
+        <dl class="adm__dl">
+          <div><dt>De</dt><dd>{{ m.name }}</dd></div>
+          <div><dt>E-mail</dt><dd><a [href]="'mailto:' + m.email" class="details__link">{{ m.email }}</a></dd></div>
+          @if (m.phone) { <div><dt>Téléphone</dt><dd><a [href]="'tel:' + m.phone" class="details__link">{{ m.phone }}</a></dd></div> }
+          <div><dt>Reçu le</dt><dd>{{ m.created_at | date: 'dd/MM/yyyy HH:mm' }} · {{ m.locale === 'en' ? 'Anglais' : 'Français' }}</dd></div>
+        </dl>
+        <p class="adm__message-body">{{ m.message }}</p>
+
+        <div class="bk__nav">
+          <a [href]="replyLink(m)" class="button" (click)="mark(m, 'replied')">Répondre par e-mail</a>
+          @if (m.status !== 'replied') { <button type="button" class="button button--light bk__ghost" (click)="mark(m, 'replied')">Marquer « répondu »</button> }
+          @if (m.status !== 'new') { <button type="button" class="button button--light bk__ghost" (click)="mark(m, 'new')">Marquer « nouveau »</button> }
+          <button type="button" class="button adm__btn-danger" (click)="remove(m)">Supprimer</button>
+        </div>
+      </aside>
+    }
+  </div>
+}

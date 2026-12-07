@@ -1,0 +1,104 @@
+<!--==================== PAGE HERO ====================-->
+<section class="page-hero">
+  <div class="container">
+    <span class="page-hero__breadcrumb"><a routerLink="/">{{ t('nav.home') }}</a> / {{ t('tours.crumb') }}</span>
+    <h1 class="page-hero__title">{{ t('tours.h1a') }} <b>{{ t('tours.h1b') }}</b></h1>
+    <p class="page-hero__description">{{ t('tours.heroDesc') }}</p>
+  </div>
+</section>
+
+<!--==================== TOURS ====================-->
+<section class="tours section">
+  <div class="container">
+    @if (catalog.source() === 'static' && !catalog.loading()) {
+      <p class="notice" role="status"><i class="ri-wifi-off-line"></i> {{ t('api.offline') }}</p>
+    }
+
+    <div class="tours__tabs" role="tablist">
+      <button type="button" class="tours__tab" role="tab" [class.active-tab]="activeTab() === 'circuits'"
+              [attr.aria-selected]="activeTab() === 'circuits'" (click)="go('circuits')">{{ t('tab.circuits') }}</button>
+      <button type="button" class="tours__tab" role="tab" [class.active-tab]="activeTab() === 'excursions'"
+              [attr.aria-selected]="activeTab() === 'excursions'" (click)="go('excursions')">{{ t('tab.excursions') }}</button>
+    </div>
+
+    <!-- Circuits -->
+    <div class="tours__block" id="circuits">
+      <div class="tours__head">
+        <h2 class="tours__title">{{ t('circuits.t1') }} <br> {{ t('circuits.t2') }}</h2>
+        <p class="tours__subtitle">{{ t('circuits.sub') }}</p>
+      </div>
+
+      <div class="circuits">
+        @for (c of circuits(); track c.slug) {
+          <article class="circuit">
+            <img [src]="c.image" [alt]="l(c.name)" class="circuit__img">
+            <div class="circuit__body">
+              <span class="circuit__eyebrow">{{ t('circuit.eyebrow', { n: c.days }) }}</span>
+              <h3 class="circuit__title"><a [routerLink]="['/circuits', c.slug]">{{ l(c.name) }}</a></h3>
+              <p class="circuit__route">{{ routeText(c.route) }}</p>
+              <div class="circuit__meta">
+                <span>{{ t('circuit.days', { n: c.days }) }}</span>
+                <span>{{ l(c.tag) }}</span>
+              </div>
+              <div class="circuit__footer">
+                <span class="circuit__price">{{ i18n.price(c.price) }} @if (c.price !== undefined) { <span>{{ t('circuit.perPerson') }}</span> }</span>
+                <div class="circuit__actions">
+                  <a [routerLink]="['/circuits', c.slug]" class="button button--light bk__ghost">{{ t('circuit.view') }}</a>
+                  <a [routerLink]="['/booking', c.slug]" class="button">{{ t('tours.book') }}</a>
+                </div>
+              </div>
+            </div>
+          </article>
+        }
+      </div>
+    </div>
+
+    <!-- Excursions -->
+    <div class="tours__block tours__block--excursions" id="excursions">
+      <div class="tours__head">
+        <h2 class="tours__title">{{ t('exc.t1') }} <br> {{ t('exc.t2') }}</h2>
+        <p class="tours__subtitle">{{ t('exc.sub') }}</p>
+      </div>
+
+      <div class="tours__chips">
+        <button type="button" class="tours__chip" [class.active-chip]="selected() === 'all'" (click)="select('all')">{{ t('chips.all') }}</button>
+        @for (c of categories(); track c.slug) {
+          <button type="button" class="tours__chip" [class.active-chip]="selected() === c.slug" (click)="select(c.slug)">{{ l(c.label) }}</button>
+        }
+      </div>
+
+      <div class="excursions">
+        @for (e of filtered(); track e.slug) {
+          <article class="excursion">
+            <div class="excursion__media">
+              <img [src]="e.image" [alt]="l(e.name)" class="excursion__img">
+              <span class="excursion__badge">{{ t('dur.' + e.duration) }}</span>
+            </div>
+            <h3 class="excursion__title"><a [routerLink]="['/excursions', e.slug]">{{ l(e.name) }}</a></h3>
+            <span class="excursion__place">{{ l(e.place) }}</span>
+            <div class="excursion__footer">
+              <span class="excursion__price">@if (e.price !== undefined) { {{ t('price.from') }} }{{ i18n.price(e.price) }}</span>
+              <div class="excursion__actions">
+                <a [routerLink]="['/excursions', e.slug]" class="button button--light bk__ghost excursion__button" [attr.aria-label]="t('place.view', { name: l(e.name) })">{{ t('tours.details') }}</a>
+                <a [routerLink]="['/booking', e.slug]" class="button excursion__button" [attr.aria-label]="t('tours.book') + ' ' + l(e.name)">{{ t('tours.book') }}</a>
+              </div>
+            </div>
+          </article>
+        } @empty {
+          <p>{{ t('exc.empty') }}</p>
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
+<!--==================== CTA ====================-->
+<section class="cta section" id="contact">
+  <div class="container">
+    <div class="cta__box">
+      <h2 class="section__title cta__title">{{ t('cta.t1') }} <br> {{ t('cta.t2') }}</h2>
+      <p class="cta__description">{{ t('cta.desc') }}</p>
+      <a routerLink="/contact" class="button button--light">{{ t('cta.button') }}</a>
+    </div>
+  </div>
+</section>

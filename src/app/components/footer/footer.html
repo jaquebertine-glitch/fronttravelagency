@@ -1,0 +1,45 @@
+<footer class="footer section">
+  <div class="footer__container container grid">
+    <div class="footer__content grid">
+      <div class="footer__data">
+        @if (logoOk()) {
+          <img src="img/logo.jpg" alt="Lotus Holidays" class="footer__logo-img" data-fallback="skip" (error)="logoOk.set(false)">
+        } @else {
+          <h3 class="footer__title">Lotus Holidays</h3>
+        }
+        <p class="footer__description">{{ t('footer.tagline') }}</p>
+        <div>
+          @for (s of socials; track s.label) {
+            <a [href]="s.href" target="_blank" rel="noopener" class="footer__social" [attr.aria-label]="s.label">
+              <i [class]="s.icon"></i>
+            </a>
+          }
+        </div>
+      </div>
+
+      @for (col of columns(); track col.titleKey) {
+        <div class="footer__data">
+          <h3 class="footer__subtitle">{{ t(col.titleKey) }}</h3>
+          <ul>
+            @for (link of col.links; track link.label) {
+              <li class="footer__item">
+                <a [routerLink]="link.path" [fragment]="link.fragment" [queryParams]="link.query" class="footer__link">{{ linkLabel(link) }}</a>
+              </li>
+            }
+          </ul>
+        </div>
+      }
+    </div>
+
+    <div class="footer__rights">
+      <div>
+        <p class="footer__copy">&#169; {{ year }} Lotus Holidays. {{ t('footer.rights') }}</p>
+        <p class="footer__copy footer__credits">{{ t('footer.photos') }}</p>
+      </div>
+      <div class="footer__terms">
+        <a href="#" class="footer__terms-link">{{ t('footer.terms') }}</a>
+        <a href="#" class="footer__terms-link">{{ t('footer.privacy') }}</a>
+      </div>
+    </div>
+  </div>
+</footer>

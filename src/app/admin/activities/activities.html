@@ -1,0 +1,61 @@
+<div class="adm__head">
+  <h1 class="adm__title">Activités</h1>
+  <a routerLink="/admin/activities/new" class="button"><i class="ri-add-line"></i> Nouvelle activité</a>
+</div>
+
+@if (message()) { <p class="adm__toast" role="status">{{ message() }}</p> }
+
+<div class="adm__filters">
+  <div class="tours__chips">
+    <button type="button" class="tours__chip" [class.active-chip]="type() === ''" (click)="setType('')">Tous types</button>
+    <button type="button" class="tours__chip" [class.active-chip]="type() === 'excursion'" (click)="setType('excursion')">Excursions</button>
+    <button type="button" class="tours__chip" [class.active-chip]="type() === 'circuit'" (click)="setType('circuit')">Circuits</button>
+    <span class="adm__sep"></span>
+    <button type="button" class="tours__chip" [class.active-chip]="active() === ''" (click)="setActive('')">Toutes</button>
+    <button type="button" class="tours__chip" [class.active-chip]="active() === '1'" (click)="setActive('1')">En ligne</button>
+    <button type="button" class="tours__chip" [class.active-chip]="active() === '0'" (click)="setActive('0')">Masquées</button>
+  </div>
+  <input type="search" class="booking__field" placeholder="Rechercher une activité ou un lieu" aria-label="Rechercher" [value]="search()" (input)="onSearch($event)">
+</div>
+
+@if (error()) {
+  <p class="bk__alert" role="alert">Impossible de charger les activités.</p>
+} @else {
+  <section class="adm__card">
+    <div class="adm__table-wrap">
+      <table class="adm__table">
+        <thead>
+          <tr><th></th><th>Activité</th><th>Type</th><th>Prix</th><th>Réservations</th><th>En ligne</th><th></th></tr>
+        </thead>
+        <tbody>
+          @for (a of items(); track a.id) {
+            <tr>
+              <td>@if (a.image) { <img [src]="a.image" alt="" class="adm__thumb"> }</td>
+              <td>
+                <strong>{{ a.name.fr }}</strong><br>
+                <small class="adm__muted">{{ a.slug }}@if (a.primary_category) { · {{ a.primary_category }} }</small>
+              </td>
+              <td>{{ a.type === 'circuit' ? 'Circuit' : 'Excursion' }}</td>
+              <td>
+                {{ eur(a.price) }}
+                @if (a.private_price !== null) { <br><small class="adm__muted">Privé : {{ eur(a.private_price) }}</small> }
+              </td>
+              <td>{{ a.bookings_count ?? 0 }}</td>
+              <td>
+                <button type="button" class="adm__switch" [class.on]="a.is_active" role="switch" [attr.aria-checked]="a.is_active"
+                        [attr.aria-label]="'Mettre en ligne ' + a.name.fr" (click)="toggle(a)"><span></span></button>
+              </td>
+              <td class="adm__row-actions">
+                <a [routerLink]="['/admin/activities', a.id]" class="adm__icon-btn" aria-label="Modifier"><i class="ri-edit-line"></i></a>
+                <button type="button" class="adm__icon-btn adm__icon-btn--danger" aria-label="Supprimer" (click)="remove(a)"><i class="ri-delete-bin-line"></i></button>
+              </td>
+            </tr>
+          } @empty {
+            <tr><td colspan="7" class="adm__muted">{{ loading() ? 'Chargement…' : 'Aucune activité.' }}</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <adm-pagination [page]="page()" [lastPage]="lastPage()" [total]="total()" (pageChange)="goTo($event)" />
+  </section>
+}

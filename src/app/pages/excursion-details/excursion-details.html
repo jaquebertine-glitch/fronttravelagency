@@ -1,0 +1,99 @@
+@if (excursion(); as e) {
+  <section class="page-hero page-hero--small">
+    <div class="container">
+      <span class="page-hero__breadcrumb">
+        <a routerLink="/">{{ t('nav.home') }}</a> / <a routerLink="/excursions">{{ t('nav.excursions') }}</a> / {{ l(e.name) }}
+      </span>
+    </div>
+  </section>
+
+  <section class="section details">
+    <div class="container">
+      <div class="gallery__main gallery__main--banner">
+        <img [src]="e.image" [alt]="l(e.name)" class="gallery__main-img">
+        <span class="excursion__badge">{{ t('dur.' + e.duration) }}</span>
+      </div>
+
+      <div class="details__layout">
+        <div class="details__content">
+          <span class="details__eyebrow">{{ t('det.excursion') }} · {{ categoryLabel() }}</span>
+          <h1 class="details__title details__title--spaced">{{ l(e.name) }}</h1>
+          <p class="details__description">{{ l(e.description) }}</p>
+
+          <div class="details__info">
+            @for (f of e.facts; track $index) {
+              <div class="details__info-card"><span class="details__info-label">{{ l(f.label) }}</span><span class="details__info-value">{{ l(f.value) }}</span></div>
+            }
+          </div>
+
+          @if (e.highlights.length) {
+            <h2 class="details__heading">{{ t('det.highlights') }}</h2>
+            <div class="included">
+              @for (h of e.highlights; track $index) { <div class="included__item"><i class="ri-check-line"></i> {{ l(h) }}</div> }
+            </div>
+          }
+
+          <h2 class="details__heading">{{ t('det.stops') }}</h2>
+          <div class="itinerary">
+            @for (s of e.stops; track $index) {
+              <div class="itinerary__item">
+                <span class="itinerary__day">{{ $index + 1 }}</span>
+                <div>
+                  <h3 class="itinerary__title">{{ l(s.title) }}</h3>
+                  <p class="itinerary__text">{{ l(s.text) }}</p>
+                </div>
+              </div>
+            }
+          </div>
+
+          <div class="inclusions">
+            <div class="included">
+              <h2 class="details__heading">{{ t('det.included') }}</h2>
+              @for (i of e.included; track $index) { <div class="included__item"><i class="ri-check-line"></i> {{ l(i) }}</div> }
+            </div>
+            @if (e.excluded.length) {
+              <div class="included">
+                <h2 class="details__heading">{{ t('det.notIncluded') }}</h2>
+                @for (i of e.excluded; track $index) { <div class="included__item"><i class="ri-close-line"></i> {{ l(i) }}</div> }
+              </div>
+            }
+          </div>
+
+          @if (e.notes.length) {
+            <h2 class="details__heading">{{ t('det.notes') }}</h2>
+            <div class="included">
+              @for (n of e.notes; track $index) { <div class="included__item"><i class="ri-information-line"></i> {{ l(n) }}</div> }
+            </div>
+          }
+
+          @if (e.bring.length) {
+            <h2 class="details__heading">{{ t('det.bring') }}</h2>
+            <div class="included">
+              @for (b of e.bring; track $index) { <div class="included__item"><i class="ri-check-line"></i> {{ l(b) }}</div> }
+            </div>
+          }
+        </div>
+
+        <app-booking [slug]="e.slug" [slots]="slots()" [price]="e.price" [privatePrice]="e.private" [priceNote]="priceNote()" [subject]="subject()" [note]="t('book.noteExcursion')" />
+      </div>
+    </div>
+  </section>
+
+  <section class="related section">
+    <h2 class="section__title">{{ t('det.otherExcursions') }}</h2>
+    <div class="related__container container grid">
+      @for (o of others(); track o.slug) {
+        <a [routerLink]="['/excursions', o.slug]" class="related__card">
+          <img [src]="o.image" [alt]="l(o.name)" class="related__img">
+          <div class="related__data">
+            <h3 class="related__title">{{ l(o.name) }}</h3>
+            <span class="related__subtitle">{{ t('dur.' + o.duration) }} · {{ i18n.price(o.price) }}</span>
+          </div>
+        </a>
+      }
+    </div>
+  </section>
+} @else {
+  <section class="page-hero page-hero--small"><div class="container"><span class="page-hero__breadcrumb"><a routerLink="/">{{ t('nav.home') }}</a> / {{ t('det.notFoundExcCrumb') }}</span></div></section>
+  <section class="section"><div class="container"><p>{{ t('det.notFoundExc') }} <a routerLink="/excursions" class="details__link">{{ t('det.allExcursions') }}</a></p></div></section>
+}

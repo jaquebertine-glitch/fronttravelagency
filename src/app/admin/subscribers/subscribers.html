@@ -1,0 +1,46 @@
+<div class="adm__head">
+  <h1 class="adm__title">Newsletter</h1>
+  <button type="button" class="button" (click)="export()"><i class="ri-download-2-line"></i> Exporter les abonnés actifs (CSV)</button>
+</div>
+
+@if (message()) { <p class="adm__toast" role="status">{{ message() }}</p> }
+
+<div class="adm__filters">
+  <div class="tours__chips">
+    <button type="button" class="tours__chip" [class.active-chip]="active() === ''" (click)="setActive('')">Tous</button>
+    <button type="button" class="tours__chip" [class.active-chip]="active() === '1'" (click)="setActive('1')">Actifs</button>
+    <button type="button" class="tours__chip" [class.active-chip]="active() === '0'" (click)="setActive('0')">Désinscrits</button>
+  </div>
+  <input type="search" class="booking__field" placeholder="Rechercher un e-mail" aria-label="Rechercher" [value]="search()" (input)="onSearch($event)">
+</div>
+
+@if (error()) {
+  <p class="bk__alert" role="alert">Impossible de charger les abonnés.</p>
+} @else {
+  <section class="adm__card">
+    <div class="adm__table-wrap">
+      <table class="adm__table">
+        <thead><tr><th>E-mail</th><th>Langue</th><th>Inscrit le</th><th>Statut</th><th></th></tr></thead>
+        <tbody>
+          @for (s of items(); track s.id) {
+            <tr>
+              <td>{{ s.email }}</td>
+              <td>{{ s.locale === 'en' ? 'Anglais' : 'Français' }}</td>
+              <td>{{ s.subscribed_at | date: 'dd/MM/yyyy' }}</td>
+              <td>
+                @if (s.unsubscribed_at) { <span class="adm__badge adm__badge--cancelled">Désinscrit le {{ s.unsubscribed_at | date: 'dd/MM/yyyy' }}</span> }
+                @else { <span class="adm__badge adm__badge--confirmed">Actif</span> }
+              </td>
+              <td class="adm__row-actions">
+                <button type="button" class="adm__icon-btn adm__icon-btn--danger" aria-label="Supprimer" (click)="remove(s)"><i class="ri-delete-bin-line"></i></button>
+              </td>
+            </tr>
+          } @empty {
+            <tr><td colspan="5" class="adm__muted">{{ loading() ? 'Chargement…' : 'Aucun abonné.' }}</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <adm-pagination [page]="page()" [lastPage]="lastPage()" [total]="total()" (pageChange)="goTo($event)" />
+  </section>
+}
