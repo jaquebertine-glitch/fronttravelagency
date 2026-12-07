@@ -110,7 +110,7 @@
 .adm-nav {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 3px;
 }
 
 .adm-nav__link {
@@ -118,7 +118,7 @@
   align-items: center;
   gap: 10px;
   width: 100%;
-  padding: 9px 10px;
+  padding: 10px 12px;
   border-radius: var(--adm-radius-sm);
   color: var(--adm-sidebar-text);
   background: transparent;
@@ -142,6 +142,7 @@
 .adm-nav__link.is-active {
   background-color: var(--adm-sidebar-active-bg);
   color: var(--adm-sidebar-active-fg);
+  font-weight: 600;
 }
 
 .adm-nav__link--danger:hover {

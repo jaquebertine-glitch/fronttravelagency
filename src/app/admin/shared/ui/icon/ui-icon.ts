@@ -18,6 +18,7 @@ export type UiIconName =
   | 'arrow-up'
   | 'arrow-down'
   | 'arrow-left'
+  | 'arrow-right'
   | 'arrow-up-down'
   | 'search'
   | 'sun'
@@ -45,7 +46,8 @@ export type UiIconName =
   | 'panel-left-open'
   | 'command'
   | 'image'
-  | 'globe';
+  | 'globe'
+  | 'file-text';
 
 @Component({
   selector: 'ui-icon',
@@ -148,6 +150,10 @@ export type UiIconName =
         @case ('arrow-left') {
           <path d="m12 19-7-7 7-7" />
           <path d="M19 12H5" />
+        }
+        @case ('arrow-right') {
+          <path d="M5 12h14" />
+          <path d="m12 5 7 7-7 7" />
         }
         @case ('arrow-up-down') {
           <path d="m21 16-4 4-4-4" />
@@ -284,6 +290,13 @@ export type UiIconName =
           <circle cx="12" cy="12" r="10" />
           <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" />
           <path d="M2 12h20" />
+        }
+        @case ('file-text') {
+          <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" />
+          <path d="M14 2v4a2 2 0 0 0 2 2h4" />
+          <path d="M10 9H8" />
+          <path d="M16 13H8" />
+          <path d="M16 17H8" />
         }
       }
     </svg>

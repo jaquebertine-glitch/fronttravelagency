@@ -21,7 +21,8 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      padding: 16px 20px;
+      padding: 16px 24px;
+      background-color: var(--adm-surface);
       border-bottom: 1px solid var(--adm-border);
     }
 
@@ -38,7 +39,7 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
     }
 
     .ui-card__body {
-      padding: 20px;
+      padding: 24px;
     }
 
     .ui-card__body--flush {
