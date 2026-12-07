@@ -1,4 +1,4 @@
-import { Component, OnInit, computed, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, computed, inject, input, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { forkJoin, of } from 'rxjs';
 import { LText } from '../../i18n/i18n.service';
@@ -8,6 +8,13 @@ import { AdminActivity, AdminCategory } from '../admin.types';
 import { errorMessages, slugify } from '../admin.util';
 import { AdminBilingual } from '../shared/admin-bilingual';
 import { AdminListEditor, EditorField, EditorItem } from '../shared/admin-list-editor';
+import { UiButton } from '../shared/ui/button/ui-button';
+import { UiCard } from '../shared/ui/card/ui-card';
+import { UiEmptyState } from '../shared/ui/empty-state/ui-empty-state';
+import { UiFormField } from '../shared/ui/form-field/ui-form-field';
+import { UiIcon } from '../shared/ui/icon/ui-icon';
+import { UiSkeleton } from '../shared/ui/skeleton/ui-skeleton';
+import { ToastService } from '../shared/ui/toast/toast.service';
 
 interface Form {
   type: 'excursion' | 'circuit';
@@ -47,21 +54,57 @@ const num = (v: string): number | null => (v.trim() === '' || Number.isNaN(Numbe
 
 function emptyForm(): Form {
   return {
-    type: 'excursion', slug: '', name: blank(), description: blank(), place: blank(), tag: blank(), priceNote: blank(),
-    duration: 'half', kind: 'mer', days: '', price: '', privatePrice: '', slots: '', image: '', gallery: '',
-    isActive: true, sortOrder: '0', categories: [], primary: '',
-    route: [], facts: [], highlights: [], stops: [], included: [], excluded: [], notes: [], bring: [],
+    type: 'excursion',
+    slug: '',
+    name: blank(),
+    description: blank(),
+    place: blank(),
+    tag: blank(),
+    priceNote: blank(),
+    duration: 'half',
+    kind: 'mer',
+    days: '',
+    price: '',
+    privatePrice: '',
+    slots: '',
+    image: '',
+    gallery: '',
+    isActive: true,
+    sortOrder: '0',
+    categories: [],
+    primary: '',
+    route: [],
+    facts: [],
+    highlights: [],
+    stops: [],
+    included: [],
+    excluded: [],
+    notes: [],
+    bring: [],
   };
 }
 
 @Component({
   selector: 'app-admin-activity-form',
-  imports: [RouterLink, AdminBilingual, AdminListEditor],
+  imports: [
+    RouterLink,
+    AdminBilingual,
+    AdminListEditor,
+    UiCard,
+    UiButton,
+    UiIcon,
+    UiFormField,
+    UiSkeleton,
+    UiEmptyState,
+  ],
   templateUrl: './activity-form.html',
+  styleUrl: './activity-form.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdminActivityForm implements OnInit {
   private readonly api = inject(AdminApi);
   private readonly router = inject(Router);
+  private readonly toast = inject(ToastService);
 
   /** Paramètre de route :id (absent pour une nouvelle activité) */
   readonly id = input<string>();
@@ -71,7 +114,9 @@ export class AdminActivityForm implements OnInit {
   protected readonly loading = signal(true);
   protected readonly saving = signal(false);
   protected readonly uploading = signal(false);
+  protected readonly dragOver = signal(false);
   protected readonly errors = signal<string[]>([]);
+  protected readonly fieldErrors = signal<Record<string, string>>({});
   protected readonly loadFailed = signal(false);
   private slugTouched = false;
 
@@ -89,7 +134,13 @@ export class AdminActivityForm implements OnInit {
   protected readonly textField: EditorField[] = [{ key: 'text', label: 'Texte' }];
 
   ngOnInit(): void {
+    this.loadData();
+  }
+
+  protected loadData(): void {
     const id = this.id();
+    this.loading.set(true);
+    this.loadFailed.set(false);
 
     forkJoin({
       categories: this.api.categories(),
@@ -114,19 +165,43 @@ export class AdminActivityForm implements OnInit {
     this.form.update((f) => ({ ...f, ...partial }));
   }
 
-  protected setStr(key: 'slug' | 'duration' | 'kind' | 'days' | 'price' | 'privatePrice' | 'slots' | 'image' | 'gallery' | 'sortOrder' | 'primary', event: Event): void {
+  protected setStr(
+    key:
+      | 'slug'
+      | 'duration'
+      | 'kind'
+      | 'days'
+      | 'price'
+      | 'privatePrice'
+      | 'slots'
+      | 'image'
+      | 'gallery'
+      | 'sortOrder'
+      | 'primary',
+    event: Event,
+  ): void {
     const value = (event.target as HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement).value;
-    if (key === 'slug') this.slugTouched = true;
+    if (key === 'slug') {
+      this.slugTouched = true;
+      this.clearFieldError('slug');
+    }
     this.patch({ [key]: value } as Partial<Form>);
   }
 
   protected setName(name: LText): void {
     const partial: Partial<Form> = { name };
     if (!this.editing() && !this.slugTouched) partial.slug = slugify(name.fr);
+    this.clearFieldError('name');
     this.patch(partial);
   }
 
+  protected setDescription(description: LText): void {
+    this.clearFieldError('description');
+    this.patch({ description });
+  }
+
   protected setType(type: 'excursion' | 'circuit'): void {
+    if (this.editing()) return;
     this.patch({ type });
   }
 
@@ -139,16 +214,27 @@ export class AdminActivityForm implements OnInit {
 
   protected upload(event: Event): void {
     const file = (event.target as HTMLInputElement).files?.[0];
-    if (!file) return;
+    if (file) this.uploadFile(file);
+  }
 
+  protected onDrop(event: DragEvent): void {
+    event.preventDefault();
+    this.dragOver.set(false);
+    const file = event.dataTransfer?.files?.[0];
+    if (file) this.uploadFile(file);
+  }
+
+  private uploadFile(file: File): void {
     this.uploading.set(true);
     this.api.uploadImage(file).subscribe({
       next: (res) => {
         this.patch({ image: res.url });
         this.uploading.set(false);
+        this.toast.success('Photo envoyée.');
       },
       error: () => {
         this.errors.set(['Envoi de la photo impossible (jpg, png ou webp, 5 Mo maximum).']);
+        this.toast.error('Échec de l’envoi de la photo.');
         this.uploading.set(false);
       },
     });
@@ -157,9 +243,25 @@ export class AdminActivityForm implements OnInit {
   protected submit(): void {
     const f = this.form();
     const problems: string[] = [];
-    if (!f.slug.trim()) problems.push('L’identifiant (slug) est obligatoire.');
-    if (!f.name.fr.trim() || !f.name.en.trim()) problems.push('Le nom est obligatoire en français et en anglais.');
-    if (!f.description.fr.trim() || !f.description.en.trim()) problems.push('La description est obligatoire en français et en anglais.');
+    const perField: Record<string, string> = {};
+
+    if (!f.name.fr.trim() || !f.name.en.trim()) {
+      const msg = 'Le nom est obligatoire en français et en anglais.';
+      problems.push(msg);
+      perField['name'] = msg;
+    }
+    if (!f.slug.trim()) {
+      const msg = 'L’identifiant (slug) est obligatoire.';
+      problems.push(msg);
+      perField['slug'] = msg;
+    }
+    if (!f.description.fr.trim() || !f.description.en.trim()) {
+      const msg = 'La description est obligatoire en français et en anglais.';
+      problems.push(msg);
+      perField['description'] = msg;
+    }
+
+    this.fieldErrors.set(perField);
     if (problems.length) {
       this.errors.set(problems);
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -174,15 +276,30 @@ export class AdminActivityForm implements OnInit {
     const request = id ? this.api.updateActivity(Number(id), body) : this.api.createActivity(body);
 
     request.subscribe({
-      next: () => void this.router.navigate(['/admin/activities']),
+      next: () => {
+        this.toast.success(id ? 'Activité mise à jour.' : 'Activité créée.');
+        void this.router.navigate(['/admin/activities']);
+      },
       error: (e) => {
         const err = toApiError(e);
         this.saving.set(false);
         this.errors.set(
-          err.status === 422 ? errorMessages(err.fields) : [err.network ? 'Impossible de joindre le serveur.' : 'Enregistrement impossible.'],
+          err.status === 422
+            ? errorMessages(err.fields)
+            : [err.network ? 'Impossible de joindre le serveur.' : 'Enregistrement impossible.'],
         );
+        this.toast.error('Erreur lors de l’enregistrement.');
         window.scrollTo({ top: 0, behavior: 'smooth' });
       },
+    });
+  }
+
+  private clearFieldError(key: string): void {
+    if (!this.fieldErrors()[key]) return;
+    this.fieldErrors.update((e) => {
+      const next = { ...e };
+      delete next[key];
+      return next;
     });
   }
 

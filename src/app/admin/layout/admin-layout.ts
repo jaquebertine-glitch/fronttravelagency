@@ -1,26 +1,153 @@
-import { Component, inject, signal } from '@angular/core';
-import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { ChangeDetectionStrategy, Component, HostListener, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { filter } from 'rxjs';
+import { AdminApi } from '../admin-api.service';
 import { AdminAuth } from '../admin-auth.service';
+import { AdminThemeService } from '../shared/admin-theme.service';
+import { BreadcrumbItem, UiBreadcrumb } from '../shared/ui/breadcrumb/ui-breadcrumb';
+import { UiCommandPalette } from '../shared/ui/command-palette/ui-command-palette';
+import { UiIcon, UiIconName } from '../shared/ui/icon/ui-icon';
+import { UiConfirmModal } from '../shared/ui/modal/ui-confirm-modal';
+import { UiToastContainer } from '../shared/ui/toast/ui-toast-container';
+
+interface NavItem {
+  path: string;
+  label: string;
+  icon: UiIconName;
+}
 
 @Component({
   selector: 'app-admin-layout',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive],
+  imports: [
+    RouterOutlet,
+    RouterLink,
+    RouterLinkActive,
+    UiIcon,
+    UiBreadcrumb,
+    UiToastContainer,
+    UiConfirmModal,
+    UiCommandPalette,
+  ],
   templateUrl: './admin-layout.html',
+  styleUrl: './admin-layout.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdminLayout {
   protected readonly auth = inject(AdminAuth);
-  protected readonly menuOpen = signal(false);
+  protected readonly theme = inject(AdminThemeService);
+  private readonly api = inject(AdminApi);
+  private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
 
-  protected readonly nav = [
-    { path: 'dashboard', label: 'Tableau de bord', icon: 'ri-dashboard-line' },
-    { path: 'bookings', label: 'Réservations', icon: 'ri-calendar-check-line' },
-    { path: 'activities', label: 'Activités', icon: 'ri-map-2-line' },
-    { path: 'categories', label: 'Catégories', icon: 'ri-price-tag-3-line' },
-    { path: 'messages', label: 'Messages', icon: 'ri-mail-line' },
-    { path: 'subscribers', label: 'Newsletter', icon: 'ri-notification-3-line' },
+  protected readonly mobileMenuOpen = signal(false);
+  protected readonly commandOpen = signal(false);
+  protected readonly notifOpen = signal(false);
+  protected readonly profileOpen = signal(false);
+
+  protected readonly pendingBookings = signal<number | null>(null);
+  protected readonly unreadMessages = signal<number | null>(null);
+  protected readonly notifCount = computed(() => (this.pendingBookings() ?? 0) + (this.unreadMessages() ?? 0));
+
+  protected readonly breadcrumbs = signal<BreadcrumbItem[]>([
+    { label: 'Administration', link: '/admin/dashboard' },
+    { label: 'Tableau de bord' },
+  ]);
+
+  protected readonly userInitials = computed(() => {
+    const u = this.auth.user();
+    if (!u) return 'AD';
+    const source = (u.name || u.email).trim();
+    const parts = source.split(/[\s@._-]+/).filter(Boolean);
+    return parts.slice(0, 2).map((p) => p[0].toUpperCase()).join('') || 'AD';
+  });
+
+  protected readonly nav: NavItem[] = [
+    { path: 'dashboard', label: 'Tableau de bord', icon: 'layout-dashboard' },
+    { path: 'bookings', label: 'Réservations', icon: 'calendar-check' },
+    { path: 'activities', label: 'Activités', icon: 'map' },
+    { path: 'categories', label: 'Catégories', icon: 'tag' },
+    { path: 'messages', label: 'Messages', icon: 'mail' },
+    { path: 'subscribers', label: 'Newsletter', icon: 'users' },
   ];
+
+  constructor() {
+    this.updateBreadcrumbs();
+    this.loadAlerts();
+
+    this.router.events
+      .pipe(
+        filter((e) => e instanceof NavigationEnd),
+        takeUntilDestroyed(),
+      )
+      .subscribe(() => {
+        this.mobileMenuOpen.set(false);
+        this.notifOpen.set(false);
+        this.profileOpen.set(false);
+        this.updateBreadcrumbs();
+      });
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscape(): void {
+    this.mobileMenuOpen.set(false);
+    this.notifOpen.set(false);
+    this.profileOpen.set(false);
+  }
+
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: MouseEvent): void {
+    const target = event.target as HTMLElement | null;
+    if (!target?.closest('.adm-popover-wrap')) {
+      this.notifOpen.set(false);
+      this.profileOpen.set(false);
+    }
+  }
+
+  protected toggleNotif(): void {
+    const next = !this.notifOpen();
+    this.notifOpen.set(next);
+    this.profileOpen.set(false);
+    if (next) this.loadAlerts();
+  }
+
+  protected toggleProfile(): void {
+    this.profileOpen.update((v) => !v);
+    this.notifOpen.set(false);
+  }
+
+  protected badgeFor(path: string): number {
+    if (path === 'bookings') return this.pendingBookings() ?? 0;
+    if (path === 'messages') return this.unreadMessages() ?? 0;
+    return 0;
+  }
 
   protected logout(): void {
     this.auth.logout();
+  }
+
+  private loadAlerts(): void {
+    this.api.dashboard().subscribe({
+      next: (d) => {
+        this.pendingBookings.set(d.bookings.pending);
+        this.unreadMessages.set(d.messages_new);
+      },
+      error: () => {
+        /* silencieux : la page active gère l'affichage d'erreur API */
+      },
+    });
+  }
+
+  private updateBreadcrumbs(): void {
+    const child = this.route.firstChild;
+    const data = child?.snapshot.data as { breadcrumb?: string; parent?: { label: string; link: string } } | undefined;
+    const items: BreadcrumbItem[] = [{ label: 'Administration', link: '/admin/dashboard' }];
+    if (data?.parent) {
+      items.push({ label: data.parent.label, link: data.parent.link });
+    }
+    if (data?.breadcrumb) {
+      items.push({ label: data.breadcrumb });
+    }
+    this.breadcrumbs.set(items);
   }
 }

@@ -1,46 +1,104 @@
-<div class="adm__head">
-  <h1 class="adm__title">Newsletter</h1>
-  <button type="button" class="button" (click)="export()"><i class="ri-download-2-line"></i> Exporter les abonnés actifs (CSV)</button>
+<div class="adm-page-head">
+  <div>
+    <h1 class="adm-page-title">Newsletter</h1>
+    <p class="adm-page-subtitle">Liste des abonnés et export CSV des contacts actifs</p>
+  </div>
+  <button type="button" uiButton size="sm" [loading]="exporting()" (click)="export()">
+    <ui-icon name="download" [size]="15" />
+    Exporter les actifs (CSV)
+  </button>
 </div>
 
-@if (message()) { <p class="adm__toast" role="status">{{ message() }}</p> }
+<div class="adm-toolbar">
+  <div class="adm-toolbar-row">
+    <div class="adm-segmented" role="group" aria-label="Filtrer par statut">
+      <button type="button" class="adm-segment" [class.is-active]="active() === ''" (click)="setActive('')">Tous</button>
+      <button type="button" class="adm-segment" [class.is-active]="active() === '1'" (click)="setActive('1')">Actifs</button>
+      <button type="button" class="adm-segment" [class.is-active]="active() === '0'" (click)="setActive('0')">Désinscrits</button>
+    </div>
 
-<div class="adm__filters">
-  <div class="tours__chips">
-    <button type="button" class="tours__chip" [class.active-chip]="active() === ''" (click)="setActive('')">Tous</button>
-    <button type="button" class="tours__chip" [class.active-chip]="active() === '1'" (click)="setActive('1')">Actifs</button>
-    <button type="button" class="tours__chip" [class.active-chip]="active() === '0'" (click)="setActive('0')">Désinscrits</button>
+    <div class="adm-search-box">
+      <span class="adm-search-box__icon"><ui-icon name="search" [size]="15" /></span>
+      <input
+        type="search"
+        class="adm-input"
+        placeholder="Rechercher un e-mail…"
+        aria-label="Rechercher un abonné"
+        [value]="search()"
+        (input)="onSearch($event)"
+      />
+    </div>
   </div>
-  <input type="search" class="booking__field" placeholder="Rechercher un e-mail" aria-label="Rechercher" [value]="search()" (input)="onSearch($event)">
 </div>
 
 @if (error()) {
-  <p class="bk__alert" role="alert">Impossible de charger les abonnés.</p>
+  <ui-card>
+    <ui-empty-state
+      tone="error"
+      title="Impossible de charger les abonnés"
+      description="Le serveur n’a pas répondu correctement."
+      actionLabel="Réessayer"
+      (action)="load()"
+    />
+  </ui-card>
 } @else {
-  <section class="adm__card">
-    <div class="adm__table-wrap">
-      <table class="adm__table">
-        <thead><tr><th>E-mail</th><th>Langue</th><th>Inscrit le</th><th>Statut</th><th></th></tr></thead>
-        <tbody>
-          @for (s of items(); track s.id) {
+  <ui-card [flush]="true">
+    @if (loading()) {
+      <ui-skeleton variant="table" [count]="6" />
+    } @else if (items().length === 0) {
+      <ui-empty-state
+        icon="users"
+        title="Aucun abonné trouvé"
+        [description]="hasActiveFilters() ? 'Aucun abonné ne correspond aux filtres actuels.' : 'Aucun inscrit à la newsletter pour le moment.'"
+        [actionLabel]="hasActiveFilters() ? 'Réinitialiser les filtres' : ''"
+        (action)="resetFilters()"
+      />
+    } @else {
+      <div class="adm-table-wrap">
+        <table class="adm-table">
+          <thead>
             <tr>
-              <td>{{ s.email }}</td>
-              <td>{{ s.locale === 'en' ? 'Anglais' : 'Français' }}</td>
-              <td>{{ s.subscribed_at | date: 'dd/MM/yyyy' }}</td>
-              <td>
-                @if (s.unsubscribed_at) { <span class="adm__badge adm__badge--cancelled">Désinscrit le {{ s.unsubscribed_at | date: 'dd/MM/yyyy' }}</span> }
-                @else { <span class="adm__badge adm__badge--confirmed">Actif</span> }
-              </td>
-              <td class="adm__row-actions">
-                <button type="button" class="adm__icon-btn adm__icon-btn--danger" aria-label="Supprimer" (click)="remove(s)"><i class="ri-delete-bin-line"></i></button>
-              </td>
+              <th>Adresse e-mail</th>
+              <th>Langue</th>
+              <th>Inscrit le</th>
+              <th>Statut</th>
+              <th style="text-align: right">Action</th>
             </tr>
-          } @empty {
-            <tr><td colspan="5" class="adm__muted">{{ loading() ? 'Chargement…' : 'Aucun abonné.' }}</td></tr>
-          }
-        </tbody>
-      </table>
-    </div>
-    <adm-pagination [page]="page()" [lastPage]="lastPage()" [total]="total()" (pageChange)="goTo($event)" />
-  </section>
+          </thead>
+          <tbody>
+            @for (s of items(); track s.id) {
+              <tr>
+                <td><span class="adm-cell-primary">{{ s.email }}</span></td>
+                <td>
+                  <ui-badge tone="neutral" [dot]="false">
+                    {{ s.locale === 'en' ? 'Anglais' : 'Français' }}
+                  </ui-badge>
+                </td>
+                <td class="adm-tabular">{{ s.subscribed_at | date: 'dd/MM/yyyy' }}</td>
+                <td>
+                  @if (s.unsubscribed_at) {
+                    <ui-badge tone="danger">Désinscrit le {{ s.unsubscribed_at | date: 'dd/MM/yyyy' }}</ui-badge>
+                  } @else {
+                    <ui-badge tone="success">Actif</ui-badge>
+                  }
+                </td>
+                <td style="text-align: right">
+                  <button
+                    type="button"
+                    class="adm-icon-btn adm-icon-btn--danger"
+                    aria-label="Supprimer"
+                    title="Supprimer"
+                    (click)="remove(s)"
+                  >
+                    <ui-icon name="trash-2" [size]="15" />
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <ui-pagination [page]="page()" [lastPage]="lastPage()" [total]="total()" (pageChange)="goTo($event)" />
+    }
+  </ui-card>
 }

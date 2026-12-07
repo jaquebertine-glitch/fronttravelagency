@@ -1,0 +1,249 @@
+.adm-dash__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.adm-dash__stack {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.adm-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.adm-kpi {
+  background-color: var(--adm-surface);
+  border: 1px solid var(--adm-border);
+  border-radius: var(--adm-radius-lg);
+  box-shadow: var(--adm-shadow-xs);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  text-decoration: none;
+  color: inherit;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+.adm-kpi--accent {
+  border-top: 3px solid var(--adm-accent);
+}
+
+.adm-kpi--link:hover {
+  border-color: var(--adm-border-strong);
+  box-shadow: var(--adm-shadow-sm);
+  transform: translateY(-1px);
+}
+
+.adm-kpi__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.adm-kpi__label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--adm-text-muted);
+}
+
+.adm-kpi__icon {
+  width: 30px;
+  height: 30px;
+  border-radius: var(--adm-radius-sm);
+  background-color: var(--adm-accent-soft);
+  color: var(--adm-accent-text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.adm-kpi__icon--warning {
+  background-color: var(--adm-warning-bg);
+  color: var(--adm-warning);
+}
+
+.adm-kpi__value {
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--adm-text);
+}
+
+.adm-kpi__meta {
+  font-size: 12px;
+  color: var(--adm-text-muted);
+}
+
+.adm-charts-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+@media (min-width: 960px) {
+  .adm-charts-grid {
+    grid-template-columns: 1.35fr 1fr;
+  }
+}
+
+.adm-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.adm-bar-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-decoration: none;
+  padding: 4px 6px;
+  margin: -4px -6px;
+  border-radius: var(--adm-radius-sm);
+  transition: background-color 0.12s ease;
+}
+
+.adm-bar-row:hover {
+  background-color: var(--adm-surface-hover);
+}
+
+.adm-bar-row__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+}
+
+.adm-bar-row__label {
+  color: var(--adm-text);
+  font-weight: 500;
+}
+
+.adm-bar-row__val {
+  color: var(--adm-text-muted);
+  font-size: 12px;
+}
+
+.adm-bar-track {
+  height: 8px;
+  border-radius: var(--adm-radius-full);
+  background-color: var(--adm-surface-subtle);
+  overflow: hidden;
+}
+
+.adm-bar-fill {
+  height: 100%;
+  border-radius: var(--adm-radius-full);
+  min-width: 2px;
+  transition: width 0.35s ease;
+}
+
+.adm-catalog-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 24px;
+}
+
+.adm-donut-wrap {
+  position: relative;
+  width: 112px;
+  height: 112px;
+  flex-shrink: 0;
+}
+
+.adm-donut {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.adm-donut__track {
+  fill: none;
+  stroke: var(--adm-surface-subtle);
+  stroke-width: 10;
+}
+
+.adm-donut__fill {
+  fill: none;
+  stroke: var(--adm-accent);
+  stroke-width: 10;
+  stroke-linecap: round;
+  transition: stroke-dasharray 0.35s ease;
+}
+
+.adm-donut__center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.adm-donut__center strong {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--adm-text);
+  line-height: 1.1;
+}
+
+.adm-donut__center span {
+  font-size: 11px;
+  color: var(--adm-text-muted);
+}
+
+.adm-catalog-meta {
+  flex: 1;
+  min-width: 180px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.adm-mini-stat {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: var(--adm-radius-md);
+  background-color: var(--adm-surface-subtle);
+  border: 1px solid var(--adm-border);
+  text-decoration: none;
+  color: var(--adm-text);
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.adm-mini-stat:hover {
+  border-color: var(--adm-border-strong);
+  background-color: var(--adm-surface-hover);
+}
+
+.adm-mini-stat__label {
+  font-size: 13px;
+  color: var(--adm-text-muted);
+}
+
+.adm-mini-stat strong {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.adm-dash__all {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+}

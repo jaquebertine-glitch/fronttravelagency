@@ -1,0 +1,55 @@
+.adm-bookings__dates {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.adm-bookings__date {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--adm-text-muted);
+}
+
+.adm-bookings__date .adm-input {
+  width: auto;
+}
+
+.adm-drawer__title {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.adm-drawer__sub {
+  font-size: 12px;
+  color: var(--adm-text-muted);
+  margin-top: 2px;
+}
+
+.adm-drawer__head-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.adm-drawer__form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-top: 16px;
+  border-top: 1px solid var(--adm-border);
+}
+
+.adm-drawer__section {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.adm-drawer__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 4px;
+}

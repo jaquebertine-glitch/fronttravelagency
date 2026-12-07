@@ -1,61 +1,165 @@
-<div class="adm__head">
-  <h1 class="adm__title">Activités</h1>
-  <a routerLink="/admin/activities/new" class="button"><i class="ri-add-line"></i> Nouvelle activité</a>
+<div class="adm-page-head">
+  <div>
+    <h1 class="adm-page-title">Activités</h1>
+    <p class="adm-page-subtitle">Gérez les excursions et circuits affichés sur le site</p>
+  </div>
+  <a routerLink="/admin/activities/new" uiButton size="sm">
+    <ui-icon name="plus" [size]="15" />
+    Nouvelle activité
+  </a>
 </div>
 
-@if (message()) { <p class="adm__toast" role="status">{{ message() }}</p> }
+<div class="adm-toolbar">
+  <div class="adm-toolbar-row">
+    <div style="display: flex; flex-wrap: wrap; gap: 10px">
+      <div class="adm-segmented" role="group" aria-label="Filtrer par type">
+        <button type="button" class="adm-segment" [class.is-active]="type() === ''" (click)="setType('')">Tous types</button>
+        <button type="button" class="adm-segment" [class.is-active]="type() === 'excursion'" (click)="setType('excursion')">Excursions</button>
+        <button type="button" class="adm-segment" [class.is-active]="type() === 'circuit'" (click)="setType('circuit')">Circuits</button>
+      </div>
 
-<div class="adm__filters">
-  <div class="tours__chips">
-    <button type="button" class="tours__chip" [class.active-chip]="type() === ''" (click)="setType('')">Tous types</button>
-    <button type="button" class="tours__chip" [class.active-chip]="type() === 'excursion'" (click)="setType('excursion')">Excursions</button>
-    <button type="button" class="tours__chip" [class.active-chip]="type() === 'circuit'" (click)="setType('circuit')">Circuits</button>
-    <span class="adm__sep"></span>
-    <button type="button" class="tours__chip" [class.active-chip]="active() === ''" (click)="setActive('')">Toutes</button>
-    <button type="button" class="tours__chip" [class.active-chip]="active() === '1'" (click)="setActive('1')">En ligne</button>
-    <button type="button" class="tours__chip" [class.active-chip]="active() === '0'" (click)="setActive('0')">Masquées</button>
+      <div class="adm-segmented" role="group" aria-label="Filtrer par visibilité">
+        <button type="button" class="adm-segment" [class.is-active]="active() === ''" (click)="setActive('')">Toutes</button>
+        <button type="button" class="adm-segment" [class.is-active]="active() === '1'" (click)="setActive('1')">En ligne</button>
+        <button type="button" class="adm-segment" [class.is-active]="active() === '0'" (click)="setActive('0')">Masquées</button>
+      </div>
+    </div>
+
+    <div class="adm-search-box">
+      <span class="adm-search-box__icon"><ui-icon name="search" [size]="15" /></span>
+      <input
+        type="search"
+        class="adm-input"
+        placeholder="Rechercher une activité ou un lieu…"
+        aria-label="Rechercher une activité"
+        [value]="search()"
+        (input)="onSearch($event)"
+      />
+    </div>
   </div>
-  <input type="search" class="booking__field" placeholder="Rechercher une activité ou un lieu" aria-label="Rechercher" [value]="search()" (input)="onSearch($event)">
 </div>
 
 @if (error()) {
-  <p class="bk__alert" role="alert">Impossible de charger les activités.</p>
+  <ui-card>
+    <ui-empty-state
+      tone="error"
+      title="Impossible de charger les activités"
+      description="Le serveur n’a pas répondu. Vérifiez votre connexion et réessayez."
+      actionLabel="Réessayer"
+      (action)="load()"
+    />
+  </ui-card>
 } @else {
-  <section class="adm__card">
-    <div class="adm__table-wrap">
-      <table class="adm__table">
-        <thead>
-          <tr><th></th><th>Activité</th><th>Type</th><th>Prix</th><th>Réservations</th><th>En ligne</th><th></th></tr>
-        </thead>
-        <tbody>
-          @for (a of items(); track a.id) {
+  <ui-card [flush]="true">
+    @if (loading()) {
+      <ui-skeleton variant="table" [count]="6" />
+    } @else if (sortedItems().length === 0) {
+      <ui-empty-state
+        icon="map"
+        title="Aucune activité trouvée"
+        [description]="hasActiveFilters() ? 'Aucune offre ne correspond aux filtres actuels.' : 'Créez votre première excursion ou votre premier circuit.'"
+        [actionLabel]="hasActiveFilters() ? 'Réinitialiser les filtres' : ''"
+        (action)="resetFilters()"
+      />
+    } @else {
+      <div class="adm-table-wrap">
+        <table class="adm-table">
+          <thead>
             <tr>
-              <td>@if (a.image) { <img [src]="a.image" alt="" class="adm__thumb"> }</td>
-              <td>
-                <strong>{{ a.name.fr }}</strong><br>
-                <small class="adm__muted">{{ a.slug }}@if (a.primary_category) { · {{ a.primary_category }} }</small>
-              </td>
-              <td>{{ a.type === 'circuit' ? 'Circuit' : 'Excursion' }}</td>
-              <td>
-                {{ eur(a.price) }}
-                @if (a.private_price !== null) { <br><small class="adm__muted">Privé : {{ eur(a.private_price) }}</small> }
-              </td>
-              <td>{{ a.bookings_count ?? 0 }}</td>
-              <td>
-                <button type="button" class="adm__switch" [class.on]="a.is_active" role="switch" [attr.aria-checked]="a.is_active"
-                        [attr.aria-label]="'Mettre en ligne ' + a.name.fr" (click)="toggle(a)"><span></span></button>
-              </td>
-              <td class="adm__row-actions">
-                <a [routerLink]="['/admin/activities', a.id]" class="adm__icon-btn" aria-label="Modifier"><i class="ri-edit-line"></i></a>
-                <button type="button" class="adm__icon-btn adm__icon-btn--danger" aria-label="Supprimer" (click)="remove(a)"><i class="ri-delete-bin-line"></i></button>
-              </td>
+              <th style="width: 68px">Visuel</th>
+              <th [attr.aria-sort]="sortField() === 'name' ? (sortDir() === 'asc' ? 'ascending' : 'descending') : 'none'">
+                <button type="button" class="adm-sort-btn" (click)="toggleSort('name')">
+                  <span>Activité</span>
+                  <ui-icon [name]="sortField() === 'name' ? (sortDir() === 'asc' ? 'arrow-up' : 'arrow-down') : 'arrow-up-down'" [size]="13" />
+                </button>
+              </th>
+              <th>Type</th>
+              <th [attr.aria-sort]="sortField() === 'price' ? (sortDir() === 'asc' ? 'ascending' : 'descending') : 'none'">
+                <button type="button" class="adm-sort-btn" (click)="toggleSort('price')">
+                  <span>Tarif</span>
+                  <ui-icon [name]="sortField() === 'price' ? (sortDir() === 'asc' ? 'arrow-up' : 'arrow-down') : 'arrow-up-down'" [size]="13" />
+                </button>
+              </th>
+              <th [attr.aria-sort]="sortField() === 'bookings' ? (sortDir() === 'asc' ? 'ascending' : 'descending') : 'none'">
+                <button type="button" class="adm-sort-btn" (click)="toggleSort('bookings')">
+                  <span>Réservations</span>
+                  <ui-icon [name]="sortField() === 'bookings' ? (sortDir() === 'asc' ? 'arrow-up' : 'arrow-down') : 'arrow-up-down'" [size]="13" />
+                </button>
+              </th>
+              <th>Visibilité</th>
+              <th style="text-align: right">Actions</th>
             </tr>
-          } @empty {
-            <tr><td colspan="7" class="adm__muted">{{ loading() ? 'Chargement…' : 'Aucune activité.' }}</td></tr>
-          }
-        </tbody>
-      </table>
-    </div>
-    <adm-pagination [page]="page()" [lastPage]="lastPage()" [total]="total()" (pageChange)="goTo($event)" />
-  </section>
+          </thead>
+          <tbody>
+            @for (a of sortedItems(); track a.id) {
+              <tr>
+                <td>
+                  @if (a.image) {
+                    <img [src]="a.image" alt="" class="adm-thumb" />
+                  } @else {
+                    <div class="adm-thumb" style="display: flex; align-items: center; justify-content: center; color: var(--adm-text-subtle)">
+                      <ui-icon name="image" [size]="16" />
+                    </div>
+                  }
+                </td>
+                <td>
+                  <span class="adm-cell-primary">{{ a.name.fr }}</span>
+                  <span class="adm-cell-sub">
+                    {{ a.slug }}@if (a.primary_category) { · {{ a.primary_category }} }
+                  </span>
+                </td>
+                <td>
+                  <ui-badge [tone]="a.type === 'circuit' ? 'info' : 'neutral'" [dot]="false">
+                    {{ a.type === 'circuit' ? 'Circuit' : 'Excursion' }}
+                  </ui-badge>
+                </td>
+                <td class="adm-tabular">
+                  <span class="adm-cell-primary">{{ eur(a.price) }}</span>
+                  @if (a.private_price !== null) {
+                    <span class="adm-cell-sub">Privé : {{ eur(a.private_price) }}</span>
+                  }
+                </td>
+                <td class="adm-tabular">{{ a.bookings_count ?? 0 }}</td>
+                <td>
+                  <button
+                    type="button"
+                    class="adm-switch"
+                    [class.is-on]="a.is_active"
+                    role="switch"
+                    [attr.aria-checked]="a.is_active"
+                    [attr.aria-label]="'Mettre en ligne ' + a.name.fr"
+                    (click)="toggle(a)"
+                  >
+                    <span class="adm-switch__thumb"></span>
+                  </button>
+                </td>
+                <td style="text-align: right">
+                  <div class="adm-row-actions">
+                    <a
+                      [routerLink]="['/admin/activities', a.id]"
+                      class="adm-icon-btn"
+                      aria-label="Modifier"
+                      title="Modifier"
+                    >
+                      <ui-icon name="pencil" [size]="15" />
+                    </a>
+                    <button
+                      type="button"
+                      class="adm-icon-btn adm-icon-btn--danger"
+                      aria-label="Supprimer"
+                      title="Supprimer"
+                      (click)="remove(a)"
+                    >
+                      <ui-icon name="trash-2" [size]="15" />
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <ui-pagination [page]="page()" [lastPage]="lastPage()" [total]="total()" (pageChange)="goTo($event)" />
+    }
+  </ui-card>
 }

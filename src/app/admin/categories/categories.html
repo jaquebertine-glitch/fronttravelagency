@@ -1,69 +1,135 @@
-<div class="adm__head">
-  <h1 class="adm__title">Catégories</h1>
-  <button type="button" class="button" (click)="add()"><i class="ri-add-line"></i> Nouvelle catégorie</button>
+<div class="adm-page-head">
+  <div>
+    <h1 class="adm-page-title">Catégories</h1>
+    <p class="adm-page-subtitle">Organisez les thématiques d’excursions et de filtres</p>
+  </div>
+  <button type="button" uiButton size="sm" (click)="add()">
+    <ui-icon name="plus" [size]="15" />
+    Nouvelle catégorie
+  </button>
 </div>
 
-@if (message()) { <p class="adm__toast" role="status">{{ message() }}</p> }
-
 @if (editing() !== null) {
-  <section class="adm__card">
-    <h2 class="adm__subtitle">{{ editing() === 0 ? 'Nouvelle catégorie' : 'Modifier la catégorie' }}</h2>
+  <div style="margin-bottom: 24px">
+    <ui-card
+      [title]="editing() === 0 ? 'Nouvelle catégorie' : 'Modifier la catégorie'"
+      subtitle="Renseignez les libellés bilingues et l’identifiant d’URL"
+    >
+      @if (problems().length) {
+        <div class="adm-inline-alert" role="alert" style="margin-bottom: 16px">
+          <ui-icon name="alert-circle" [size]="16" />
+          <ul>
+            @for (p of problems(); track $index) {
+              <li>{{ p }}</li>
+            }
+          </ul>
+        </div>
+      }
 
-    @if (problems().length) {
-      <div class="bk__alert" role="alert"><ul class="adm__errors">@for (p of problems(); track $index) { <li>{{ p }}</li> }</ul></div>
-    }
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px">
+        <ui-form-field label="Nom (français)" forId="c-fr" [required]="true">
+          <input id="c-fr" type="text" class="adm-input" [value]="fr()" (input)="onFr($event)" />
+        </ui-form-field>
 
-    <div class="adm__grid-2">
-      <div>
-        <label class="booking__label" for="c-fr">Nom (français)</label>
-        <input id="c-fr" type="text" class="booking__field" [value]="fr()" (input)="onFr($event)">
-      </div>
-      <div>
-        <label class="booking__label" for="c-en">Nom (anglais)</label>
-        <input id="c-en" type="text" class="booking__field" [value]="en()" (input)="en.set($any($event.target).value)">
-      </div>
-      <div>
-        <label class="booking__label" for="c-slug">Identifiant (slug)</label>
-        <input id="c-slug" type="text" class="booking__field" [value]="slug()" (input)="slug.set($any($event.target).value)">
-      </div>
-      <div>
-        <label class="booking__label" for="c-order">Ordre</label>
-        <input id="c-order" type="number" min="0" class="booking__field" [value]="order()" (input)="order.set($any($event.target).value)">
-      </div>
-    </div>
+        <ui-form-field label="Nom (anglais)" forId="c-en" [required]="true">
+          <input id="c-en" type="text" class="adm-input" [value]="en()" (input)="en.set($any($event.target).value)" />
+        </ui-form-field>
 
-    <div class="bk__nav">
-      <button type="button" class="button" (click)="save()">Enregistrer</button>
-      <button type="button" class="button button--light bk__ghost" (click)="cancel()">Annuler</button>
-    </div>
-  </section>
+        <ui-form-field label="Identifiant (slug)" forId="c-slug" [required]="true">
+          <input id="c-slug" type="text" class="adm-input" [value]="slug()" (input)="slug.set($any($event.target).value)" />
+        </ui-form-field>
+
+        <ui-form-field label="Ordre d’affichage" forId="c-order">
+          <input id="c-order" type="number" min="0" class="adm-input adm-tabular" [value]="order()" (input)="order.set($any($event.target).value)" />
+        </ui-form-field>
+      </div>
+
+      <div style="display: flex; gap: 8px; margin-top: 20px">
+        <button type="button" uiButton [loading]="saving()" (click)="save()">
+          {{ saving() ? 'Enregistrement…' : 'Enregistrer' }}
+        </button>
+        <button type="button" uiButton variant="secondary" (click)="cancel()">Annuler</button>
+      </div>
+    </ui-card>
+  </div>
 }
 
-@if (error()) {
-  <p class="bk__alert" role="alert">Impossible de charger les catégories.</p>
-} @else {
-  <section class="adm__card">
-    <div class="adm__table-wrap">
-      <table class="adm__table">
-        <thead><tr><th>Ordre</th><th>Français</th><th>Anglais</th><th>Identifiant</th><th>Activités</th><th></th></tr></thead>
-        <tbody>
-          @for (c of items(); track c.id) {
-            <tr>
-              <td>{{ c.sort_order }}</td>
-              <td><strong>{{ c.label.fr }}</strong></td>
-              <td>{{ c.label.en }}</td>
-              <td><small class="adm__muted">{{ c.slug }}</small></td>
-              <td>{{ c.activities_count ?? 0 }}</td>
-              <td class="adm__row-actions">
-                <button type="button" class="adm__icon-btn" aria-label="Modifier" (click)="edit(c)"><i class="ri-edit-line"></i></button>
-                <button type="button" class="adm__icon-btn adm__icon-btn--danger" aria-label="Supprimer" (click)="remove(c)"><i class="ri-delete-bin-line"></i></button>
-              </td>
-            </tr>
-          } @empty {
-            <tr><td colspan="6" class="adm__muted">{{ loading() ? 'Chargement…' : 'Aucune catégorie.' }}</td></tr>
-          }
-        </tbody>
-      </table>
+<div class="adm-toolbar">
+  <div class="adm-toolbar-row">
+    <div class="adm-search-box">
+      <span class="adm-search-box__icon"><ui-icon name="search" [size]="15" /></span>
+      <input
+        type="search"
+        class="adm-input"
+        placeholder="Filtrer par nom ou slug…"
+        aria-label="Filtrer les catégories"
+        [value]="search()"
+        (input)="search.set($any($event.target).value)"
+      />
     </div>
-  </section>
+  </div>
+</div>
+
+@if (error()) {
+  <ui-card>
+    <ui-empty-state
+      tone="error"
+      title="Impossible de charger les catégories"
+      description="Le serveur n’a pas répondu correctement."
+      actionLabel="Réessayer"
+      (action)="load()"
+    />
+  </ui-card>
+} @else {
+  <ui-card [flush]="true">
+    @if (loading()) {
+      <ui-skeleton variant="table" [count]="5" />
+    } @else if (filteredItems().length === 0) {
+      <ui-empty-state
+        icon="tag"
+        title="Aucune catégorie trouvée"
+        [description]="search() ? 'Aucune catégorie ne correspond à votre recherche.' : 'Créez votre première catégorie.'"
+        [actionLabel]="search() ? 'Effacer la recherche' : ''"
+        (action)="search.set('')"
+      />
+    } @else {
+      <div class="adm-table-wrap">
+        <table class="adm-table">
+          <thead>
+            <tr>
+              <th style="width: 72px">Ordre</th>
+              <th>Français</th>
+              <th>Anglais</th>
+              <th>Identifiant</th>
+              <th>Activités</th>
+              <th style="text-align: right">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (c of filteredItems(); track c.id) {
+              <tr>
+                <td class="adm-tabular">{{ c.sort_order }}</td>
+                <td><span class="adm-cell-primary">{{ c.label.fr }}</span></td>
+                <td>{{ c.label.en }}</td>
+                <td><code style="font-family: var(--adm-font-mono); font-size: 12px; color: var(--adm-text-muted)">{{ c.slug }}</code></td>
+                <td class="adm-tabular">
+                  <ui-badge tone="neutral" [dot]="false">{{ c.activities_count ?? 0 }}</ui-badge>
+                </td>
+                <td style="text-align: right">
+                  <div class="adm-row-actions">
+                    <button type="button" class="adm-icon-btn" aria-label="Modifier" title="Modifier" (click)="edit(c)">
+                      <ui-icon name="pencil" [size]="15" />
+                    </button>
+                    <button type="button" class="adm-icon-btn adm-icon-btn--danger" aria-label="Supprimer" title="Supprimer" (click)="remove(c)">
+                      <ui-icon name="trash-2" [size]="15" />
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </ui-card>
 }

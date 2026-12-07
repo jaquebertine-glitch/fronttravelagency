@@ -1,17 +1,76 @@
-<section class="adm__login">
-  <form class="adm__login-card" (submit)="submit($event)" novalidate>
-    <h1 class="adm__login-title">Lotus Holidays</h1>
-    <p class="adm__muted">Connexion à l’administration</p>
+<div class="adm-theme adm-login" [attr.data-adm-theme]="theme.theme()">
+  <button
+    type="button"
+    class="adm-icon-btn adm-login__theme"
+    [attr.aria-label]="theme.theme() === 'dark' ? 'Activer le thème clair' : 'Activer le thème sombre'"
+    (click)="theme.toggleTheme()"
+  >
+    <ui-icon [name]="theme.theme() === 'dark' ? 'sun' : 'moon'" [size]="18" />
+  </button>
 
-    <label class="booking__label" for="adm-email">E-mail</label>
-    <input id="adm-email" type="email" class="booking__field" autocomplete="username" [value]="email()" (input)="email.set($any($event.target).value)">
+  <div class="adm-login__card">
+    <div class="adm-login__brand">
+      <span class="adm-login__mark" aria-hidden="true">LH</span>
+      <div>
+        <h1 class="adm-login__title">Lotus Holidays</h1>
+        <p class="adm-login__subtitle">Connexion au back-office</p>
+      </div>
+    </div>
 
-    <label class="booking__label" for="adm-password">Mot de passe</label>
-    <input id="adm-password" type="password" class="booking__field" autocomplete="current-password" [value]="password()" (input)="password.set($any($event.target).value)">
+    <form class="adm-login__form" (submit)="submit($event)" novalidate>
+      <ui-form-field label="Adresse e-mail" forId="adm-email" [required]="true" [error]="emailError()">
+        <input
+          id="adm-email"
+          type="email"
+          class="adm-input"
+          [class.is-invalid]="!!emailError()"
+          autocomplete="username"
+          placeholder="admin@lotusholidays.com"
+          [value]="email()"
+          (input)="email.set($any($event.target).value); emailError.set('')"
+        />
+      </ui-form-field>
 
-    @if (error()) { <p class="bk__alert" role="alert">{{ error() }}</p> }
+      <ui-form-field label="Mot de passe" forId="adm-password" [required]="true" [error]="passwordError()">
+        <div class="adm-login__pw">
+          <input
+            id="adm-password"
+            [type]="showPassword() ? 'text' : 'password'"
+            class="adm-input"
+            [class.is-invalid]="!!passwordError()"
+            autocomplete="current-password"
+            placeholder="••••••••"
+            [value]="password()"
+            (input)="password.set($any($event.target).value); passwordError.set('')"
+          />
+          <button
+            type="button"
+            class="adm-icon-btn adm-login__eye"
+            [attr.aria-label]="showPassword() ? 'Masquer le mot de passe' : 'Afficher le mot de passe'"
+            (click)="showPassword.set(!showPassword())"
+          >
+            <ui-icon [name]="showPassword() ? 'eye-off' : 'eye'" [size]="16" />
+          </button>
+        </div>
+      </ui-form-field>
 
-    <button type="submit" class="button adm__login-btn" [disabled]="loading()">{{ loading() ? 'Connexion…' : 'Se connecter' }}</button>
-    <a routerLink="/" class="details__link adm__login-back">← Retour au site</a>
-  </form>
-</section>
+      @if (error()) {
+        <div class="adm-inline-alert" role="alert">
+          <ui-icon name="alert-circle" [size]="16" />
+          <span>{{ error() }}</span>
+        </div>
+      }
+
+      <button type="submit" uiButton [fullWidth]="true" [loading]="loading()">
+        {{ loading() ? 'Connexion en cours…' : 'Se connecter' }}
+      </button>
+    </form>
+
+    <div class="adm-login__foot">
+      <a routerLink="/" class="adm-login__back">
+        <ui-icon name="arrow-left" [size]="14" />
+        <span>Retour au site public</span>
+      </a>
+    </div>
+  </div>
+</div>

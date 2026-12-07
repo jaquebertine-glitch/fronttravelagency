@@ -1,21 +1,126 @@
-import { Component, input, model } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, model } from '@angular/core';
 import { LText } from '../../i18n/i18n.service';
 
 /** Champ de texte en deux langues (français / anglais). */
 @Component({
   selector: 'adm-bilingual',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  styles: `
+    .adm-bi {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .adm-bi__label {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--adm-text);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .adm-bi__req {
+      color: var(--adm-danger);
+      font-weight: 600;
+    }
+
+    .adm-bi__grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 640px) {
+      .adm-bi__grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .adm-bi__col {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .adm-bi__lang {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--adm-text-subtle);
+    }
+
+    .adm-bi__error {
+      font-size: 12px;
+      color: var(--adm-danger);
+      font-weight: 500;
+    }
+  `,
   template: `
-    <div class="adm__bi">
-      <span class="booking__label">{{ label() }}@if (required()) { <b class="adm__req">*</b> }</span>
-      <div class="adm__grid-2">
-        @if (multiline()) {
-          <textarea class="booking__field bk__textarea" [rows]="rows()" placeholder="Français" aria-label="Français" [value]="value().fr" (input)="set('fr', $event)"></textarea>
-          <textarea class="booking__field bk__textarea" [rows]="rows()" placeholder="English" aria-label="English" [value]="value().en" (input)="set('en', $event)"></textarea>
-        } @else {
-          <input type="text" class="booking__field" placeholder="Français" aria-label="Français" [value]="value().fr" (input)="set('fr', $event)">
-          <input type="text" class="booking__field" placeholder="English" aria-label="English" [value]="value().en" (input)="set('en', $event)">
-        }
+    <div class="adm-bi">
+      @if (label()) {
+        <span class="adm-bi__label">
+          {{ label() }}
+          @if (required()) {
+            <span class="adm-bi__req" aria-hidden="true">*</span>
+          }
+        </span>
+      }
+      <div class="adm-bi__grid">
+        <div class="adm-bi__col">
+          <span class="adm-bi__lang">FR</span>
+          @if (multiline()) {
+            <textarea
+              class="adm-textarea"
+              [class.is-invalid]="!!error() && !value().fr.trim()"
+              [rows]="rows()"
+              placeholder="Version française"
+              [attr.aria-label]="(label() || 'Champ') + ' (Français)'"
+              [value]="value().fr"
+              (input)="set('fr', $event)"
+            ></textarea>
+          } @else {
+            <input
+              type="text"
+              class="adm-input"
+              [class.is-invalid]="!!error() && !value().fr.trim()"
+              placeholder="Version française"
+              [attr.aria-label]="(label() || 'Champ') + ' (Français)'"
+              [value]="value().fr"
+              (input)="set('fr', $event)"
+            />
+          }
+        </div>
+        <div class="adm-bi__col">
+          <span class="adm-bi__lang">EN</span>
+          @if (multiline()) {
+            <textarea
+              class="adm-textarea"
+              [class.is-invalid]="!!error() && !value().en.trim()"
+              [rows]="rows()"
+              placeholder="English version"
+              [attr.aria-label]="(label() || 'Field') + ' (English)'"
+              [value]="value().en"
+              (input)="set('en', $event)"
+            ></textarea>
+          } @else {
+            <input
+              type="text"
+              class="adm-input"
+              [class.is-invalid]="!!error() && !value().en.trim()"
+              placeholder="English version"
+              [attr.aria-label]="(label() || 'Field') + ' (English)'"
+              [value]="value().en"
+              (input)="set('en', $event)"
+            />
+          }
+        </div>
       </div>
+      @if (error()) {
+        <p class="adm-bi__error" role="alert">{{ error() }}</p>
+      }
     </div>
   `,
 })
@@ -24,6 +129,7 @@ export class AdminBilingual {
   readonly multiline = input(false);
   readonly rows = input(3);
   readonly required = input(false);
+  readonly error = input('');
   readonly value = model<LText>({ fr: '', en: '' });
 
   protected set(lang: 'fr' | 'en', event: Event): void {

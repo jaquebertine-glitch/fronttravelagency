@@ -1,16 +1,31 @@
 import { DatePipe } from '@angular/common';
-import { Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ActivatedRoute } from '@angular/router';
 import { AdminApi } from '../admin-api.service';
 import { AdminMessage, MESSAGE_STATUS_LABELS, SUBJECT_LABELS } from '../admin.types';
-import { AdminPagination } from '../shared/admin-pagination';
+import { UiBadge, UiBadgeTone } from '../shared/ui/badge/ui-badge';
+import { UiButton } from '../shared/ui/button/ui-button';
+import { UiCard } from '../shared/ui/card/ui-card';
+import { UiEmptyState } from '../shared/ui/empty-state/ui-empty-state';
+import { UiIcon } from '../shared/ui/icon/ui-icon';
+import { ConfirmModalService } from '../shared/ui/modal/confirm-modal.service';
+import { UiPagination } from '../shared/ui/pagination/ui-pagination';
+import { UiSkeleton } from '../shared/ui/skeleton/ui-skeleton';
+import { ToastService } from '../shared/ui/toast/toast.service';
 
 @Component({
   selector: 'app-admin-messages',
-  imports: [DatePipe, AdminPagination],
+  imports: [DatePipe, UiCard, UiBadge, UiButton, UiIcon, UiPagination, UiSkeleton, UiEmptyState],
   templateUrl: './messages.html',
+  styleUrl: './messages.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdminMessages {
   private readonly api = inject(AdminApi);
+  private readonly route = inject(ActivatedRoute);
+  private readonly toast = inject(ToastService);
+  private readonly confirm = inject(ConfirmModalService);
 
   protected readonly statusLabels = MESSAGE_STATUS_LABELS;
   protected readonly subjectLabels = SUBJECT_LABELS;
@@ -25,11 +40,16 @@ export class AdminMessages {
   protected readonly status = signal('');
   protected readonly search = signal('');
   protected readonly selected = signal<AdminMessage | null>(null);
-  protected readonly message = signal('');
+  protected readonly hasActiveFilters = computed(() => !!(this.status() || this.search()));
   private timer?: ReturnType<typeof setTimeout>;
 
   constructor() {
-    this.load();
+    this.route.queryParams.pipe(takeUntilDestroyed()).subscribe((q) => {
+      this.status.set(typeof q['status'] === 'string' ? q['status'] : '');
+      this.search.set(typeof q['search'] === 'string' ? q['search'] : '');
+      this.page.set(1);
+      this.load();
+    });
   }
 
   protected load(): void {
@@ -54,6 +74,12 @@ export class AdminMessages {
   protected filter(): void {
     this.page.set(1);
     this.load();
+  }
+
+  protected resetFilters(): void {
+    this.status.set('');
+    this.search.set('');
+    this.filter();
   }
 
   protected setStatus(value: string): void {
@@ -83,23 +109,29 @@ export class AdminMessages {
       next: (updated) => {
         this.items.update((list) => list.map((x) => (x.id === updated.id ? updated : x)));
         if (this.selected()?.id === updated.id) this.selected.set(updated);
-        if (announce) this.flash('Statut mis à jour.');
+        if (announce) this.toast.success('Statut mis à jour.');
       },
-      error: () => this.flash('Modification impossible.'),
+      error: () => this.toast.error('Modification impossible.'),
     });
   }
 
-  protected remove(m: AdminMessage): void {
-    if (!window.confirm('Supprimer ce message ?')) return;
+  protected async remove(m: AdminMessage): Promise<void> {
+    const ok = await this.confirm.ask({
+      title: 'Supprimer ce message ?',
+      message: `Le message de ${m.name} sera définitivement supprimé.`,
+      confirmLabel: 'Supprimer',
+      tone: 'danger',
+    });
+    if (!ok) return;
 
     this.api.deleteMessage(m.id).subscribe({
       next: () => {
         this.items.update((list) => list.filter((x) => x.id !== m.id));
         this.total.update((n) => Math.max(0, n - 1));
         this.selected.set(null);
-        this.flash('Message supprimé.');
+        this.toast.success('Message supprimé.');
       },
-      error: () => this.flash('Suppression impossible.'),
+      error: () => this.toast.error('Suppression impossible.'),
     });
   }
 
@@ -108,8 +140,14 @@ export class AdminMessages {
     return `mailto:${m.email}?subject=${encodeURIComponent(subject)}`;
   }
 
-  private flash(text: string): void {
-    this.message.set(text);
-    setTimeout(() => this.message.set(''), 3500);
+  protected toneFor(status: AdminMessage['status']): UiBadgeTone {
+    switch (status) {
+      case 'new':
+        return 'warning';
+      case 'read':
+        return 'info';
+      case 'replied':
+        return 'success';
+    }
   }
 }

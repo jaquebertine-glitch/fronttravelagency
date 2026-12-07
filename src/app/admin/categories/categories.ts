@@ -1,21 +1,46 @@
-import { Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { toApiError } from '../../services/api.service';
 import { AdminApi } from '../admin-api.service';
 import { AdminCategory } from '../admin.types';
 import { errorMessages, slugify } from '../admin.util';
+import { UiBadge } from '../shared/ui/badge/ui-badge';
+import { UiButton } from '../shared/ui/button/ui-button';
+import { UiCard } from '../shared/ui/card/ui-card';
+import { UiEmptyState } from '../shared/ui/empty-state/ui-empty-state';
+import { UiFormField } from '../shared/ui/form-field/ui-form-field';
+import { UiIcon } from '../shared/ui/icon/ui-icon';
+import { ConfirmModalService } from '../shared/ui/modal/confirm-modal.service';
+import { UiSkeleton } from '../shared/ui/skeleton/ui-skeleton';
+import { ToastService } from '../shared/ui/toast/toast.service';
 
 @Component({
   selector: 'app-admin-categories',
+  imports: [UiCard, UiBadge, UiButton, UiIcon, UiSkeleton, UiEmptyState, UiFormField],
   templateUrl: './categories.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdminCategories {
   private readonly api = inject(AdminApi);
+  private readonly toast = inject(ToastService);
+  private readonly confirm = inject(ConfirmModalService);
 
   protected readonly items = signal<AdminCategory[]>([]);
   protected readonly loading = signal(true);
+  protected readonly saving = signal(false);
   protected readonly error = signal(false);
-  protected readonly message = signal('');
+  protected readonly search = signal('');
   protected readonly problems = signal<string[]>([]);
+
+  protected readonly filteredItems = computed(() => {
+    const q = this.search().trim().toLowerCase();
+    if (!q) return this.items();
+    return this.items().filter(
+      (c) =>
+        c.label.fr.toLowerCase().includes(q) ||
+        c.label.en.toLowerCase().includes(q) ||
+        c.slug.toLowerCase().includes(q),
+    );
+  });
 
   /** null = formulaire fermé ; 0 = nouvelle catégorie ; sinon id en cours de modification */
   protected readonly editing = signal<number | null>(null);
@@ -29,6 +54,8 @@ export class AdminCategories {
   }
 
   protected load(): void {
+    this.loading.set(true);
+    this.error.set(false);
     this.api.categories().subscribe({
       next: (list) => {
         this.items.set(list);
@@ -61,6 +88,7 @@ export class AdminCategories {
 
   protected cancel(): void {
     this.editing.set(null);
+    this.problems.set([]);
   }
 
   protected onFr(event: Event): void {
@@ -70,10 +98,14 @@ export class AdminCategories {
   }
 
   protected save(): void {
+    if (this.saving()) return;
     if (!this.slug().trim() || !this.fr().trim() || !this.en().trim()) {
       this.problems.set(['L’identifiant et le nom en français et en anglais sont obligatoires.']);
       return;
     }
+
+    this.saving.set(true);
+    this.problems.set([]);
 
     const body = {
       slug: this.slug().trim(),
@@ -85,31 +117,34 @@ export class AdminCategories {
 
     request.subscribe({
       next: () => {
+        this.saving.set(false);
         this.editing.set(null);
-        this.flash('Catégorie enregistrée.');
+        this.toast.success(id ? 'Catégorie mise à jour.' : 'Catégorie créée.');
         this.load();
       },
       error: (e) => {
+        this.saving.set(false);
         const err = toApiError(e);
         this.problems.set(err.status === 422 ? errorMessages(err.fields) : ['Enregistrement impossible.']);
       },
     });
   }
 
-  protected remove(c: AdminCategory): void {
-    if (!window.confirm(`Supprimer la catégorie « ${c.label.fr} » ? Les activités ne sont pas supprimées.`)) return;
+  protected async remove(c: AdminCategory): Promise<void> {
+    const ok = await this.confirm.ask({
+      title: `Supprimer « ${c.label.fr} » ?`,
+      message: 'La catégorie sera supprimée, mais les activités associées ne seront pas supprimées.',
+      confirmLabel: 'Supprimer',
+      tone: 'danger',
+    });
+    if (!ok) return;
 
     this.api.deleteCategory(c.id).subscribe({
       next: () => {
-        this.flash('Catégorie supprimée.');
+        this.toast.success('Catégorie supprimée.');
         this.load();
       },
-      error: () => this.flash('Suppression impossible.'),
+      error: () => this.toast.error('Suppression impossible.'),
     });
-  }
-
-  private flash(text: string): void {
-    this.message.set(text);
-    setTimeout(() => this.message.set(''), 3500);
   }
 }

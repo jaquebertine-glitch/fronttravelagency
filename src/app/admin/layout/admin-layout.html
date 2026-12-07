@@ -1,31 +1,218 @@
-<div class="adm">
-  <aside class="adm__side" [class.open]="menuOpen()">
-    <a routerLink="/admin" class="adm__brand">Lotus Holidays <small>Administration</small></a>
+<div class="adm-theme adm-shell" [attr.data-adm-theme]="theme.theme()" [class.is-collapsed]="theme.sidebarCollapsed()">
+  @if (mobileMenuOpen()) {
+    <div class="adm-backdrop" (click)="mobileMenuOpen.set(false)" aria-hidden="true"></div>
+  }
 
-    <nav class="adm__nav" aria-label="Menu d'administration">
+  <aside class="adm-sidebar" [class.is-open]="mobileMenuOpen()" aria-label="Navigation principale">
+    <div class="adm-sidebar__head">
+      <a routerLink="/admin/dashboard" class="adm-brand" title="Lotus Holidays Administration">
+        <span class="adm-brand__mark" aria-hidden="true">LH</span>
+        @if (!theme.sidebarCollapsed()) {
+          <span class="adm-brand__text">
+            <strong>Lotus Holidays</strong>
+            <small>Back-office</small>
+          </span>
+        }
+      </a>
+
+      <button
+        type="button"
+        class="adm-sidebar__collapse"
+        [attr.aria-label]="theme.sidebarCollapsed() ? 'Déplier la barre latérale' : 'Replier la barre latérale'"
+        [attr.aria-expanded]="!theme.sidebarCollapsed()"
+        (click)="theme.toggleSidebar()"
+      >
+        <ui-icon [name]="theme.sidebarCollapsed() ? 'panel-left-open' : 'panel-left-close'" [size]="16" />
+      </button>
+
+      <button
+        type="button"
+        class="adm-sidebar__close"
+        aria-label="Fermer le menu"
+        (click)="mobileMenuOpen.set(false)"
+      >
+        <ui-icon name="x" [size]="18" />
+      </button>
+    </div>
+
+    <nav class="adm-nav" aria-label="Modules d'administration">
       @for (item of nav; track item.path) {
-        <a [routerLink]="['/admin', item.path]" routerLinkActive="active" class="adm__nav-link" (click)="menuOpen.set(false)">
-          <i [class]="item.icon"></i> {{ item.label }}
+        <a
+          [routerLink]="['/admin', item.path]"
+          routerLinkActive="is-active"
+          class="adm-nav__link"
+          [attr.title]="theme.sidebarCollapsed() ? item.label : null"
+          (click)="mobileMenuOpen.set(false)"
+        >
+          <ui-icon [name]="item.icon" [size]="18" />
+          @if (!theme.sidebarCollapsed()) {
+            <span class="adm-nav__label">{{ item.label }}</span>
+            @if (badgeFor(item.path) > 0) {
+              <span class="adm-nav__count adm-tabular">{{ badgeFor(item.path) }}</span>
+            }
+          }
         </a>
       }
     </nav>
 
-    <div class="adm__side-foot">
-      <a routerLink="/" class="adm__nav-link"><i class="ri-external-link-line"></i> Voir le site</a>
-      @if (auth.user(); as user) {
-        <span class="adm__user">{{ user.email }}</span>
-      }
-      <button type="button" class="adm__nav-link adm__logout" (click)="logout()"><i class="ri-logout-box-r-line"></i> Déconnexion</button>
+    <div class="adm-sidebar__foot">
+      <a
+        routerLink="/"
+        class="adm-nav__link"
+        [attr.title]="theme.sidebarCollapsed() ? 'Voir le site public' : null"
+      >
+        <ui-icon name="external-link" [size]="18" />
+        @if (!theme.sidebarCollapsed()) {
+          <span class="adm-nav__label">Voir le site</span>
+        }
+      </a>
+
+      <button
+        type="button"
+        class="adm-nav__link adm-nav__link--danger"
+        [attr.title]="theme.sidebarCollapsed() ? 'Déconnexion' : null"
+        (click)="logout()"
+      >
+        <ui-icon name="log-out" [size]="18" />
+        @if (!theme.sidebarCollapsed()) {
+          <span class="adm-nav__label">Déconnexion</span>
+        }
+      </button>
     </div>
   </aside>
 
-  <div class="adm__main">
-    <header class="adm__topbar">
-      <button type="button" class="adm__burger" aria-label="Ouvrir le menu" (click)="menuOpen.set(!menuOpen())"><i class="ri-menu-line"></i></button>
-      <span class="adm__topbar-title">Administration</span>
+  <div class="adm-main">
+    <header class="adm-topbar">
+      <div class="adm-topbar__left">
+        <button
+          type="button"
+          class="adm-icon-btn adm-topbar__burger"
+          aria-label="Ouvrir le menu"
+          [attr.aria-expanded]="mobileMenuOpen()"
+          (click)="mobileMenuOpen.set(true)"
+        >
+          <ui-icon name="menu" [size]="18" />
+        </button>
+        <ui-breadcrumb [items]="breadcrumbs()" />
+      </div>
+
+      <div class="adm-topbar__right">
+        <button
+          type="button"
+          class="adm-cmd-trigger"
+          (click)="commandOpen.set(true)"
+          aria-label="Recherche rapide (Ctrl+K)"
+        >
+          <ui-icon name="search" [size]="15" />
+          <span class="adm-cmd-trigger__text">Rechercher…</span>
+          <kbd class="adm-cmd-trigger__kbd">⌘K</kbd>
+        </button>
+
+        <button
+          type="button"
+          class="adm-icon-btn"
+          [attr.aria-label]="theme.theme() === 'dark' ? 'Activer le thème clair' : 'Activer le thème sombre'"
+          [title]="theme.theme() === 'dark' ? 'Thème clair' : 'Thème sombre'"
+          (click)="theme.toggleTheme()"
+        >
+          <ui-icon [name]="theme.theme() === 'dark' ? 'sun' : 'moon'" [size]="17" />
+        </button>
+
+        <div class="adm-popover-wrap">
+          <button
+            type="button"
+            class="adm-icon-btn adm-notif-btn"
+            aria-label="Notifications"
+            [attr.aria-expanded]="notifOpen()"
+            (click)="toggleNotif()"
+          >
+            <ui-icon name="bell" [size]="17" />
+            @if (notifCount() > 0) {
+              <span class="adm-notif-dot adm-tabular">{{ notifCount() > 99 ? '99+' : notifCount() }}</span>
+            }
+          </button>
+
+          @if (notifOpen()) {
+            <div class="adm-popover" role="region" aria-label="Centre d'alertes">
+              <div class="adm-popover__head">
+                <strong>Alertes en cours</strong>
+                <span class="adm-popover__sub">Données tableau de bord</span>
+              </div>
+              <div class="adm-popover__body">
+                @if (pendingBookings() === null && unreadMessages() === null) {
+                  <p class="adm-popover__empty">Serveur indisponible pour actualiser les alertes.</p>
+                } @else if (notifCount() === 0) {
+                  <p class="adm-popover__empty">Aucune demande en attente.</p>
+                } @else {
+                  @if ((pendingBookings() ?? 0) > 0) {
+                    <a routerLink="/admin/bookings" [queryParams]="{ status: 'pending' }" class="adm-popover__item" (click)="notifOpen.set(false)">
+                      <ui-icon name="calendar-check" [size]="16" />
+                      <span>
+                        <strong>{{ pendingBookings() }} réservation{{ (pendingBookings() ?? 0) > 1 ? 's' : '' }} en attente</strong>
+                        <small>À confirmer ou traiter</small>
+                      </span>
+                    </a>
+                  }
+                  @if ((unreadMessages() ?? 0) > 0) {
+                    <a routerLink="/admin/messages" [queryParams]="{ status: 'new' }" class="adm-popover__item" (click)="notifOpen.set(false)">
+                      <ui-icon name="mail" [size]="16" />
+                      <span>
+                        <strong>{{ unreadMessages() }} nouveau{{ (unreadMessages() ?? 0) > 1 ? 'x' : '' }} message{{ (unreadMessages() ?? 0) > 1 ? 's' : '' }}</strong>
+                        <small>Boîte de réception contact</small>
+                      </span>
+                    </a>
+                  }
+                }
+              </div>
+            </div>
+          }
+        </div>
+
+        <div class="adm-popover-wrap">
+          <button
+            type="button"
+            class="adm-profile-btn"
+            aria-label="Menu utilisateur"
+            [attr.aria-expanded]="profileOpen()"
+            (click)="toggleProfile()"
+          >
+            <span class="adm-avatar">{{ userInitials() }}</span>
+            @if (auth.user(); as user) {
+              <span class="adm-profile-btn__name">{{ user.name || user.email }}</span>
+            }
+            <ui-icon name="chevron-down" [size]="14" />
+          </button>
+
+          @if (profileOpen()) {
+            <div class="adm-popover adm-popover--sm" role="menu">
+              @if (auth.user(); as user) {
+                <div class="adm-popover__head">
+                  <strong>{{ user.name || 'Administrateur' }}</strong>
+                  <span class="adm-popover__sub">{{ user.email }}</span>
+                </div>
+              }
+              <div class="adm-popover__body">
+                <a routerLink="/" class="adm-popover__item" role="menuitem" (click)="profileOpen.set(false)">
+                  <ui-icon name="external-link" [size]="15" />
+                  <span>Voir le site public</span>
+                </a>
+                <button type="button" class="adm-popover__item adm-popover__item--danger" role="menuitem" (click)="logout()">
+                  <ui-icon name="log-out" [size]="15" />
+                  <span>Se déconnecter</span>
+                </button>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
     </header>
-    <main class="adm__content">
+
+    <main class="adm-content">
       <router-outlet />
     </main>
   </div>
+
+  <ui-command-palette [(open)]="commandOpen" />
+  <ui-toast-container />
+  <ui-confirm-modal />
 </div>

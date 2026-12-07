@@ -30,7 +30,8 @@
               "node_modules/swiper/modules/effect-fade.css",
               "node_modules/swiper/modules/effect-coverflow.css",
               "node_modules/swiper/swiper.css",
-              "src/styles.css"
+              "src/styles.css",
+              "src/app/admin/styles/admin-theme.css"
             ]
           },
           "configurations": {
@@ -65,6 +66,11 @@
         },
         "serve": {
           "builder": "@angular/build:dev-server",
+          "options": {
+            "host": "0.0.0.0",
+            "port": 3000,
+            "allowedHosts": true
+          },
           "configurations": {
             "production": {
               "buildTarget": "lotus-holidays:build:production"

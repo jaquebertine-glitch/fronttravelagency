@@ -1,26 +1,38 @@
 import { DatePipe } from '@angular/common';
-import { Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { AdminApi } from '../admin-api.service';
 import { AdminSubscriber } from '../admin.types';
-import { AdminPagination } from '../shared/admin-pagination';
+import { UiBadge } from '../shared/ui/badge/ui-badge';
+import { UiButton } from '../shared/ui/button/ui-button';
+import { UiCard } from '../shared/ui/card/ui-card';
+import { UiEmptyState } from '../shared/ui/empty-state/ui-empty-state';
+import { UiIcon } from '../shared/ui/icon/ui-icon';
+import { ConfirmModalService } from '../shared/ui/modal/confirm-modal.service';
+import { UiPagination } from '../shared/ui/pagination/ui-pagination';
+import { UiSkeleton } from '../shared/ui/skeleton/ui-skeleton';
+import { ToastService } from '../shared/ui/toast/toast.service';
 
 @Component({
   selector: 'app-admin-subscribers',
-  imports: [DatePipe, AdminPagination],
+  imports: [DatePipe, UiCard, UiBadge, UiButton, UiIcon, UiPagination, UiSkeleton, UiEmptyState],
   templateUrl: './subscribers.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdminSubscribers {
   private readonly api = inject(AdminApi);
+  private readonly toast = inject(ToastService);
+  private readonly confirm = inject(ConfirmModalService);
 
   protected readonly items = signal<AdminSubscriber[]>([]);
   protected readonly page = signal(1);
   protected readonly lastPage = signal(1);
   protected readonly total = signal(0);
   protected readonly loading = signal(true);
+  protected readonly exporting = signal(false);
   protected readonly error = signal(false);
   protected readonly active = signal('');
   protected readonly search = signal('');
-  protected readonly message = signal('');
+  protected readonly hasActiveFilters = computed(() => !!(this.active() || this.search()));
   private timer?: ReturnType<typeof setTimeout>;
 
   constructor() {
@@ -51,6 +63,12 @@ export class AdminSubscribers {
     this.load();
   }
 
+  protected resetFilters(): void {
+    this.active.set('');
+    this.search.set('');
+    this.filter();
+  }
+
   protected setActive(value: string): void {
     this.active.set(value);
     this.filter();
@@ -69,6 +87,9 @@ export class AdminSubscribers {
 
   /** Télécharge la liste des abonnés actifs au format CSV. */
   protected export(): void {
+    if (this.exporting()) return;
+    this.exporting.set(true);
+
     this.api.exportSubscribers().subscribe({
       next: (blob) => {
         const url = URL.createObjectURL(blob);
@@ -77,26 +98,32 @@ export class AdminSubscribers {
         link.download = 'abonnes-newsletter.csv';
         link.click();
         URL.revokeObjectURL(url);
+        this.exporting.set(false);
+        this.toast.success('Export CSV téléchargé.');
       },
-      error: () => this.flash('Export impossible.'),
+      error: () => {
+        this.exporting.set(false);
+        this.toast.error('Export impossible.');
+      },
     });
   }
 
-  protected remove(s: AdminSubscriber): void {
-    if (!window.confirm(`Supprimer ${s.email} de la liste ?`)) return;
+  protected async remove(s: AdminSubscriber): Promise<void> {
+    const ok = await this.confirm.ask({
+      title: 'Supprimer cet abonné ?',
+      message: `L’adresse ${s.email} sera définitivement retirée de la liste newsletter.`,
+      confirmLabel: 'Supprimer',
+      tone: 'danger',
+    });
+    if (!ok) return;
 
     this.api.deleteSubscriber(s.id).subscribe({
       next: () => {
         this.items.update((list) => list.filter((x) => x.id !== s.id));
         this.total.update((n) => Math.max(0, n - 1));
-        this.flash('Abonné supprimé.');
+        this.toast.success('Abonné supprimé.');
       },
-      error: () => this.flash('Suppression impossible.'),
+      error: () => this.toast.error('Suppression impossible.'),
     });
-  }
-
-  private flash(text: string): void {
-    this.message.set(text);
-    setTimeout(() => this.message.set(''), 3500);
   }
 }
