@@ -5,6 +5,7 @@ import { I18n, LText } from '../../i18n/i18n.service';
 import { ApiService, toApiError } from '../../services/api.service';
 import { BookingPayload, BookingResponse } from '../../services/api.types';
 import { CatalogService } from '../../services/catalog.service';
+import { MOTION_DIRECTIVES } from '../../motion/motion.directives';
 
 interface BookItem {
   slug: string;
@@ -73,7 +74,7 @@ function buildItems(excursions: Excursion[], circuits: Circuit[]): BookItem[] {
 
 @Component({
   selector: 'app-booking-page',
-  imports: [RouterLink],
+  imports: [RouterLink, MOTION_DIRECTIVES],
   templateUrl: './booking-page.html',
 })
 export class BookingPage {

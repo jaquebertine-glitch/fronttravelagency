@@ -2,6 +2,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 import { I18n } from '../../i18n/i18n.service';
+import { MOTION_DIRECTIVES } from '../../motion/motion.directives';
 import { ApiService, toApiError } from '../../services/api.service';
 import { SettingsService } from '../../services/settings.service';
 
@@ -17,7 +18,7 @@ interface Form {
 
 @Component({
   selector: 'app-contact',
-  imports: [RouterLink],
+  imports: [RouterLink, MOTION_DIRECTIVES],
   templateUrl: './contact.html',
 })
 export class Contact {

@@ -1,8 +1,9 @@
 @if (!isAdmin()) {
+  <div class="motion-scroll-bar" motionScrollProgress aria-hidden="true"></div>
   <app-header />
 }
 
-<main class="main">
+<main class="main" #mainEl>
   <router-outlet />
 </main>
 
@@ -11,7 +12,7 @@
 }
 
 @if (!isAdmin()) {
-<button type="button" class="scrollup" [class.show-scroll]="showScrollUp()" [attr.aria-label]="t('aria.scrollUp')" (click)="scrollUp()">
+<button type="button" class="scrollup" motionInteractive="button" [class.show-scroll]="showScrollUp()" [attr.aria-label]="t('aria.scrollUp')" (click)="scrollUp()">
   <i class="ri-arrow-up-line scrollup__icon"></i>
 </button>
 }

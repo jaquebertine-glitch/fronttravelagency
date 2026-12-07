@@ -1,12 +1,13 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Booking } from '../../components/booking/booking';
+import { MOTION_DIRECTIVES } from '../../motion/motion.directives';
 import { CatalogService } from '../../services/catalog.service';
 import { I18n } from '../../i18n/i18n.service';
 
 @Component({
   selector: 'app-excursion-details',
-  imports: [RouterLink, Booking],
+  imports: [RouterLink, Booking, MOTION_DIRECTIVES],
   templateUrl: './excursion-details.html',
 })
 export class ExcursionDetails {

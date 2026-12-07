@@ -1,5 +1,5 @@
 <header class="header" [class.scroll-header]="scrolled()">
-  <nav class="nav container">
+  <nav class="nav container" #navEl>
     <a routerLink="/" class="nav__logo" aria-label="Lotus Holidays">
       @if (logoOk()) {
         <img src="img/logo.jpg" alt="Lotus Holidays" class="nav__logo-img" data-fallback="skip" (error)="logoOk.set(false)">
@@ -31,6 +31,7 @@
             <button
               type="button"
               class="nav__lang-btn"
+              motionInteractive="button"
               [class.active-lang]="i18n.lang() === lg.code"
               [attr.aria-label]="lg.label"
               [attr.aria-pressed]="i18n.lang() === lg.code"
@@ -45,6 +46,7 @@
         <button
           type="button"
           class="change-theme"
+          motionInteractive="button"
           [attr.aria-label]="dark() ? t('aria.themeLight') : t('aria.themeDark')"
           (click)="toggleTheme()"
         >

@@ -14,7 +14,7 @@
                   <span class="home__line"><span class="home__line-in" [class.home__bold]="$index === 1" [style.--i]="$index">{{ l(line) }}</span></span>
                 }
               </div>
-              <a [routerLink]="sl.link" [queryParams]="sl.query" [fragment]="sl.fragment" class="button home__anim home__anim--cta">{{ l(sl.cta) }}</a>
+              <a [routerLink]="sl.link" [queryParams]="sl.query" [fragment]="sl.fragment" class="button home__anim home__anim--cta" motionInteractive="button">{{ l(sl.cta) }}</a>
             </div>
           </div>
         </div>
@@ -27,18 +27,18 @@
     <button type="button" class="home__arrow home__arrow--next" #heroNext [attr.aria-label]="t('hero.next')"><i class="ri-arrow-right-s-line"></i></button>
 
     <div class="container home__overlay-inner">
-      <div class="home__social">
+      <div class="home__social" motionStagger [motionStaggerDelay]="0.08">
         @for (s of socials; track s.label) {
-          <a [href]="s.href" target="_blank" rel="noopener" class="home__social-link" [attr.aria-label]="s.label">
+          <a [href]="s.href" target="_blank" rel="noopener" class="home__social-link" motionInteractive="button" [attr.aria-label]="s.label">
             <i [class]="s.icon"></i>
           </a>
         }
       </div>
 
-      <div class="home__info">
+      <div class="home__info" motionInView="fade-left" [motionDelay]="0.15">
         <div>
           <span class="home__info-title">{{ t('home.infoTitle') }}</span>
-          <a href="#place" class="button button--flex button--link home__info-button">
+          <a href="#place" class="button button--flex button--link home__info-button" motionInteractive="button">
             {{ t('home.more') }} <i class="ri-arrow-right-line"></i>
           </a>
         </div>
@@ -56,24 +56,24 @@
 <!--==================== ABOUT ====================-->
 <section class="about section" id="about">
   <div class="about__container container grid">
-    <div class="about__data">
+    <div class="about__data" motionInView="fade-right">
       <h2 class="section__title about__title">{{ t('about.t1') }} <br> {{ t('about.t2') }}</h2>
       <p class="about__description">{{ t('about.desc') }}</p>
-      <a routerLink="/excursions" class="button">{{ t('about.cta') }}</a>
+      <a routerLink="/excursions" class="button" motionInteractive="button">{{ t('about.cta') }}</a>
     </div>
 
     <div class="about__img">
-      <div class="about__img-overlay"><img src="https://images.pexels.com/photos/7836851/pexels-photo-7836851.jpeg?auto=compress&cs=tinysrgb&w=600" alt="" class="about__img-one"></div>
-      <div class="about__img-overlay"><img src="https://images.pexels.com/photos/7836850/pexels-photo-7836850.jpeg?auto=compress&cs=tinysrgb&w=700" alt="" class="about__img-two"></div>
+      <div class="about__img-overlay" [motionParallax]="26"><img src="https://images.pexels.com/photos/7836851/pexels-photo-7836851.jpeg?auto=compress&cs=tinysrgb&w=600" alt="" class="about__img-one"></div>
+      <div class="about__img-overlay" [motionParallax]="-26"><img src="https://images.pexels.com/photos/7836850/pexels-photo-7836850.jpeg?auto=compress&cs=tinysrgb&w=700" alt="" class="about__img-two"></div>
     </div>
   </div>
 </section>
 
 <!--==================== DISCOVER (Swiper) ====================-->
 <section class="discover section" id="discover">
-  <h2 class="section__title">{{ t('discover.t1') }} <br> {{ t('discover.t2') }}</h2>
+  <h2 class="section__title" motionInView="fade-up">{{ t('discover.t1') }} <br> {{ t('discover.t2') }}</h2>
 
-  <div class="discover__container container swiper" #discoverSwiper>
+  <div class="discover__container container swiper" #discoverSwiper motionInView="fade-up" [motionDelay]="0.1">
     <div class="swiper-wrapper">
       @for (d of destinations; track d.name.fr) {
         <div class="discover__card swiper-slide">
@@ -90,33 +90,33 @@
 
 <!--==================== EXPERIENCE ====================-->
 <section class="experience section" id="experience">
-  <h2 class="section__title">{{ t('exp.t1') }} <br> {{ t('exp.t2') }}</h2>
+  <h2 class="section__title" motionInView="fade-up">{{ t('exp.t1') }} <br> {{ t('exp.t2') }}</h2>
 
   <div class="experience__container container grid">
-    <div class="experience__content grid">
+    <div class="experience__content grid" motionStagger [motionStaggerDelay]="0.09">
       @for (s of stats; track s.value) {
         <div class="experience__data">
-          <h2 class="experience__number">{{ s.value }}</h2>
+          <h2 class="experience__number" [motionCounter]="s.value">{{ s.value }}</h2>
           <span class="experience__description">{{ l(s.label[0]) }} <br> {{ l(s.label[1]) }}</span>
         </div>
       }
     </div>
 
     <div class="experience__img grid">
-      <div class="experience__overlay"><img src="https://images.pexels.com/photos/7836849/pexels-photo-7836849.jpeg?auto=compress&cs=tinysrgb&w=900" alt="" class="experience__img-one"></div>
-      <div class="experience__overlay"><img src="https://images.pexels.com/photos/7450260/pexels-photo-7450260.jpeg?auto=compress&cs=tinysrgb&w=600" alt="" class="experience__img-two"></div>
+      <div class="experience__overlay" [motionParallax]="22"><img src="https://images.pexels.com/photos/7836849/pexels-photo-7836849.jpeg?auto=compress&cs=tinysrgb&w=900" alt="" class="experience__img-one"></div>
+      <div class="experience__overlay" [motionParallax]="-22"><img src="https://images.pexels.com/photos/7450260/pexels-photo-7450260.jpeg?auto=compress&cs=tinysrgb&w=600" alt="" class="experience__img-two"></div>
     </div>
   </div>
 </section>
 
 <!--==================== VIDEO ====================-->
 <section class="video section" id="video">
-  <h2 class="section__title">{{ t('video.title') }}</h2>
+  <h2 class="section__title" motionInView="fade-up">{{ t('video.title') }}</h2>
 
   <div class="video__container container">
-    <p class="video__description">{{ t('video.desc') }}</p>
+    <p class="video__description" motionInView="fade-up" [motionDelay]="0.08">{{ t('video.desc') }}</p>
 
-    <div class="video__content">
+    <div class="video__content" motionInView="zoom" [motionDelay]="0.12">
       <video #videoFile class="video__file" poster="https://images.pexels.com/photos/7744992/pexels-photo-7744992.jpeg?auto=compress&cs=tinysrgb&w=1400" preload="none" (ended)="playing.set(false)">
         <source src="video.mp4" type="video/mp4">
       </video>
@@ -124,6 +124,7 @@
       <button
         type="button"
         class="button button--flex video__button"
+        motionInteractive="button"
         [attr.aria-label]="playing() ? t('video.pause') : t('video.play')"
         (click)="toggleVideo()"
       >
@@ -135,11 +136,11 @@
 
 <!--==================== PLACES ====================-->
 <section class="place section" id="place">
-  <h2 class="section__title">{{ t('place.title') }}</h2>
+  <h2 class="section__title" motionInView="fade-up">{{ t('place.title') }}</h2>
 
-  <div class="place__container container grid">
+  <div class="place__container container grid" motionStagger [motionStaggerDelay]="0.06">
     @for (p of places; track p.cat) {
-      <div class="place__card">
+      <div class="place__card" motionInteractive="card">
         <img [src]="p.image" [alt]="l(p.name)" class="place__img">
 
         <div class="place__content">
@@ -151,7 +152,7 @@
           </div>
         </div>
 
-        <a routerLink="/excursions" [queryParams]="{ cat: p.cat }" class="button button--flex place__button" [attr.aria-label]="t('place.view', { name: l(p.name) })">
+        <a routerLink="/excursions" [queryParams]="{ cat: p.cat }" class="button button--flex place__button" motionInteractive="button" [attr.aria-label]="t('place.view', { name: l(p.name) })">
           <i class="ri-arrow-right-line"></i>
         </a>
       </div>
@@ -161,7 +162,7 @@
 
 <!--==================== SUBSCRIBE ====================-->
 <section class="subscribe section">
-  <div class="subscribe__bg">
+  <div class="subscribe__bg" motionInView="zoom">
     <div class="subscribe__container container">
       <h2 class="section__title subscribe__title">{{ t('subscribe.t1') }} <br> {{ t('subscribe.t2') }}</h2>
       <p class="subscribe__description">{{ t('subscribe.desc') }}</p>
@@ -175,7 +176,7 @@
           [value]="email()"
           (input)="onEmailInput($event)"
         >
-        <button type="submit" class="button" [disabled]="sending()">{{ t('subscribe.button') }}</button>
+        <button type="submit" class="button" motionInteractive="button" [disabled]="sending()">{{ t('subscribe.button') }}</button>
       </form>
 
       @if (status()) {
@@ -187,9 +188,9 @@
 
 <!--==================== SPONSORS ====================-->
 <section class="sponsor section">
-  <div class="sponsor__container container grid">
+  <div class="sponsor__container container grid" motionStagger [motionStaggerDelay]="0.06">
     @for (s of sponsors; track s) {
-      <div class="sponsor__content">
+      <div class="sponsor__content" motionInteractive="lift">
         <img [src]="'img/sponsors/' + s + '.svg'" [alt]="s" class="sponsor__img">
       </div>
     }
