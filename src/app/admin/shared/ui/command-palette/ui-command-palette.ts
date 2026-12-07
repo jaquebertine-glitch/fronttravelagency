@@ -184,6 +184,7 @@ export class UiCommandPalette {
   private readonly staticActions: PaletteAction[] = [
     { id: 'dash', label: 'Tableau de bord', hint: 'Navigation', icon: 'layout-dashboard', run: () => this.go(['/admin/dashboard']) },
     { id: 'book', label: 'Réservations', hint: 'Navigation', icon: 'calendar-check', run: () => this.go(['/admin/bookings']) },
+    { id: 'book-new', label: 'Nouvelle réservation', hint: 'Action', icon: 'plus', run: () => this.go(['/admin/bookings/new']) },
     { id: 'book-pending', label: 'Réservations en attente', hint: 'Filtre rapide', icon: 'clock', run: () => this.go(['/admin/bookings'], { status: 'pending' }) },
     { id: 'act', label: 'Activités', hint: 'Navigation', icon: 'map', run: () => this.go(['/admin/activities']) },
     { id: 'act-new', label: 'Nouvelle activité', hint: 'Action', icon: 'plus', run: () => this.go(['/admin/activities/new']) },

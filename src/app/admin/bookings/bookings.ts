@@ -1,7 +1,7 @@
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { AdminApi } from '../admin-api.service';
 import { AdminBooking, BookingStatus, STATUS_LABELS } from '../admin.types';
 import { eur } from '../admin.util';
@@ -20,6 +20,7 @@ import { ToastService } from '../shared/ui/toast/toast.service';
   selector: 'app-admin-bookings',
   imports: [
     DatePipe,
+    RouterLink,
     UiCard,
     UiBadge,
     UiButton,

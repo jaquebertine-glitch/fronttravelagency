@@ -1,0 +1,305 @@
+<div class="adm-page-head">
+  <div>
+    <h1 class="adm-page-title">
+      {{ editing() ? 'Modifier la réservation' : 'Nouvelle réservation' }}
+    </h1>
+    <p class="adm-page-subtitle">
+      @if (editing() && original(); as orig) {
+        Dossier {{ orig.reference }} · {{ orig.customer.first_name }} {{ orig.customer.last_name }}
+      } @else {
+        Enregistrez une demande client directement depuis le back-office
+      }
+    </p>
+  </div>
+  <a routerLink="/admin/bookings" uiButton variant="secondary" size="sm">
+    <ui-icon name="arrow-left" [size]="14" />
+    Retour aux réservations
+  </a>
+</div>
+
+@if (loading()) {
+  <ui-skeleton variant="form" [count]="3" />
+} @else if (loadFailed()) {
+  <ui-card>
+    <ui-empty-state
+      tone="error"
+      title="Impossible de charger la réservation"
+      description="Le serveur API ne répond pas ou ce dossier est introuvable."
+      actionLabel="Réessayer"
+      (action)="loadData()"
+    />
+  </ui-card>
+} @else {
+  @if (errors().length) {
+    <div class="adm-inline-alert" role="alert" style="margin-bottom: 20px">
+      <ui-icon name="alert-circle" [size]="18" />
+      <div style="flex: 1">
+        <strong>Veuillez vérifier les informations suivantes :</strong>
+        <ul style="margin-top: 6px">
+          @for (e of errors(); track $index) {
+            <li>{{ e }}</li>
+          }
+        </ul>
+        @if (endpointMissing()) {
+          <div style="margin-top: 10px">
+            <button type="button" uiButton variant="secondary" size="sm" [loading]="saving()" (click)="saveStatusOnly()">
+              Enregistrer uniquement le statut et la note
+            </button>
+          </div>
+        }
+      </div>
+    </div>
+  }
+
+  <form class="adm-bk-layout" (submit)="$event.preventDefault(); submit()" novalidate>
+    <div class="adm-bk-main">
+      <!-- 1. Activité & planification -->
+      <ui-card title="Séjour & activité" subtitle="Choix de l’excursion ou du circuit, formule et créneau">
+        <div class="adm-bk-stack">
+          <ui-form-field label="Activité" forId="bk-act" [required]="true" [error]="fieldErrors()['activitySlug'] ?? ''">
+            <select
+              id="bk-act"
+              class="adm-select"
+              [class.is-invalid]="!!fieldErrors()['activitySlug']"
+              (change)="selectActivity($any($event.target).value)"
+            >
+              @if (!form().activitySlug) {
+                <option value="">Sélectionnez une activité…</option>
+              }
+              @for (a of activities(); track a.slug) {
+                <option [value]="a.slug" [selected]="form().activitySlug === a.slug">
+                  {{ a.name.fr }} ({{ a.type === 'circuit' ? 'Circuit' : 'Excursion' }}@if (a.price !== null) { · {{ eur(a.price) }} })
+                </option>
+              }
+            </select>
+          </ui-form-field>
+
+          <ui-form-field label="Formule">
+            <div class="adm-segmented" role="group" aria-label="Formule de réservation">
+              <button
+                type="button"
+                class="adm-segment"
+                [class.is-active]="form().formula === 'shared'"
+                (click)="setFormula('shared')"
+              >
+                Standard (par personne)
+              </button>
+              <button
+                type="button"
+                class="adm-segment"
+                [class.is-active]="form().formula === 'private'"
+                [disabled]="!hasPrivate()"
+                (click)="setFormula('private')"
+              >
+                Privée (groupe)
+              </button>
+            </div>
+          </ui-form-field>
+
+          <div class="adm-bk-grid-3">
+            <ui-form-field label="Date du voyage" forId="bk-date" [required]="true" [error]="fieldErrors()['travelDate'] ?? ''">
+              <input
+                id="bk-date"
+                type="date"
+                class="adm-input adm-tabular"
+                [class.is-invalid]="!!fieldErrors()['travelDate']"
+                [value]="form().travelDate"
+                (input)="setStr('travelDate', $event)"
+              />
+            </ui-form-field>
+
+            @if (availableSlots().length > 0) {
+              <ui-form-field label="Créneau horaire" forId="bk-slot">
+                <select id="bk-slot" class="adm-select adm-tabular" (change)="setStr('slot', $event)">
+                  @for (s of availableSlots(); track s) {
+                    <option [value]="s" [selected]="form().slot === s">{{ s }}</option>
+                  }
+                </select>
+              </ui-form-field>
+            } @else {
+              <ui-form-field label="Créneau" forId="bk-slot-empty">
+                <input id="bk-slot-empty" type="text" class="adm-input" value="Non applicable (circuit)" disabled />
+              </ui-form-field>
+            }
+
+            <ui-form-field label="Voyageurs" forId="bk-travellers" [required]="true" [error]="fieldErrors()['travellers'] ?? ''">
+              <input
+                id="bk-travellers"
+                type="number"
+                min="1"
+                max="50"
+                class="adm-input adm-tabular"
+                [class.is-invalid]="!!fieldErrors()['travellers']"
+                [value]="form().travellers"
+                (input)="setStr('travellers', $event)"
+              />
+            </ui-form-field>
+          </div>
+        </div>
+      </ui-card>
+
+      <!-- 2. Coordonnées client -->
+      <ui-card title="Client & prise en charge" subtitle="Identité du voyageur, contact et lieu de rendez-vous">
+        <div class="adm-bk-stack">
+          <div class="adm-bk-grid-2">
+            <ui-form-field label="Prénom" forId="bk-first" [required]="true" [error]="fieldErrors()['firstName'] ?? ''">
+              <input
+                id="bk-first"
+                type="text"
+                class="adm-input"
+                [class.is-invalid]="!!fieldErrors()['firstName']"
+                [value]="form().firstName"
+                (input)="setStr('firstName', $event)"
+              />
+            </ui-form-field>
+
+            <ui-form-field label="Nom" forId="bk-last" [required]="true" [error]="fieldErrors()['lastName'] ?? ''">
+              <input
+                id="bk-last"
+                type="text"
+                class="adm-input"
+                [class.is-invalid]="!!fieldErrors()['lastName']"
+                [value]="form().lastName"
+                (input)="setStr('lastName', $event)"
+              />
+            </ui-form-field>
+          </div>
+
+          <div class="adm-bk-grid-2">
+            <ui-form-field label="Adresse e-mail" forId="bk-email" [required]="true" [error]="fieldErrors()['email'] ?? ''">
+              <input
+                id="bk-email"
+                type="email"
+                class="adm-input"
+                [class.is-invalid]="!!fieldErrors()['email']"
+                [value]="form().email"
+                (input)="setStr('email', $event)"
+              />
+            </ui-form-field>
+
+            <ui-form-field label="Téléphone" forId="bk-phone" [required]="true" [error]="fieldErrors()['phone'] ?? ''">
+              <input
+                id="bk-phone"
+                type="tel"
+                class="adm-input adm-tabular"
+                placeholder="+230 5..."
+                [class.is-invalid]="!!fieldErrors()['phone']"
+                [value]="form().phone"
+                (input)="setStr('phone', $event)"
+              />
+            </ui-form-field>
+          </div>
+
+          <div class="adm-bk-grid-2">
+            <ui-form-field label="Hôtel / lieu de prise en charge" forId="bk-hotel" [required]="true" [error]="fieldErrors()['hotel'] ?? ''">
+              <input
+                id="bk-hotel"
+                type="text"
+                class="adm-input"
+                placeholder="Nom de l’hôtel ou adresse"
+                [class.is-invalid]="!!fieldErrors()['hotel']"
+                [value]="form().hotel"
+                (input)="setStr('hotel', $event)"
+              />
+            </ui-form-field>
+
+            <ui-form-field label="Langue des échanges" forId="bk-locale">
+              <select id="bk-locale" class="adm-select" (change)="setStr('locale', $event)">
+                <option value="fr" [selected]="form().locale === 'fr'">Français</option>
+                <option value="en" [selected]="form().locale === 'en'">Anglais</option>
+              </select>
+            </ui-form-field>
+          </div>
+
+          <ui-form-field label="Remarques du client" forId="bk-notes">
+            <textarea
+              id="bk-notes"
+              class="adm-textarea"
+              rows="3"
+              placeholder="Allergies, demande particulière, siège enfant…"
+              [value]="form().notes"
+              (input)="setStr('notes', $event)"
+            ></textarea>
+          </ui-form-field>
+        </div>
+      </ui-card>
+
+      <!-- 3. Statut & note interne -->
+      <ui-card title="Statut & suivi interne" subtitle="État du dossier et notification par e-mail">
+        <div class="adm-bk-stack">
+          <div class="adm-bk-grid-2">
+            <ui-form-field label="Statut de la réservation" forId="bk-status">
+              <select id="bk-status" class="adm-select" (change)="setStr('status', $event)">
+                @for (s of statuses; track s) {
+                  <option [value]="s" [selected]="form().status === s">{{ statusLabels[s] }}</option>
+                }
+              </select>
+            </ui-form-field>
+          </div>
+
+          <ui-form-field label="Note interne ou message client" forId="bk-admin-note">
+            <textarea
+              id="bk-admin-note"
+              class="adm-textarea"
+              rows="3"
+              placeholder="Ex. heure de prise en charge confirmée à 08:15…"
+              [value]="form().adminNote"
+              (input)="setStr('adminNote', $event)"
+            ></textarea>
+          </ui-form-field>
+
+          <label class="adm-check">
+            <input type="checkbox" [checked]="form().notify" (change)="toggleNotify()" />
+            <span>Prévenir le client par e-mail lors d’une confirmation ou annulation</span>
+          </label>
+        </div>
+      </ui-card>
+    </div>
+
+    <aside class="adm-bk-aside" aria-label="Résumé tarifaire">
+      <ui-card title="Résumé du dossier">
+        <span card-actions>
+          <ui-badge [tone]="form().status === 'confirmed' ? 'success' : form().status === 'cancelled' ? 'danger' : form().status === 'completed' ? 'info' : 'warning'">
+            {{ statusLabels[form().status] }}
+          </ui-badge>
+        </span>
+
+        <dl class="adm-dl adm-bk-summary-dl">
+          <div class="adm-dl__row">
+            <dt>Activité</dt>
+            <dd>{{ selectedActivity()?.name?.fr || original()?.activity?.name || '—' }}</dd>
+          </div>
+          <div class="adm-dl__row">
+            <dt>Formule</dt>
+            <dd>{{ form().formula === 'private' ? 'Privée (groupe)' : 'Standard' }}</dd>
+          </div>
+          <div class="adm-dl__row">
+            <dt>Date</dt>
+            <dd class="adm-tabular">{{ form().travelDate || '—' }}@if (form().slot && availableSlots().length) { · {{ form().slot }} }</dd>
+          </div>
+          <div class="adm-dl__row">
+            <dt>Voyageurs</dt>
+            <dd class="adm-tabular">{{ form().travellers }}</dd>
+          </div>
+          <div class="adm-dl__row">
+            <dt>Tarif unitaire</dt>
+            <dd class="adm-tabular">{{ unitPrice() !== null ? eur(unitPrice()) : 'Sur demande' }}</dd>
+          </div>
+        </dl>
+
+        <div class="adm-bk-total">
+          <span>Total estimé</span>
+          <strong class="adm-tabular">{{ estimatedTotal() !== null ? eur(estimatedTotal()) : 'Sur demande' }}</strong>
+        </div>
+
+        <div class="adm-bk-aside__actions">
+          <button type="submit" uiButton [fullWidth]="true" [loading]="saving()">
+            <ui-icon name="check" [size]="15" />
+            {{ saving() ? 'Enregistrement…' : (editing() ? 'Enregistrer les modifications' : 'Créer la réservation') }}
+          </button>
+          <a routerLink="/admin/bookings" uiButton variant="secondary" [fullWidth]="true">Annuler</a>
+        </div>
+      </ui-card>
+    </aside>
+  </form>
+}

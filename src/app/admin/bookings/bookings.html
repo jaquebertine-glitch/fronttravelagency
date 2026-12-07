@@ -3,10 +3,16 @@
     <h1 class="adm-page-title">Réservations</h1>
     <p class="adm-page-subtitle">Consultez, filtrez et traitez les demandes clients</p>
   </div>
-  <button type="button" uiButton variant="secondary" size="sm" [loading]="loading()" (click)="load()">
-    <ui-icon name="refresh-cw" [size]="14" />
-    Actualiser
-  </button>
+  <div style="display: flex; align-items: center; gap: 8px">
+    <button type="button" uiButton variant="secondary" size="sm" [loading]="loading()" (click)="load()">
+      <ui-icon name="refresh-cw" [size]="14" />
+      Actualiser
+    </button>
+    <a routerLink="/admin/bookings/new" uiButton size="sm">
+      <ui-icon name="plus" [size]="15" />
+      Nouvelle réservation
+    </a>
+  </div>
 </div>
 
 <div class="adm-toolbar">
@@ -133,15 +139,26 @@
                     <ui-badge [tone]="toneFor(b.status)">{{ labels[b.status] }}</ui-badge>
                   </td>
                   <td style="text-align: right" (click)="$event.stopPropagation()">
-                    <button
-                      type="button"
-                      class="adm-icon-btn"
-                      aria-label="Ouvrir le détail"
-                      title="Ouvrir le détail"
-                      (click)="open(b)"
-                    >
-                      <ui-icon name="eye" [size]="15" />
-                    </button>
+                    <div class="adm-row-actions">
+                      <button
+                        type="button"
+                        class="adm-icon-btn"
+                        aria-label="Ouvrir le détail"
+                        title="Ouvrir le détail"
+                        (click)="open(b)"
+                      >
+                        <ui-icon name="eye" [size]="15" />
+                      </button>
+                      <a
+                        [routerLink]="['/admin/bookings', b.id]"
+                        [state]="{ booking: b }"
+                        class="adm-icon-btn"
+                        aria-label="Modifier"
+                        title="Modifier"
+                      >
+                        <ui-icon name="pencil" [size]="15" />
+                      </a>
+                    </div>
                   </td>
                 </tr>
               }
@@ -226,6 +243,10 @@
             <button type="button" uiButton [loading]="saving()" (click)="save()">
               {{ saving() ? 'Enregistrement…' : 'Enregistrer' }}
             </button>
+            <a [routerLink]="['/admin/bookings', b.id]" [state]="{ booking: b }" uiButton variant="secondary">
+              <ui-icon name="pencil" [size]="14" />
+              Modifier la fiche
+            </a>
             <button type="button" uiButton variant="danger" (click)="remove()">
               <ui-icon name="trash-2" [size]="14" />
               Supprimer
