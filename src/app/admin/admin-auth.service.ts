@@ -1,7 +1,7 @@
 import { HttpClient, HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
-import { Observable, catchError, tap, throwError } from 'rxjs';
+import { Observable, catchError, map, throwError } from 'rxjs';
 import { environment } from '../../environments/environment';
 
 const TOKEN_KEY = 'lh_admin_token';
@@ -11,6 +11,17 @@ export interface AdminUser {
   id: number;
   name: string;
   email: string;
+}
+
+interface LoginResponsePayload {
+  token?: string;
+  access_token?: string;
+  user?: AdminUser;
+  data?: {
+    token?: string;
+    access_token?: string;
+    user?: AdminUser;
+  };
 }
 
 /** Connexion du back-office : jeton Sanctum conservé dans le navigateur. */
@@ -25,13 +36,20 @@ export class AdminAuth {
 
   login(email: string, password: string): Observable<{ token: string; user: AdminUser }> {
     return this.http
-      .post<{ token: string; user: AdminUser }>(`${environment.apiUrl}/admin/login`, { email, password })
+      .post<LoginResponsePayload>(`${environment.apiUrl}/admin/login`, { email, password })
       .pipe(
-        tap((res) => {
-          this.token.set(res.token);
-          this.user.set(res.user);
-          write(TOKEN_KEY, res.token);
-          write(USER_KEY, JSON.stringify(res.user));
+        map((res) => {
+          const token = res?.token ?? res?.access_token ?? res?.data?.token ?? res?.data?.access_token;
+          const user = res?.user ?? res?.data?.user ?? null;
+          if (!token) {
+            throw new Error('Jeton de connexion manquant dans la réponse du serveur.');
+          }
+          this.token.set(token);
+          this.user.set(user);
+          write(TOKEN_KEY, token);
+          if (user) write(USER_KEY, JSON.stringify(user));
+          else remove(USER_KEY);
+          return { token, user: user as AdminUser };
         }),
       );
   }

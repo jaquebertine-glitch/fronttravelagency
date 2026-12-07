@@ -47,16 +47,32 @@ export class AdminLogin {
     this.loading.set(true);
 
     this.auth.login(mail, pass).subscribe({
-      next: () => void this.router.navigate(['/admin']),
+      next: () => {
+        void this.router.navigate(['/admin/dashboard']).then(
+          (ok) => {
+            if (!ok) this.loading.set(false);
+          },
+          () => {
+            this.loading.set(false);
+            this.error.set('Impossible d’ouvrir le tableau de bord.');
+          },
+        );
+      },
       error: (e) => {
-        const err = toApiError(e);
         this.loading.set(false);
+        if (e instanceof Error && !('status' in e)) {
+          this.error.set(e.message);
+          return;
+        }
+        const err = toApiError(e);
         this.error.set(
           err.network
             ? 'Impossible de joindre le serveur. Vérifiez votre connexion.'
             : err.status === 429
               ? 'Trop de tentatives : réessayez dans une minute.'
-              : 'Identifiants incorrects.',
+              : err.status >= 500
+                ? 'Erreur serveur lors de la connexion. Réessayez plus tard.'
+                : 'Identifiants incorrects.',
         );
       },
     });

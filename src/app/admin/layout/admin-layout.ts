@@ -139,8 +139,11 @@ export class AdminLayout {
   }
 
   private updateBreadcrumbs(): void {
-    const child = this.route.firstChild;
-    const data = child?.snapshot.data as { breadcrumb?: string; parent?: { label: string; link: string } } | undefined;
+    let current = this.route.firstChild;
+    while (current?.firstChild) {
+      current = current.firstChild;
+    }
+    const data = current?.snapshot?.data as { breadcrumb?: string; parent?: { label: string; link: string } } | undefined;
     const items: BreadcrumbItem[] = [{ label: 'Administration', link: '/admin/dashboard' }];
     if (data?.parent) {
       items.push({ label: data.parent.label, link: data.parent.link });
