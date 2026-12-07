@@ -1,29 +1,171 @@
-.adm-form-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 24px;
-  align-items: start;
+.adm-wiz-head-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
 }
 
-.adm-form-main {
+.adm-wiz {
+  max-width: 960px;
+  margin: 0 auto;
   display: flex;
   flex-direction: column;
   gap: 20px;
+}
+
+/*=============== STEPPER FLAT ===============*/
+.adm-stepper {
+  background-color: var(--adm-surface);
+  border: 1px solid var(--adm-border);
+  border-radius: var(--adm-radius-lg);
+  overflow: hidden;
+}
+
+.adm-stepper__track {
+  height: 3px;
+  background-color: var(--adm-surface-subtle);
+}
+
+.adm-stepper__fill {
+  height: 100%;
+  background-color: var(--adm-accent);
+  transition: width 0.2s ease;
+}
+
+.adm-stepper__list {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.adm-stepper__item {
+  border-right: 1px solid var(--adm-border);
+}
+
+.adm-stepper__item:last-child {
+  border-right: none;
+}
+
+.adm-step-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 14px;
+  background-color: transparent;
+  color: var(--adm-text-muted);
+  text-align: left;
+  border-bottom: 2px solid transparent;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.adm-step-btn:hover {
+  background-color: var(--adm-surface-hover);
+  color: var(--adm-text);
+}
+
+.adm-step-btn.is-active {
+  background-color: var(--adm-accent-soft);
+  color: var(--adm-text);
+  border-bottom-color: var(--adm-accent);
+}
+
+.adm-step-btn__num {
+  width: 26px;
+  height: 26px;
+  border-radius: var(--adm-radius-sm);
+  border: 1px solid var(--adm-border);
+  background-color: var(--adm-surface-subtle);
+  color: var(--adm-text-muted);
+  font-family: var(--adm-font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.adm-step-btn.is-active .adm-step-btn__num {
+  background-color: var(--adm-accent);
+  border-color: var(--adm-accent);
+  color: var(--adm-accent-fg);
+}
+
+.adm-step-btn.is-done .adm-step-btn__num {
+  background-color: var(--adm-success-bg);
+  border-color: var(--adm-success-border);
+  color: var(--adm-success);
+}
+
+.adm-step-btn__text {
   min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.adm-step-btn__text strong {
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.adm-step-btn__text small {
+  font-size: 11px;
+  color: var(--adm-text-subtle);
+  white-space: nowrap;
+}
+
+.adm-wiz-step-tag {
+  font-family: var(--adm-font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  padding: 3px 8px;
+  border-radius: var(--adm-radius-sm);
+  background-color: var(--adm-surface-subtle);
+  border: 1px solid var(--adm-border);
+  color: var(--adm-text-muted);
+  white-space: nowrap;
+}
+
+/*=============== FORMULAIRE & SECTIONS ===============*/
+.adm-wiz__form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
 }
 
 .adm-form-stack {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 20px;
 }
 
-.adm-form-grid-2 {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 16px;
+.adm-wiz-section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--adm-border);
 }
 
+.adm-wiz-section:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.adm-wiz-section__title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--adm-text);
+}
+
+.adm-form-grid-2,
 .adm-form-grid-3 {
   display: grid;
   grid-template-columns: 1fr;
@@ -47,10 +189,16 @@
 }
 
 .adm-check-card {
-  padding: 10px 12px;
+  padding: 12px 14px;
   border-radius: var(--adm-radius-md);
   border: 1px solid var(--adm-border);
   background-color: var(--adm-surface-subtle);
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.adm-check-card:hover {
+  border-color: var(--adm-border-strong);
+  background-color: var(--adm-surface-hover);
 }
 
 .adm-form-note {
@@ -116,64 +264,124 @@
   color: var(--adm-text-muted);
 }
 
-.adm-form-aside {
-  display: none;
-}
-
-.adm-form-toc {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  margin-bottom: 18px;
-}
-
-.adm-form-toc__link {
-  padding: 7px 10px;
+.adm-wiz-tab-count {
+  padding: 1px 6px;
   border-radius: var(--adm-radius-sm);
-  font-size: 13px;
-  color: var(--adm-text-muted);
-  text-decoration: none;
-  transition: background-color 0.12s ease, color 0.12s ease;
-}
-
-.adm-form-toc__link:hover {
-  background-color: var(--adm-surface-hover);
-  color: var(--adm-text);
-}
-
-.adm-form-aside__actions {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding-top: 16px;
-  border-top: 1px solid var(--adm-border);
-}
-
-.adm-sticky-bar {
-  position: sticky;
-  bottom: 0;
-  z-index: 20;
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
-  padding: 14px 20px;
+  font-size: 11px;
+  font-weight: 600;
   background-color: var(--adm-surface);
-  border: 1px solid var(--adm-border-strong);
+  border: 1px solid var(--adm-border);
+  color: var(--adm-text-muted);
+}
+
+.adm-segment.is-active .adm-wiz-tab-count {
+  background-color: rgba(255, 255, 255, 0.2);
+  border-color: transparent;
+  color: var(--adm-accent-fg);
+}
+
+/*=============== ÉTAPE 5 : PUBLICATION & RÉCAP ===============*/
+.adm-wiz-publish-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  align-items: start;
+}
+
+@media (min-width: 720px) {
+  .adm-wiz-publish-grid {
+    grid-template-columns: 1.5fr 1fr;
+  }
+}
+
+.adm-wiz-publish-toggle {
+  padding: 14px 16px;
+}
+
+.adm-wiz-publish-toggle strong {
+  display: block;
+  font-weight: 600;
+}
+
+.adm-wiz-summary {
+  background-color: var(--adm-surface-subtle);
+  border: 1px solid var(--adm-border);
+  border-radius: var(--adm-radius-md);
+  padding: 16px 20px;
+}
+
+.adm-wiz-summary__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--adm-border);
+}
+
+.adm-wiz-summary__head h3 {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.adm-wiz-summary__dl {
+  margin: 0;
+}
+
+.adm-wiz-summary__cell {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+/*=============== PIED DU WIZARD ===============*/
+.adm-wiz-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px;
+  background-color: var(--adm-surface);
+  border: 1px solid var(--adm-border);
   border-radius: var(--adm-radius-lg);
 }
 
-@media (min-width: 1120px) {
-  .adm-form-layout {
-    grid-template-columns: minmax(0, 1fr) 260px;
+.adm-wiz-footer__left,
+.adm-wiz-footer__right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.adm-wiz-footer__meta {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--adm-text-muted);
+}
+
+/*=============== RESPONSIVE STEPPER ===============*/
+@media (max-width: 820px) {
+  .adm-stepper__list {
+    grid-template-columns: 1fr;
   }
 
-  .adm-form-aside {
-    display: block;
-    position: sticky;
-    top: 84px;
+  .adm-stepper__item {
+    border-right: none;
+    border-bottom: 1px solid var(--adm-border);
   }
 
-  .adm-sticky-bar {
-    display: none;
+  .adm-stepper__item:last-child {
+    border-bottom: none;
+  }
+
+  .adm-step-btn {
+    padding: 10px 14px;
+    border-bottom: none;
+  }
+
+  .adm-step-btn.is-active {
+    border-bottom: none;
   }
 }

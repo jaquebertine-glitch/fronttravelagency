@@ -5,16 +5,27 @@ import { LText } from '../../i18n/i18n.service';
 import { toApiError } from '../../services/api.service';
 import { AdminApi } from '../admin-api.service';
 import { AdminActivity, AdminCategory } from '../admin.types';
-import { errorMessages, slugify } from '../admin.util';
+import { errorMessages, eur, slugify } from '../admin.util';
 import { AdminBilingual } from '../shared/admin-bilingual';
 import { AdminListEditor, EditorField, EditorItem } from '../shared/admin-list-editor';
+import { UiBadge } from '../shared/ui/badge/ui-badge';
 import { UiButton } from '../shared/ui/button/ui-button';
 import { UiCard } from '../shared/ui/card/ui-card';
 import { UiEmptyState } from '../shared/ui/empty-state/ui-empty-state';
 import { UiFormField } from '../shared/ui/form-field/ui-form-field';
-import { UiIcon } from '../shared/ui/icon/ui-icon';
+import { UiIcon, UiIconName } from '../shared/ui/icon/ui-icon';
 import { UiSkeleton } from '../shared/ui/skeleton/ui-skeleton';
 import { ToastService } from '../shared/ui/toast/toast.service';
+
+type WizardStepId = 'general' | 'pricing' | 'media' | 'content' | 'publish';
+type ContentTabId = 'program' | 'facts' | 'tips';
+
+interface WizardStep {
+  id: WizardStepId;
+  title: string;
+  subtitle: string;
+  icon: UiIconName;
+}
 
 interface Form {
   type: 'excursion' | 'circuit';
@@ -93,6 +104,7 @@ function emptyForm(): Form {
     UiCard,
     UiButton,
     UiIcon,
+    UiBadge,
     UiFormField,
     UiSkeleton,
     UiEmptyState,
@@ -118,10 +130,82 @@ export class AdminActivityForm implements OnInit {
   protected readonly errors = signal<string[]>([]);
   protected readonly fieldErrors = signal<Record<string, string>>({});
   protected readonly loadFailed = signal(false);
+
+  protected readonly currentStepIndex = signal(0);
+  protected readonly highestVisited = signal(0);
+  protected readonly contentTab = signal<ContentTabId>('program');
+
   private slugTouched = false;
 
   protected readonly editing = computed(() => !!this.id());
   protected readonly isCircuit = computed(() => this.form().type === 'circuit');
+
+  protected readonly steps = computed<WizardStep[]>(() => {
+    const circuit = this.isCircuit();
+    return [
+      {
+        id: 'general',
+        title: 'Identité',
+        subtitle: 'Type d’offre, nom, URL et présentation',
+        icon: 'file-text',
+      },
+      {
+        id: 'pricing',
+        title: circuit ? 'Tarifs & durée' : 'Tarifs & horaires',
+        subtitle: circuit ? 'Tarif public et durée en jours' : 'Prix, formule privée et créneaux de départ',
+        icon: 'euro',
+      },
+      {
+        id: 'media',
+        title: circuit ? 'Médias & galerie' : 'Catégories & photo',
+        subtitle: circuit ? 'Photo principale et galerie du circuit' : 'Classement et visuel principal',
+        icon: 'image',
+      },
+      {
+        id: 'content',
+        title: 'Programme & détails',
+        subtitle: 'Étapes, points forts, inclus et conseils',
+        icon: 'map',
+      },
+      {
+        id: 'publish',
+        title: 'Publication',
+        subtitle: 'Vérification finale et mise en ligne',
+        icon: 'check-circle-2',
+      },
+    ];
+  });
+
+  protected readonly currentStep = computed(() => this.steps()[this.currentStepIndex()] ?? this.steps()[0]);
+  protected readonly isFirstStep = computed(() => this.currentStepIndex() === 0);
+  protected readonly isLastStep = computed(() => this.currentStepIndex() === this.steps().length - 1);
+  protected readonly progressPct = computed(() => Math.round(((this.currentStepIndex() + 1) / this.steps().length) * 100));
+
+  protected readonly programCount = computed(() => {
+    const f = this.form();
+    return (this.isCircuit() ? f.route.length : 0) + f.highlights.length + f.stops.length;
+  });
+  protected readonly factsCount = computed(() => {
+    const f = this.form();
+    return f.facts.length + f.included.length + f.excluded.length;
+  });
+  protected readonly tipsCount = computed(() => {
+    const f = this.form();
+    return f.notes.length + (this.isCircuit() ? 0 : f.bring.length);
+  });
+
+  protected readonly galleryCount = computed(
+    () =>
+      this.form()
+        .gallery.split('\n')
+        .map((s) => s.trim())
+        .filter(Boolean).length,
+  );
+
+  protected formatPrice(raw: string): string {
+    const parsed = num(raw);
+    return parsed === null ? 'Sur demande' : eur(parsed);
+  }
 
   protected readonly factFields: EditorField[] = [
     { key: 'label', label: 'Intitulé' },
@@ -151,6 +235,7 @@ export class AdminActivityForm implements OnInit {
         if (activity) {
           this.form.set(toForm(activity));
           this.slugTouched = true;
+          this.highestVisited.set(this.steps().length - 1);
         }
         this.loading.set(false);
       },
@@ -159,6 +244,53 @@ export class AdminActivityForm implements OnInit {
         this.loading.set(false);
       },
     });
+  }
+
+  protected goToStep(index: number): void {
+    if (index < 0 || index >= this.steps().length || index === this.currentStepIndex()) return;
+
+    if (index > this.currentStepIndex() && !this.editing() && this.currentStepIndex() === 0) {
+      if (!this.validateGeneral()) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+    }
+
+    this.errors.set([]);
+    this.currentStepIndex.set(index);
+    if (index > this.highestVisited()) this.highestVisited.set(index);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  protected nextStep(): void {
+    if (this.currentStepIndex() === 0 && !this.validateGeneral()) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+
+    this.errors.set([]);
+    const next = Math.min(this.steps().length - 1, this.currentStepIndex() + 1);
+    this.currentStepIndex.set(next);
+    if (next > this.highestVisited()) this.highestVisited.set(next);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  protected prevStep(): void {
+    this.errors.set([]);
+    this.currentStepIndex.update((i) => Math.max(0, i - 1));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  protected stepCompleted(index: number): boolean {
+    if (index === 0) {
+      const f = this.form();
+      return !!f.name.fr.trim() && !!f.name.en.trim() && !!f.slug.trim() && !!f.description.fr.trim() && !!f.description.en.trim();
+    }
+    return this.highestVisited() > index;
+  }
+
+  protected categoryLabel(slug: string): string {
+    return this.categories().find((c) => c.slug === slug)?.label.fr ?? slug;
   }
 
   protected patch(partial: Partial<Form>): void {
@@ -241,29 +373,8 @@ export class AdminActivityForm implements OnInit {
   }
 
   protected submit(): void {
-    const f = this.form();
-    const problems: string[] = [];
-    const perField: Record<string, string> = {};
-
-    if (!f.name.fr.trim() || !f.name.en.trim()) {
-      const msg = 'Le nom est obligatoire en français et en anglais.';
-      problems.push(msg);
-      perField['name'] = msg;
-    }
-    if (!f.slug.trim()) {
-      const msg = 'L’identifiant (slug) est obligatoire.';
-      problems.push(msg);
-      perField['slug'] = msg;
-    }
-    if (!f.description.fr.trim() || !f.description.en.trim()) {
-      const msg = 'La description est obligatoire en français et en anglais.';
-      problems.push(msg);
-      perField['description'] = msg;
-    }
-
-    this.fieldErrors.set(perField);
-    if (problems.length) {
-      this.errors.set(problems);
+    if (!this.validateGeneral()) {
+      this.currentStepIndex.set(0);
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
@@ -288,10 +399,49 @@ export class AdminActivityForm implements OnInit {
             ? errorMessages(err.fields)
             : [err.network ? 'Impossible de joindre le serveur.' : 'Enregistrement impossible.'],
         );
+        if (err.status === 422) {
+          this.jumpToFirstErrorStep(Object.keys(err.fields));
+        }
         this.toast.error('Erreur lors de l’enregistrement.');
         window.scrollTo({ top: 0, behavior: 'smooth' });
       },
     });
+  }
+
+  private validateGeneral(): boolean {
+    const f = this.form();
+    const problems: string[] = [];
+    const perField: Record<string, string> = {};
+
+    if (!f.name.fr.trim() || !f.name.en.trim()) {
+      const msg = 'Le nom est obligatoire en français et en anglais.';
+      problems.push(msg);
+      perField['name'] = msg;
+    }
+    if (!f.slug.trim()) {
+      const msg = 'L’identifiant (slug) est obligatoire.';
+      problems.push(msg);
+      perField['slug'] = msg;
+    }
+    if (!f.description.fr.trim() || !f.description.en.trim()) {
+      const msg = 'La description est obligatoire en français et en anglais.';
+      problems.push(msg);
+      perField['description'] = msg;
+    }
+
+    this.fieldErrors.set(perField);
+    this.errors.set(problems);
+    return problems.length === 0;
+  }
+
+  private jumpToFirstErrorStep(keys: string[]): void {
+    if (keys.some((k) => k.startsWith('name') || k === 'slug' || k.startsWith('description') || k === 'type')) {
+      this.currentStepIndex.set(0);
+    } else if (keys.some((k) => k === 'price' || k === 'private_price' || k === 'days' || k === 'slots')) {
+      this.currentStepIndex.set(1);
+    } else if (keys.some((k) => k === 'image' || k.startsWith('gallery') || k.startsWith('categories'))) {
+      this.currentStepIndex.set(2);
+    }
   }
 
   private clearFieldError(key: string): void {

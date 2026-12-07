@@ -1,12 +1,26 @@
 <div class="adm-page-head">
   <div>
     <h1 class="adm-page-title">{{ editing() ? 'Modifier l’activité' : 'Nouvelle activité' }}</h1>
-    <p class="adm-page-subtitle">Complétez les informations bilingues, tarifs, médias et programme</p>
+    <p class="adm-page-subtitle">
+      @if (editing() && form().name.fr) {
+        {{ form().name.fr }} · Assistant en {{ steps().length }} étapes
+      } @else {
+        Assistant de création étape par étape (français & anglais)
+      }
+    </p>
   </div>
-  <a routerLink="/admin/activities" uiButton variant="secondary" size="sm">
-    <ui-icon name="arrow-left" [size]="14" />
-    Retour à la liste
-  </a>
+  <div class="adm-wiz-head-actions">
+    <a routerLink="/admin/activities" uiButton variant="secondary" size="sm">
+      <ui-icon name="arrow-left" [size]="14" />
+      Retour à la liste
+    </a>
+    @if (editing()) {
+      <button type="button" uiButton size="sm" [loading]="saving()" (click)="submit()">
+        <ui-icon name="check" [size]="14" />
+        {{ saving() ? 'Enregistrement…' : 'Enregistrer' }}
+      </button>
+    }
+  </div>
 </div>
 
 @if (loading()) {
@@ -22,285 +36,453 @@
     />
   </ui-card>
 } @else {
-  @if (errors().length) {
-    <div class="adm-inline-alert" role="alert" style="margin-bottom: 20px">
-      <ui-icon name="alert-circle" [size]="18" />
-      <div>
-        <strong>Veuillez corriger les éléments suivants :</strong>
-        <ul style="margin-top: 6px">
-          @for (e of errors(); track $index) {
-            <li>{{ e }}</li>
-          }
-        </ul>
+  <div class="adm-wiz">
+    <!-- Barre de progression & étapes -->
+    <nav class="adm-stepper" aria-label="Étapes du formulaire">
+      <div class="adm-stepper__track" aria-hidden="true">
+        <div class="adm-stepper__fill" [style.width.%]="progressPct()"></div>
       </div>
-    </div>
-  }
 
-  <form class="adm-form-layout" (submit)="$event.preventDefault(); submit()" novalidate>
-    <div class="adm-form-main">
-      <!-- 1. Informations générales -->
-      <ui-card id="sec-general" title="Informations générales" subtitle="Identité, description et localisation">
-        <div class="adm-form-stack">
-          <ui-form-field label="Type d’offre" [hint]="editing() ? 'Le type ne peut pas être modifié après création.' : ''">
-            <div class="adm-segmented" role="group" aria-label="Type d'activité">
-              <button
-                type="button"
-                class="adm-segment"
-                [class.is-active]="!isCircuit()"
-                [disabled]="editing()"
-                (click)="setType('excursion')"
-              >
-                Excursion
-              </button>
-              <button
-                type="button"
-                class="adm-segment"
-                [class.is-active]="isCircuit()"
-                [disabled]="editing()"
-                (click)="setType('circuit')"
-              >
-                Circuit
-              </button>
-            </div>
-          </ui-form-field>
+      <ol class="adm-stepper__list">
+        @for (step of steps(); track step.id; let i = $index) {
+          <li class="adm-stepper__item">
+            <button
+              type="button"
+              class="adm-step-btn"
+              [class.is-active]="currentStepIndex() === i"
+              [class.is-done]="stepCompleted(i) && currentStepIndex() !== i"
+              [attr.aria-current]="currentStepIndex() === i ? 'step' : null"
+              (click)="goToStep(i)"
+            >
+              <span class="adm-step-btn__num adm-tabular">
+                @if (stepCompleted(i) && currentStepIndex() !== i) {
+                  <ui-icon name="check" [size]="13" />
+                } @else {
+                  0{{ i + 1 }}
+                }
+              </span>
+              <span class="adm-step-btn__text">
+                <strong>{{ step.title }}</strong>
+                <small>{{ step.id === 'general' ? 'Requis' : 'Étape ' + (i + 1) }}</small>
+              </span>
+            </button>
+          </li>
+        }
+      </ol>
+    </nav>
 
-          <adm-bilingual
-            label="Nom de l’activité"
-            [required]="true"
-            [error]="fieldErrors()['name'] ?? ''"
-            [value]="form().name"
-            (valueChange)="setName($event)"
-          />
-
-          <ui-form-field
-            label="Identifiant d’URL (slug)"
-            forId="f-slug"
-            [required]="true"
-            hint="Généré automatiquement à partir du titre français lors de la création."
-            [error]="fieldErrors()['slug'] ?? ''"
-          >
-            <input
-              id="f-slug"
-              type="text"
-              class="adm-input"
-              [class.is-invalid]="!!fieldErrors()['slug']"
-              [value]="form().slug"
-              (input)="setStr('slug', $event)"
-            />
-          </ui-form-field>
-
-          <adm-bilingual
-            label="Description"
-            [required]="true"
-            [multiline]="true"
-            [rows]="5"
-            [error]="fieldErrors()['description'] ?? ''"
-            [value]="form().description"
-            (valueChange)="setDescription($event)"
-          />
-
-          @if (!isCircuit()) {
-            <adm-bilingual label="Lieu" [value]="form().place" (valueChange)="patch({ place: $event })" />
-          } @else {
-            <adm-bilingual
-              label="Badge du circuit (Terre, Mer, Tout compris…)"
-              [value]="form().tag"
-              (valueChange)="patch({ tag: $event })"
-            />
-          }
+    @if (errors().length) {
+      <div class="adm-inline-alert" role="alert">
+        <ui-icon name="alert-circle" [size]="18" />
+        <div>
+          <strong>Veuillez corriger les éléments suivants :</strong>
+          <ul style="margin-top: 6px">
+            @for (e of errors(); track $index) {
+              <li>{{ e }}</li>
+            }
+          </ul>
         </div>
-      </ui-card>
+      </div>
+    }
 
-      <!-- 2. Tarifs et horaires -->
-      <ui-card id="sec-pricing" title="Tarifs et planification" subtitle="Prix publics, formule privée et créneaux">
-        <div class="adm-form-stack">
-          <div class="adm-form-grid-2">
-            <ui-form-field label="Prix par personne (€)" forId="f-price" hint="Laissez vide pour afficher « Sur demande ».">
-              <input id="f-price" type="number" min="0" step="1" class="adm-input adm-tabular" [value]="form().price" (input)="setStr('price', $event)" />
+    <form class="adm-wiz__form" (submit)="$event.preventDefault(); isLastStep() ? submit() : nextStep()" novalidate>
+      <ui-card [title]="currentStep().title" [subtitle]="currentStep().subtitle">
+        <span card-actions class="adm-wiz-step-tag adm-tabular">
+          Étape {{ currentStepIndex() + 1 }} / {{ steps().length }}
+        </span>
+
+        <!-- ÉTAPE 1 : IDENTITÉ -->
+        @if (currentStep().id === 'general') {
+          <div class="adm-form-stack">
+            <ui-form-field label="Type d’offre" [hint]="editing() ? 'Le type ne peut pas être modifié après création.' : 'Choisissez le format de l’activité.'">
+              <div class="adm-segmented" role="group" aria-label="Type d'activité">
+                <button
+                  type="button"
+                  class="adm-segment"
+                  [class.is-active]="!isCircuit()"
+                  [disabled]="editing()"
+                  (click)="setType('excursion')"
+                >
+                  Excursion
+                </button>
+                <button
+                  type="button"
+                  class="adm-segment"
+                  [class.is-active]="isCircuit()"
+                  [disabled]="editing()"
+                  (click)="setType('circuit')"
+                >
+                  Circuit
+                </button>
+              </div>
             </ui-form-field>
 
+            <adm-bilingual
+              label="Nom de l’activité"
+              [required]="true"
+              [error]="fieldErrors()['name'] ?? ''"
+              [value]="form().name"
+              (valueChange)="setName($event)"
+            />
+
+            <ui-form-field
+              label="Identifiant d’URL (slug)"
+              forId="f-slug"
+              [required]="true"
+              hint="Généré automatiquement à partir du titre français lors de la création."
+              [error]="fieldErrors()['slug'] ?? ''"
+            >
+              <input
+                id="f-slug"
+                type="text"
+                class="adm-input"
+                [class.is-invalid]="!!fieldErrors()['slug']"
+                [value]="form().slug"
+                (input)="setStr('slug', $event)"
+              />
+            </ui-form-field>
+
+            <adm-bilingual
+              label="Description"
+              [required]="true"
+              [multiline]="true"
+              [rows]="5"
+              [error]="fieldErrors()['description'] ?? ''"
+              [value]="form().description"
+              (valueChange)="setDescription($event)"
+            />
+
             @if (!isCircuit()) {
-              <ui-form-field label="Prix formule privée (€)" forId="f-private" hint="Tarif forfaitaire pour le groupe.">
-                <input id="f-private" type="number" min="0" step="1" class="adm-input adm-tabular" [value]="form().privatePrice" (input)="setStr('privatePrice', $event)" />
-              </ui-form-field>
+              <adm-bilingual label="Lieu" [value]="form().place" (valueChange)="patch({ place: $event })" />
+            } @else {
+              <adm-bilingual
+                label="Badge du circuit (Terre, Mer, Tout compris…)"
+                [value]="form().tag"
+                (valueChange)="patch({ tag: $event })"
+              />
             }
           </div>
+        }
 
-          <adm-bilingual
-            label="Précision sur le tarif"
-            [value]="form().priceNote"
-            (valueChange)="patch({ priceNote: $event })"
-          />
-
-          @if (!isCircuit()) {
-            <div class="adm-form-grid-3">
-              <ui-form-field label="Durée" forId="f-duration">
-                <select id="f-duration" class="adm-select" (change)="setStr('duration', $event)">
-                  <option value="half" [selected]="form().duration === 'half'">Demi-journée</option>
-                  <option value="full" [selected]="form().duration === 'full'">Journée</option>
-                </select>
-              </ui-form-field>
-
-              <ui-form-field label="Type de sortie" forId="f-kind">
-                <select id="f-kind" class="adm-select" (change)="setStr('kind', $event)">
-                  <option value="mer" [selected]="form().kind === 'mer'">En mer</option>
-                  <option value="terre" [selected]="form().kind === 'terre'">Sur terre</option>
-                </select>
-              </ui-form-field>
-
-              <ui-form-field label="Horaires de départ" forId="f-slots" hint="Défaut : 09:00, 14:00 (demi) ou 08:30 (journée).">
-                <input id="f-slots" type="text" class="adm-input adm-tabular" placeholder="09:00, 14:00" [value]="form().slots" (input)="setStr('slots', $event)" />
-              </ui-form-field>
-            </div>
-          } @else {
-            <div style="max-width: 200px">
-              <ui-form-field label="Nombre de jours" forId="f-days">
-                <input id="f-days" type="number" min="1" max="30" class="adm-input adm-tabular" [value]="form().days" (input)="setStr('days', $event)" />
-              </ui-form-field>
-            </div>
-          }
-        </div>
-      </ui-card>
-
-      <!-- 3. Catégories -->
-      @if (!isCircuit()) {
-        <ui-card id="sec-categories" title="Catégories" subtitle="Classement dans les filtres du catalogue">
+        <!-- ÉTAPE 2 : TARIFS & PLANIFICATION -->
+        @if (currentStep().id === 'pricing') {
           <div class="adm-form-stack">
-            <div class="adm-checks-grid">
-              @for (c of categories(); track c.slug) {
-                <label class="adm-check adm-check-card">
-                  <input type="checkbox" [checked]="form().categories.includes(c.slug)" (change)="toggleCategory(c.slug)" />
-                  <span>{{ c.label.fr }}</span>
-                </label>
+            <div class="adm-form-grid-2">
+              <ui-form-field label="Prix par personne (€)" forId="f-price" hint="Laissez vide pour afficher « Sur demande ».">
+                <input id="f-price" type="number" min="0" step="1" class="adm-input adm-tabular" [value]="form().price" (input)="setStr('price', $event)" />
+              </ui-form-field>
+
+              @if (!isCircuit()) {
+                <ui-form-field label="Prix formule privée (€)" forId="f-private" hint="Tarif forfaitaire pour le groupe.">
+                  <input id="f-private" type="number" min="0" step="1" class="adm-input adm-tabular" [value]="form().privatePrice" (input)="setStr('privatePrice', $event)" />
+                </ui-form-field>
               }
             </div>
-            <p class="adm-form-note">« Activités exclusives » s’alimente automatiquement lorsqu’une formule privée est renseignée.</p>
 
-            @if (form().categories.length > 1) {
-              <div style="max-width: 320px">
-                <ui-form-field label="Catégorie principale" forId="f-primary">
-                  <select id="f-primary" class="adm-select" (change)="setStr('primary', $event)">
-                    @for (slug of form().categories; track slug) {
-                      <option [value]="slug" [selected]="form().primary === slug">{{ slug }}</option>
-                    }
+            <adm-bilingual
+              label="Précision sur le tarif"
+              [value]="form().priceNote"
+              (valueChange)="patch({ priceNote: $event })"
+            />
+
+            @if (!isCircuit()) {
+              <div class="adm-form-grid-3">
+                <ui-form-field label="Durée" forId="f-duration">
+                  <select id="f-duration" class="adm-select" (change)="setStr('duration', $event)">
+                    <option value="half" [selected]="form().duration === 'half'">Demi-journée</option>
+                    <option value="full" [selected]="form().duration === 'full'">Journée</option>
                   </select>
+                </ui-form-field>
+
+                <ui-form-field label="Type de sortie" forId="f-kind">
+                  <select id="f-kind" class="adm-select" (change)="setStr('kind', $event)">
+                    <option value="mer" [selected]="form().kind === 'mer'">En mer</option>
+                    <option value="terre" [selected]="form().kind === 'terre'">Sur terre</option>
+                  </select>
+                </ui-form-field>
+
+                <ui-form-field label="Horaires de départ" forId="f-slots" hint="Défaut : 09:00, 14:00 (demi) ou 08:30 (journée).">
+                  <input id="f-slots" type="text" class="adm-input adm-tabular" placeholder="09:00, 14:00" [value]="form().slots" (input)="setStr('slots', $event)" />
+                </ui-form-field>
+              </div>
+            } @else {
+              <div style="max-width: 220px">
+                <ui-form-field label="Nombre de jours" forId="f-days">
+                  <input id="f-days" type="number" min="1" max="30" class="adm-input adm-tabular" [value]="form().days" (input)="setStr('days', $event)" />
                 </ui-form-field>
               </div>
             }
           </div>
-        </ui-card>
-      }
+        }
 
-      <!-- 4. Photos -->
-      <ui-card id="sec-media" title="Médias & visuels" subtitle="Photo principale et galerie du circuit">
-        <div class="adm-form-stack">
-          <ui-form-field label="URL de la photo principale" forId="f-image">
-            <input id="f-image" type="text" class="adm-input" placeholder="https://…" [value]="form().image" (input)="setStr('image', $event)" />
-          </ui-form-field>
+        <!-- ÉTAPE 3 : CATÉGORIES & MÉDIAS -->
+        @if (currentStep().id === 'media') {
+          <div class="adm-form-stack">
+            @if (!isCircuit()) {
+              <div class="adm-wiz-section">
+                <h3 class="adm-wiz-section__title">Catégories du catalogue</h3>
+                <div class="adm-checks-grid">
+                  @for (c of categories(); track c.slug) {
+                    <label class="adm-check adm-check-card">
+                      <input type="checkbox" [checked]="form().categories.includes(c.slug)" (change)="toggleCategory(c.slug)" />
+                      <span>{{ c.label.fr }}</span>
+                    </label>
+                  }
+                </div>
+                <p class="adm-form-note">« Activités exclusives » s’alimente automatiquement lorsqu’une formule privée est renseignée.</p>
 
-          <div
-            class="adm-dropzone"
-            [class.is-over]="dragOver()"
-            (dragover)="$event.preventDefault(); dragOver.set(true)"
-            (dragleave)="dragOver.set(false)"
-            (drop)="onDrop($event)"
-          >
-            @if (form().image) {
-              <img [src]="form().image" alt="Aperçu de la photo principale" class="adm-dropzone__preview" />
-            } @else {
-              <div class="adm-dropzone__placeholder" aria-hidden="true">
-                <ui-icon name="image" [size]="24" />
+                @if (form().categories.length > 1) {
+                  <div style="max-width: 320px; margin-top: 8px">
+                    <ui-form-field label="Catégorie principale" forId="f-primary">
+                      <select id="f-primary" class="adm-select" (change)="setStr('primary', $event)">
+                        @for (slug of form().categories; track slug) {
+                          <option [value]="slug" [selected]="form().primary === slug">{{ categoryLabel(slug) }}</option>
+                        }
+                      </select>
+                    </ui-form-field>
+                  </div>
+                }
               </div>
             }
-            <div class="adm-dropzone__meta">
-              <strong>Glissez une image ici ou importez un fichier</strong>
-              <span>Formats JPG, PNG ou WebP · 5 Mo maximum</span>
+
+            <div class="adm-wiz-section">
+              <h3 class="adm-wiz-section__title">Visuel principal</h3>
+
+              <ui-form-field label="URL de la photo principale" forId="f-image">
+                <input id="f-image" type="text" class="adm-input" placeholder="https://…" [value]="form().image" (input)="setStr('image', $event)" />
+              </ui-form-field>
+
+              <div
+                class="adm-dropzone"
+                [class.is-over]="dragOver()"
+                (dragover)="$event.preventDefault(); dragOver.set(true)"
+                (dragleave)="dragOver.set(false)"
+                (drop)="onDrop($event)"
+              >
+                @if (form().image) {
+                  <img [src]="form().image" alt="Aperçu de la photo principale" class="adm-dropzone__preview" />
+                } @else {
+                  <div class="adm-dropzone__placeholder" aria-hidden="true">
+                    <ui-icon name="image" [size]="24" />
+                  </div>
+                }
+                <div class="adm-dropzone__meta">
+                  <strong>Glissez une image ici ou importez un fichier</strong>
+                  <span>Formats JPG, PNG ou WebP · 5 Mo maximum</span>
+                </div>
+                <button
+                  type="button"
+                  uiButton
+                  variant="secondary"
+                  size="sm"
+                  [loading]="uploading()"
+                  (click)="fileInput.click()"
+                >
+                  <ui-icon name="upload" [size]="14" />
+                  {{ uploading() ? 'Envoi…' : 'Choisir une photo' }}
+                </button>
+                <input #fileInput type="file" accept="image/jpeg,image/png,image/webp" hidden (change)="upload($event)" />
+              </div>
+
+              @if (isCircuit()) {
+                <ui-form-field label="Galerie (une URL par ligne)" forId="f-gallery">
+                  <textarea id="f-gallery" class="adm-textarea" rows="4" [value]="form().gallery" (input)="setStr('gallery', $event)"></textarea>
+                </ui-form-field>
+              }
             </div>
-            <button
-              type="button"
-              uiButton
-              variant="secondary"
-              size="sm"
-              [loading]="uploading()"
-              (click)="fileInput.click()"
-            >
-              <ui-icon name="upload" [size]="14" />
-              {{ uploading() ? 'Envoi…' : 'Choisir une photo' }}
+          </div>
+        }
+
+        <!-- ÉTAPE 4 : PROGRAMME & DÉTAILS -->
+        @if (currentStep().id === 'content') {
+          <div class="adm-form-stack">
+            <div class="adm-segmented" role="tablist" aria-label="Groupes de détails">
+              <button
+                type="button"
+                role="tab"
+                class="adm-segment"
+                [class.is-active]="contentTab() === 'program'"
+                [attr.aria-selected]="contentTab() === 'program'"
+                (click)="contentTab.set('program')"
+              >
+                <span>Programme & points forts</span>
+                <span class="adm-wiz-tab-count adm-tabular">{{ programCount() }}</span>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                class="adm-segment"
+                [class.is-active]="contentTab() === 'facts'"
+                [attr.aria-selected]="contentTab() === 'facts'"
+                (click)="contentTab.set('facts')"
+              >
+                <span>Infos & inclus</span>
+                <span class="adm-wiz-tab-count adm-tabular">{{ factsCount() }}</span>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                class="adm-segment"
+                [class.is-active]="contentTab() === 'tips'"
+                [attr.aria-selected]="contentTab() === 'tips'"
+                (click)="contentTab.set('tips')"
+              >
+                <span>Conseils pratiques</span>
+                <span class="adm-wiz-tab-count adm-tabular">{{ tipsCount() }}</span>
+              </button>
+            </div>
+
+            <div class="adm-form-stack" [hidden]="contentTab() !== 'program'">
+              @if (isCircuit()) {
+                <adm-list-editor label="Étapes du trajet" addLabel="Ajouter une étape" [fields]="textField" [items]="form().route" (itemsChange)="patch({ route: $event })" />
+              }
+              <adm-list-editor label="Points forts" addLabel="Ajouter un point fort" [fields]="textField" [items]="form().highlights" (itemsChange)="patch({ highlights: $event })" />
+              <adm-list-editor [label]="isCircuit() ? 'Programme jour par jour' : 'Programme'" addLabel="Ajouter une étape" [fields]="stopFields" [items]="form().stops" (itemsChange)="patch({ stops: $event })" />
+            </div>
+
+            <div class="adm-form-stack" [hidden]="contentTab() !== 'facts'">
+              <adm-list-editor label="Informations clés (durée, départ, rendez-vous…)" addLabel="Ajouter une information" [fields]="factFields" [items]="form().facts" (itemsChange)="patch({ facts: $event })" />
+              <adm-list-editor label="Inclus" addLabel="Ajouter" [fields]="textField" [items]="form().included" (itemsChange)="patch({ included: $event })" />
+              <adm-list-editor label="Non inclus" addLabel="Ajouter" [fields]="textField" [items]="form().excluded" (itemsChange)="patch({ excluded: $event })" />
+            </div>
+
+            <div class="adm-form-stack" [hidden]="contentTab() !== 'tips'">
+              <adm-list-editor label="Bon à savoir" addLabel="Ajouter" [fields]="textField" [items]="form().notes" (itemsChange)="patch({ notes: $event })" />
+              @if (!isCircuit()) {
+                <adm-list-editor label="À apporter" addLabel="Ajouter" [fields]="textField" [items]="form().bring" (itemsChange)="patch({ bring: $event })" />
+              }
+            </div>
+          </div>
+        }
+
+        <!-- ÉTAPE 5 : PUBLICATION & RÉCAPITULATIF -->
+        @if (currentStep().id === 'publish') {
+          <div class="adm-form-stack">
+            <div class="adm-wiz-publish-grid">
+              <label class="adm-check adm-check-card adm-wiz-publish-toggle">
+                <input type="checkbox" [checked]="form().isActive" (change)="patch({ isActive: !form().isActive })" />
+                <span>
+                  <strong>Publier sur le site</strong>
+                  <small class="adm-cell-sub">Afficher immédiatement cette activité dans le catalogue public</small>
+                </span>
+              </label>
+
+              <ui-form-field label="Ordre d’affichage" forId="f-sort" hint="Plus le chiffre est bas, plus l’offre remonte.">
+                <input id="f-sort" type="number" min="0" class="adm-input adm-tabular" [value]="form().sortOrder" (input)="setStr('sortOrder', $event)" />
+              </ui-form-field>
+            </div>
+
+            <div class="adm-wiz-summary">
+              <div class="adm-wiz-summary__head">
+                <h3>Récapitulatif de la fiche</h3>
+                <ui-badge [tone]="form().isActive ? 'success' : 'neutral'">
+                  {{ form().isActive ? 'En ligne' : 'Masquée' }}
+                </ui-badge>
+              </div>
+
+              <dl class="adm-dl adm-wiz-summary__dl">
+                <div class="adm-dl__row">
+                  <dt>Identité</dt>
+                  <dd class="adm-wiz-summary__cell">
+                    <div>
+                      <strong>{{ form().name.fr || '—' }}</strong>
+                      <span class="adm-cell-sub">
+                        {{ isCircuit() ? 'Circuit' : 'Excursion' }} · /{{ form().slug || '—' }}
+                        @if (form().name.en) { · EN : {{ form().name.en }} }
+                      </span>
+                    </div>
+                    <button type="button" uiButton variant="ghost" size="sm" (click)="goToStep(0)">Modifier</button>
+                  </dd>
+                </div>
+
+                <div class="adm-dl__row">
+                  <dt>Tarification</dt>
+                  <dd class="adm-wiz-summary__cell">
+                    <div class="adm-tabular">
+                      <strong>{{ formatPrice(form().price) }}</strong>
+                      <span class="adm-cell-sub">
+                        @if (!isCircuit()) {
+                          {{ form().duration === 'full' ? 'Journée' : 'Demi-journée' }} · {{ form().kind === 'terre' ? 'Terre' : 'Mer' }}
+                          @if (form().privatePrice) { · Privé : {{ formatPrice(form().privatePrice) }} }
+                        } @else {
+                          {{ form().days ? form().days + ' jour(s)' : 'Durée non renseignée' }}
+                        }
+                      </span>
+                    </div>
+                    <button type="button" uiButton variant="ghost" size="sm" (click)="goToStep(1)">Modifier</button>
+                  </dd>
+                </div>
+
+                <div class="adm-dl__row">
+                  <dt>{{ isCircuit() ? 'Médias' : 'Catégories & photo' }}</dt>
+                  <dd class="adm-wiz-summary__cell">
+                    <div>
+                      @if (!isCircuit()) {
+                        <span>
+                          @if (form().categories.length) {
+                            {{ form().categories.length }} catégorie(s)
+                          } @else {
+                            Aucune catégorie sélectionnée
+                          }
+                        </span>
+                        <span class="adm-cell-sub">
+                          {{ form().image ? 'Photo principale renseignée' : 'Aucune photo principale' }}
+                        </span>
+                      } @else {
+                        <span>{{ form().image ? 'Photo principale renseignée' : 'Aucune photo principale' }}</span>
+                        <span class="adm-cell-sub adm-tabular">{{ galleryCount() }} photo(s) en galerie</span>
+                      }
+                    </div>
+                    <button type="button" uiButton variant="ghost" size="sm" (click)="goToStep(2)">Modifier</button>
+                  </dd>
+                </div>
+
+                <div class="adm-dl__row">
+                  <dt>Programme</dt>
+                  <dd class="adm-wiz-summary__cell">
+                    <div class="adm-tabular">
+                      <span>{{ programCount() }} élément(s) de programme · {{ factsCount() }} info(s)/prestation(s) · {{ tipsCount() }} conseil(s)</span>
+                    </div>
+                    <button type="button" uiButton variant="ghost" size="sm" (click)="goToStep(3)">Modifier</button>
+                  </dd>
+                </div>
+              </dl>
+            </div>
+          </div>
+        }
+      </ui-card>
+
+      <!-- Barre de navigation du Wizard -->
+      <div class="adm-wiz-footer">
+        <div class="adm-wiz-footer__left">
+          @if (isFirstStep()) {
+            <a routerLink="/admin/activities" uiButton variant="secondary">Annuler</a>
+          } @else {
+            <button type="button" uiButton variant="secondary" (click)="prevStep()">
+              <ui-icon name="arrow-left" [size]="15" />
+              Précédent
             </button>
-            <input #fileInput type="file" accept="image/jpeg,image/png,image/webp" hidden (change)="upload($event)" />
-          </div>
-
-          @if (isCircuit()) {
-            <ui-form-field label="Galerie (une URL par ligne)" forId="f-gallery">
-              <textarea id="f-gallery" class="adm-textarea" rows="4" [value]="form().gallery" (input)="setStr('gallery', $event)"></textarea>
-            </ui-form-field>
           }
         </div>
-      </ui-card>
 
-      <!-- 5. Contenu de la fiche -->
-      <ui-card id="sec-content" title="Programme & détails bilingues" subtitle="Éléments structurés affichés sur la fiche publique">
-        <div class="adm-form-stack">
-          @if (isCircuit()) {
-            <adm-list-editor label="Étapes du trajet" addLabel="Ajouter une étape" [fields]="textField" [items]="form().route" (itemsChange)="patch({ route: $event })" />
-          }
-          <adm-list-editor label="Informations clés (durée, départ, rendez-vous…)" addLabel="Ajouter une information" [fields]="factFields" [items]="form().facts" (itemsChange)="patch({ facts: $event })" />
-          <adm-list-editor label="Points forts" addLabel="Ajouter un point fort" [fields]="textField" [items]="form().highlights" (itemsChange)="patch({ highlights: $event })" />
-          <adm-list-editor [label]="isCircuit() ? 'Programme jour par jour' : 'Programme'" addLabel="Ajouter une étape" [fields]="stopFields" [items]="form().stops" (itemsChange)="patch({ stops: $event })" />
-          <adm-list-editor label="Inclus" addLabel="Ajouter" [fields]="textField" [items]="form().included" (itemsChange)="patch({ included: $event })" />
-          <adm-list-editor label="Non inclus" addLabel="Ajouter" [fields]="textField" [items]="form().excluded" (itemsChange)="patch({ excluded: $event })" />
-          <adm-list-editor label="Bon à savoir" addLabel="Ajouter" [fields]="textField" [items]="form().notes" (itemsChange)="patch({ notes: $event })" />
-          @if (!isCircuit()) {
-            <adm-list-editor label="À apporter" addLabel="Ajouter" [fields]="textField" [items]="form().bring" (itemsChange)="patch({ bring: $event })" />
+        <span class="adm-wiz-footer__meta adm-tabular">
+          Étape {{ currentStepIndex() + 1 }} sur {{ steps().length }}
+        </span>
+
+        <div class="adm-wiz-footer__right">
+          @if (!isLastStep()) {
+            <button type="submit" uiButton>
+              Continuer
+              <ui-icon name="arrow-right" [size]="15" />
+            </button>
+          } @else {
+            <button type="submit" uiButton [loading]="saving()">
+              <ui-icon name="check" [size]="15" />
+              {{ saving() ? 'Enregistrement…' : (editing() ? 'Enregistrer les modifications' : 'Créer l’activité') }}
+            </button>
           }
         </div>
-      </ui-card>
-
-      <!-- 6. Publication -->
-      <ui-card id="sec-publish" title="Publication" subtitle="Visibilité et ordre d’affichage sur le site">
-        <div class="adm-form-stack">
-          <label class="adm-check">
-            <input type="checkbox" [checked]="form().isActive" (change)="patch({ isActive: !form().isActive })" />
-            <span>Afficher cette activité en ligne sur le site public</span>
-          </label>
-          <div style="max-width: 180px">
-            <ui-form-field label="Ordre d’affichage" forId="f-sort">
-              <input id="f-sort" type="number" min="0" class="adm-input adm-tabular" [value]="form().sortOrder" (input)="setStr('sortOrder', $event)" />
-            </ui-form-field>
-          </div>
-        </div>
-      </ui-card>
-    </div>
-
-    <aside class="adm-form-aside" aria-label="Sommaire et actions">
-      <ui-card title="Sections">
-        <nav class="adm-form-toc">
-          <a href="#sec-general" class="adm-form-toc__link">1. Informations générales</a>
-          <a href="#sec-pricing" class="adm-form-toc__link">2. Tarifs et planification</a>
-          @if (!isCircuit()) {
-            <a href="#sec-categories" class="adm-form-toc__link">3. Catégories</a>
-          }
-          <a href="#sec-media" class="adm-form-toc__link">{{ isCircuit() ? '3' : '4' }}. Médias & visuels</a>
-          <a href="#sec-content" class="adm-form-toc__link">{{ isCircuit() ? '4' : '5' }}. Programme & détails</a>
-          <a href="#sec-publish" class="adm-form-toc__link">{{ isCircuit() ? '5' : '6' }}. Publication</a>
-        </nav>
-
-        <div class="adm-form-aside__actions">
-          <button type="submit" uiButton [fullWidth]="true" [loading]="saving()">
-            <ui-icon name="check" [size]="15" />
-            {{ saving() ? 'Enregistrement…' : 'Enregistrer l’activité' }}
-          </button>
-          <a routerLink="/admin/activities" uiButton variant="secondary" [fullWidth]="true">Annuler</a>
-        </div>
-      </ui-card>
-    </aside>
-
-    <div class="adm-sticky-bar">
-      <a routerLink="/admin/activities" uiButton variant="secondary">Annuler</a>
-      <button type="submit" uiButton [loading]="saving()">
-        <ui-icon name="check" [size]="15" />
-        {{ saving() ? 'Enregistrement…' : 'Enregistrer' }}
-      </button>
-    </div>
-  </form>
+      </div>
+    </form>
+  </div>
 }
