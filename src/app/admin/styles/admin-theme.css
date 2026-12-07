@@ -77,6 +77,7 @@
   --adm-focus-outline: 2px solid var(--adm-accent);
 
   font-family: var(--adm-font);
+  font-variation-settings: normal;
   font-size: 14px;
   line-height: 1.5;
   color: var(--adm-text);
