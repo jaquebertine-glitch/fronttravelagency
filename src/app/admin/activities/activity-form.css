@@ -158,9 +158,8 @@
   gap: 8px;
   padding: 14px 20px;
   background-color: var(--adm-surface);
-  border: 1px solid var(--adm-border);
+  border: 1px solid var(--adm-border-strong);
   border-radius: var(--adm-radius-lg);
-  box-shadow: var(--adm-shadow-md);
 }
 
 @media (min-width: 1120px) {

@@ -20,7 +20,7 @@ import { UiIcon, UiIconName } from '../icon/ui-icon';
     .ui-empty__icon {
       width: 44px;
       height: 44px;
-      border-radius: var(--adm-radius-full);
+      border-radius: var(--adm-radius-md);
       display: inline-flex;
       align-items: center;
       justify-content: center;

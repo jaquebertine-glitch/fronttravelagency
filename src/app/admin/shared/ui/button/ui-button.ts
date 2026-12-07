@@ -60,7 +60,6 @@ export type UiButtonSize = 'sm' | 'md';
       background-color: var(--adm-surface);
       color: var(--adm-text);
       border-color: var(--adm-border);
-      box-shadow: var(--adm-shadow-xs);
     }
     :host.ui-btn--secondary:hover:not(:disabled) {
       background-color: var(--adm-surface-hover);
@@ -81,7 +80,7 @@ export type UiButtonSize = 'sm' | 'md';
       color: #ffffff;
     }
     :host.ui-btn--danger:hover:not(:disabled) {
-      filter: brightness(0.92);
+      opacity: 0.9;
     }
 
     :host.ui-btn:disabled,

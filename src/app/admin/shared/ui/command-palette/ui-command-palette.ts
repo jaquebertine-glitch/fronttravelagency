@@ -20,8 +20,7 @@ interface PaletteAction {
       position: fixed;
       inset: 0;
       z-index: 1250;
-      background-color: rgba(9, 9, 11, 0.56);
-      backdrop-filter: blur(2px);
+      background-color: rgba(15, 23, 42, 0.56);
       display: flex;
       align-items: flex-start;
       justify-content: center;
@@ -32,9 +31,8 @@ interface PaletteAction {
       width: 100%;
       max-width: 540px;
       background-color: var(--adm-surface);
-      border: 1px solid var(--adm-border);
+      border: 1px solid var(--adm-border-strong);
       border-radius: var(--adm-radius-lg);
-      box-shadow: var(--adm-shadow-lg);
       overflow: hidden;
     }
 

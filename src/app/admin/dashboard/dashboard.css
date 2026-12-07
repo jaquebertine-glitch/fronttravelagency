@@ -21,24 +21,28 @@
   background-color: var(--adm-surface);
   border: 1px solid var(--adm-border);
   border-radius: var(--adm-radius-lg);
-  box-shadow: var(--adm-shadow-xs);
   padding: 20px;
   display: flex;
   flex-direction: column;
   gap: 10px;
   text-decoration: none;
   color: inherit;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 
 .adm-kpi--accent {
-  border-top: 3px solid var(--adm-accent);
+  border-color: var(--adm-accent-border);
+  background-color: var(--adm-accent-soft);
+}
+
+.adm-kpi--accent .adm-kpi__icon {
+  background-color: var(--adm-accent);
+  color: var(--adm-accent-fg);
 }
 
 .adm-kpi--link:hover {
-  border-color: var(--adm-border-strong);
-  box-shadow: var(--adm-shadow-sm);
-  transform: translateY(-1px);
+  border-color: var(--adm-accent);
+  background-color: var(--adm-surface-subtle);
 }
 
 .adm-kpi__top {
@@ -136,16 +140,16 @@
 
 .adm-bar-track {
   height: 8px;
-  border-radius: var(--adm-radius-full);
+  border-radius: 2px;
   background-color: var(--adm-surface-subtle);
   overflow: hidden;
 }
 
 .adm-bar-fill {
   height: 100%;
-  border-radius: var(--adm-radius-full);
+  border-radius: 2px;
   min-width: 2px;
-  transition: width 0.35s ease;
+  transition: width 0.3s ease;
 }
 
 .adm-catalog-box {
@@ -178,8 +182,8 @@
   fill: none;
   stroke: var(--adm-accent);
   stroke-width: 10;
-  stroke-linecap: round;
-  transition: stroke-dasharray 0.35s ease;
+  stroke-linecap: butt;
+  transition: stroke-dasharray 0.3s ease;
 }
 
 .adm-donut__center {

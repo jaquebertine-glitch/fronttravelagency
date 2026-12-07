@@ -27,12 +27,11 @@ import { ToastService, ToastTone } from './toast.service';
       padding: 12px 14px;
       border-radius: var(--adm-radius-md);
       background-color: var(--adm-surface);
-      border: 1px solid var(--adm-border);
-      box-shadow: var(--adm-shadow-lg);
+      border: 1px solid var(--adm-border-strong);
       color: var(--adm-text);
       font-size: 13px;
       line-height: 1.4;
-      animation: ui-toast-in 0.18s ease-out;
+      animation: ui-toast-in 0.16s ease-out;
     }
 
     @keyframes ui-toast-in {
