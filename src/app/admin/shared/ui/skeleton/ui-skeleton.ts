@@ -5,15 +5,9 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
     .ui-skel-block {
-      background: linear-gradient(
-        90deg,
-        var(--adm-surface-subtle) 25%,
-        var(--adm-border) 50%,
-        var(--adm-surface-subtle) 75%
-      );
-      background-size: 200% 100%;
+      background-color: var(--adm-surface-subtle);
       border-radius: var(--adm-radius-sm);
-      animation: ui-shimmer 1.4s ease-in-out infinite;
+      animation: ui-pulse 1.4s ease-in-out infinite;
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -22,12 +16,13 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
       }
     }
 
-    @keyframes ui-shimmer {
-      0% {
-        background-position: 200% 0;
-      }
+    @keyframes ui-pulse {
+      0%,
       100% {
-        background-position: -200% 0;
+        opacity: 1;
+      }
+      50% {
+        opacity: 0.45;
       }
     }
 
@@ -102,7 +97,7 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
                 <div class="ui-skel-block" style="height: 14px; width: 75%"></div>
                 <div class="ui-skel-block" style="height: 14px; width: 90%"></div>
                 <div class="ui-skel-block" style="height: 14px; width: 65%"></div>
-                <div class="ui-skel-block" style="height: 22px; width: 80px; border-radius: 9999px"></div>
+                <div class="ui-skel-block" style="height: 22px; width: 80px"></div>
               </div>
             }
           </div>

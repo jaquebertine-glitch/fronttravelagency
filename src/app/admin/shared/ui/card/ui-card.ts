@@ -12,7 +12,6 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
       background-color: var(--adm-surface);
       border: 1px solid var(--adm-border);
       border-radius: var(--adm-radius-lg);
-      box-shadow: var(--adm-shadow-xs);
       overflow: hidden;
     }
 

@@ -12,8 +12,7 @@ import { ConfirmModalService } from './confirm-modal.service';
       position: fixed;
       inset: 0;
       z-index: 1300;
-      background-color: rgba(9, 9, 11, 0.56);
-      backdrop-filter: blur(2px);
+      background-color: rgba(15, 23, 42, 0.56);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -24,9 +23,8 @@ import { ConfirmModalService } from './confirm-modal.service';
       width: 100%;
       max-width: 420px;
       background-color: var(--adm-surface);
-      border: 1px solid var(--adm-border);
+      border: 1px solid var(--adm-border-strong);
       border-radius: var(--adm-radius-lg);
-      box-shadow: var(--adm-shadow-lg);
       padding: 24px;
       display: flex;
       flex-direction: column;
@@ -42,18 +40,20 @@ import { ConfirmModalService } from './confirm-modal.service';
     .ui-modal__icon {
       width: 36px;
       height: 36px;
-      border-radius: var(--adm-radius-full);
+      border-radius: var(--adm-radius-sm);
       display: inline-flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
       background-color: var(--adm-danger-bg);
       color: var(--adm-danger);
+      border: 1px solid var(--adm-danger-border);
     }
 
     .ui-modal__icon--primary {
       background-color: var(--adm-accent-soft);
       color: var(--adm-accent-text);
+      border-color: var(--adm-accent-border);
     }
 
     .ui-modal__title {

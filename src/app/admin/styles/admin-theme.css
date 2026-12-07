@@ -1,12 +1,12 @@
 /*=============================================================================
-  LOTUS HOLIDAYS — ADMIN DESIGN SYSTEM (Linear / Stripe / Vercel inspired)
+  LOTUS HOLIDAYS — FLAT ADMIN DESIGN SYSTEM
   Scoped under .adm-theme so the public storefront CSS stays untouched.
 =============================================================================*/
 
 .adm-theme {
   /* Typographie */
-  --adm-font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --adm-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --adm-font: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --adm-font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
   /* Grille d'espacement 8px */
   --adm-space-1: 4px;
@@ -19,42 +19,43 @@
   --adm-space-10: 40px;
   --adm-space-12: 48px;
 
-  /* Rayons */
-  --adm-radius-sm: 6px;
-  --adm-radius-md: 8px;
-  --adm-radius-lg: 12px;
-  --adm-radius-full: 9999px;
+  /* Rayons géométriques nets (Flat) */
+  --adm-radius-sm: 4px;
+  --adm-radius-md: 6px;
+  --adm-radius-lg: 6px;
+  --adm-radius-full: 4px;
 
-  /* Accent unique (Teal profond - identité Lotus Holidays) */
+  /* Accent unique (Teal franc - identité Lotus Holidays) */
   --adm-accent: #0f766e;
   --adm-accent-hover: #0d5d57;
-  --adm-accent-soft: rgba(15, 118, 110, 0.1);
+  --adm-accent-soft: #e6f4f1;
+  --adm-accent-border: #99d5cc;
   --adm-accent-text: #0f766e;
   --adm-accent-fg: #ffffff;
 
-  /* Surfaces & Neutres (Thème Clair) */
-  --adm-bg: #f8fafc;
+  /* Surfaces & Neutres plats (Thème Clair) */
+  --adm-bg: #f3f5f7;
   --adm-surface: #ffffff;
-  --adm-surface-subtle: #f1f5f9;
-  --adm-surface-hover: #f1f5f9;
-  --adm-border: #e2e8f0;
-  --adm-border-strong: #cbd5e1;
+  --adm-surface-subtle: #edf1f5;
+  --adm-surface-hover: #e5ebf1;
+  --adm-border: #dde3ea;
+  --adm-border-strong: #c2ccd6;
 
-  /* Sidebar */
-  --adm-sidebar-bg: #0f172a;
-  --adm-sidebar-border: #1e293b;
-  --adm-sidebar-text: #cbd5e1;
-  --adm-sidebar-text-muted: #94a3b8;
-  --adm-sidebar-hover: rgba(255, 255, 255, 0.07);
-  --adm-sidebar-active-bg: rgba(20, 184, 166, 0.16);
-  --adm-sidebar-active-fg: #5eead4;
+  /* Sidebar plate */
+  --adm-sidebar-bg: #111827;
+  --adm-sidebar-border: #1f2937;
+  --adm-sidebar-text: #d1d5db;
+  --adm-sidebar-text-muted: #9ca3af;
+  --adm-sidebar-hover: #1f2937;
+  --adm-sidebar-active-bg: #0f766e;
+  --adm-sidebar-active-fg: #ffffff;
 
-  /* Texte (contraste WCAG AA vérifié) */
+  /* Texte (contraste WCAG AA) */
   --adm-text: #0f172a;
   --adm-text-muted: #475569;
   --adm-text-subtle: #64748b;
 
-  /* États */
+  /* États plats */
   --adm-success: #15803d;
   --adm-success-bg: #dcfce7;
   --adm-success-border: #bbf7d0;
@@ -68,12 +69,12 @@
   --adm-info-bg: #e0f2fe;
   --adm-info-border: #bae6fd;
 
-  /* Ombres */
-  --adm-shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
-  --adm-shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.07), 0 1px 2px rgba(15, 23, 42, 0.04);
-  --adm-shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08), 0 2px 4px rgba(15, 23, 42, 0.04);
-  --adm-shadow-lg: 0 16px 36px rgba(15, 23, 42, 0.14), 0 4px 12px rgba(15, 23, 42, 0.06);
-  --adm-focus-ring: 0 0 0 3px rgba(15, 118, 110, 0.25);
+  /* Flat design : aucune ombre portée */
+  --adm-shadow-xs: none;
+  --adm-shadow-sm: none;
+  --adm-shadow-md: none;
+  --adm-shadow-lg: none;
+  --adm-focus-outline: 2px solid var(--adm-accent);
 
   font-family: var(--adm-font);
   font-size: 14px;
@@ -87,47 +88,48 @@
 .adm-theme[data-adm-theme='dark'] {
   --adm-accent: #14b8a6;
   --adm-accent-hover: #2dd4bf;
-  --adm-accent-soft: rgba(20, 184, 166, 0.15);
+  --adm-accent-soft: #102a27;
+  --adm-accent-border: #1d4d47;
   --adm-accent-text: #2dd4bf;
   --adm-accent-fg: #042f2e;
 
-  --adm-bg: #09090b;
-  --adm-surface: #111114;
-  --adm-surface-subtle: #18181b;
-  --adm-surface-hover: #1f1f24;
-  --adm-border: #27272a;
-  --adm-border-strong: #3f3f46;
+  --adm-bg: #0c0e12;
+  --adm-surface: #14171e;
+  --adm-surface-subtle: #1c2029;
+  --adm-surface-hover: #242936;
+  --adm-border: #262c38;
+  --adm-border-strong: #394254;
 
-  --adm-sidebar-bg: #09090b;
-  --adm-sidebar-border: #27272a;
-  --adm-sidebar-text: #d4d4d8;
-  --adm-sidebar-text-muted: #71717a;
-  --adm-sidebar-hover: rgba(255, 255, 255, 0.06);
-  --adm-sidebar-active-bg: rgba(20, 184, 166, 0.16);
-  --adm-sidebar-active-fg: #2dd4bf;
+  --adm-sidebar-bg: #0f1218;
+  --adm-sidebar-border: #262c38;
+  --adm-sidebar-text: #d1d5db;
+  --adm-sidebar-text-muted: #9ca3af;
+  --adm-sidebar-hover: #1c2029;
+  --adm-sidebar-active-bg: #14b8a6;
+  --adm-sidebar-active-fg: #042f2e;
 
-  --adm-text: #f4f4f5;
-  --adm-text-muted: #a1a1aa;
-  --adm-text-subtle: #71717a;
+  --adm-text: #f3f4f6;
+  --adm-text-muted: #9ca3af;
+  --adm-text-subtle: #6b7280;
 
   --adm-success: #4ade80;
-  --adm-success-bg: rgba(34, 197, 94, 0.14);
-  --adm-success-border: rgba(34, 197, 94, 0.3);
+  --adm-success-bg: #132a1c;
+  --adm-success-border: #1e462d;
   --adm-warning: #fbbf24;
-  --adm-warning-bg: rgba(245, 158, 11, 0.14);
-  --adm-warning-border: rgba(245, 158, 11, 0.3);
+  --adm-warning-bg: #2c210e;
+  --adm-warning-border: #4b3816;
   --adm-danger: #f87171;
-  --adm-danger-bg: rgba(239, 68, 68, 0.14);
-  --adm-danger-border: rgba(239, 68, 68, 0.3);
+  --adm-danger-bg: #2e1518;
+  --adm-danger-border: #522328;
   --adm-info: #38bdf8;
-  --adm-info-bg: rgba(56, 189, 248, 0.14);
-  --adm-info-border: rgba(56, 189, 248, 0.3);
+  --adm-info-bg: #102433;
+  --adm-info-border: #1b3f59;
 
-  --adm-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
-  --adm-shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.35);
-  --adm-shadow-md: 0 6px 16px rgba(0, 0, 0, 0.45);
-  --adm-shadow-lg: 0 20px 44px rgba(0, 0, 0, 0.6);
-  --adm-focus-ring: 0 0 0 3px rgba(20, 184, 166, 0.3);
+  --adm-shadow-xs: none;
+  --adm-shadow-sm: none;
+  --adm-shadow-md: none;
+  --adm-shadow-lg: none;
+  --adm-focus-outline: 2px solid var(--adm-accent);
 }
 
 /* Permet aux éléments sticky dans l'admin de fonctionner malgré .main */
@@ -166,8 +168,9 @@
 }
 
 .adm-theme :focus-visible {
-  outline: none;
-  box-shadow: var(--adm-focus-ring);
+  outline: var(--adm-focus-outline);
+  outline-offset: 2px;
+  box-shadow: none;
 }
 
 .adm-tabular {
@@ -187,7 +190,8 @@
 .adm-page-title {
   font-size: 20px;
   line-height: 1.3;
-  font-weight: 600;
+  font-weight: 700;
+  text-wrap: balance;
 }
 
 .adm-page-subtitle {
@@ -214,8 +218,8 @@
 .adm-segmented {
   display: inline-flex;
   flex-wrap: wrap;
-  gap: 4px;
-  padding: 4px;
+  gap: 2px;
+  padding: 3px;
   background-color: var(--adm-surface-subtle);
   border: 1px solid var(--adm-border);
   border-radius: var(--adm-radius-md);
@@ -231,7 +235,8 @@
   color: var(--adm-text-muted);
   font-size: 13px;
   font-weight: 500;
-  transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 .adm-segment:hover {
@@ -239,9 +244,8 @@
 }
 
 .adm-segment.is-active {
-  background-color: var(--adm-surface);
-  color: var(--adm-text);
-  box-shadow: var(--adm-shadow-xs);
+  background-color: var(--adm-accent);
+  color: var(--adm-accent-fg);
 }
 
 /*=============== CHAMPS & CONTROLES ===============*/
@@ -256,7 +260,7 @@
   padding: 8px 12px;
   font-size: 14px;
   line-height: 1.45;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 
 .adm-input:hover,
@@ -270,7 +274,7 @@
 .adm-textarea:focus {
   outline: none;
   border-color: var(--adm-accent);
-  box-shadow: var(--adm-focus-ring);
+  box-shadow: none;
 }
 
 .adm-input::placeholder,
@@ -329,7 +333,7 @@
   flex-shrink: 0;
 }
 
-/*=============== TABLEAUX PROFESSIONNELS ===============*/
+/*=============== TABLEAUX PLATS ===============*/
 .adm-table-wrap {
   width: 100%;
   overflow-x: auto;
@@ -346,8 +350,6 @@
   padding: 10px 16px;
   font-size: 12px;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
   color: var(--adm-text-muted);
   background-color: var(--adm-surface-subtle);
   border-bottom: 1px solid var(--adm-border);
@@ -390,8 +392,7 @@
   color: inherit;
   font-size: inherit;
   font-weight: inherit;
-  text-transform: inherit;
-  letter-spacing: inherit;
+  white-space: nowrap;
 }
 
 .adm-sort-btn:hover {
@@ -427,25 +428,24 @@
   gap: 4px;
 }
 
-/*=============== SWITCH ACCESSIBLE ===============*/
+/*=============== SWITCH FLAT ===============*/
 .adm-switch {
   width: 38px;
   height: 22px;
   padding: 2px;
-  border-radius: var(--adm-radius-full);
+  border-radius: var(--adm-radius-sm);
   background-color: var(--adm-border-strong);
   display: inline-flex;
   align-items: center;
-  transition: background-color 0.18s ease;
+  transition: background-color 0.15s ease;
 }
 
 .adm-switch__thumb {
   width: 18px;
   height: 18px;
-  border-radius: 50%;
+  border-radius: 2px;
   background-color: #ffffff;
-  box-shadow: var(--adm-shadow-xs);
-  transition: transform 0.18s ease;
+  transition: transform 0.15s ease;
 }
 
 .adm-switch.is-on {
@@ -468,7 +468,6 @@
   background-color: var(--adm-surface);
   border: 1px solid var(--adm-border);
   border-radius: var(--adm-radius-lg);
-  box-shadow: var(--adm-shadow-md);
   padding: var(--adm-space-6);
 }
 

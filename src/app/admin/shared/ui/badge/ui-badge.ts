@@ -14,11 +14,11 @@ export type UiBadgeTone = 'neutral' | 'accent' | 'success' | 'warning' | 'danger
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 3px 9px;
-      border-radius: var(--adm-radius-full);
+      padding: 2px 8px;
+      border-radius: var(--adm-radius-sm);
       font-size: 12px;
       font-weight: 500;
-      line-height: 1.3;
+      line-height: 1.35;
       white-space: nowrap;
       border: 1px solid transparent;
     }
@@ -26,7 +26,7 @@ export type UiBadgeTone = 'neutral' | 'accent' | 'success' | 'warning' | 'danger
     .ui-badge__dot {
       width: 6px;
       height: 6px;
-      border-radius: 50%;
+      border-radius: 1px;
       background-color: currentColor;
       flex-shrink: 0;
     }
@@ -40,7 +40,7 @@ export type UiBadgeTone = 'neutral' | 'accent' | 'success' | 'warning' | 'danger
     .ui-badge--accent {
       background-color: var(--adm-accent-soft);
       color: var(--adm-accent-text);
-      border-color: transparent;
+      border-color: var(--adm-accent-border);
     }
 
     .ui-badge--success {
@@ -78,5 +78,5 @@ export type UiBadgeTone = 'neutral' | 'accent' | 'success' | 'warning' | 'danger
 })
 export class UiBadge {
   readonly tone = input<UiBadgeTone>('neutral');
-  readonly dot = input(true);
+  readonly dot = input(false);
 }
