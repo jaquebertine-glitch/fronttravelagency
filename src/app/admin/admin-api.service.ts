@@ -1,7 +1,8 @@
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable, map } from 'rxjs';
+import { Observable, catchError, map, of, switchMap, throwError } from 'rxjs';
 import { environment } from '../../environments/environment';
+import { BookingPayload, BookingResponse } from '../services/api.types';
 import {
   AdminActivity,
   AdminBooking,
@@ -29,6 +30,58 @@ export class AdminApi {
   // ----- Réservations -----
   bookings(query: Query): Observable<Page<AdminBooking>> {
     return this.http.get<unknown>(`${this.base}/bookings`, { params: params(query) }).pipe(map(toPage<AdminBooking>));
+  }
+
+  booking(id: number): Observable<AdminBooking> {
+    return this.http.get<{ data: AdminBooking }>(`${this.base}/bookings/${id}`).pipe(
+      map((r) => r.data),
+      catchError((err) => {
+        if (err instanceof HttpErrorResponse && (err.status === 404 || err.status === 405)) {
+          return this.bookings({ page: 1 }).pipe(
+            map((p) => {
+              const found = p.items.find((b) => b.id === id);
+              if (!found) throw err;
+              return found;
+            }),
+          );
+        }
+        return throwError(() => err);
+      }),
+    );
+  }
+
+  createBooking(
+    payload: BookingPayload,
+    meta?: { status?: BookingStatus; admin_note?: string | null; notify?: boolean },
+  ): Observable<{ reference: string; booking?: AdminBooking; statusSyncFailed?: boolean }> {
+    return this.http.post<{ data: BookingResponse }>(`${environment.apiUrl}/bookings`, payload).pipe(
+      map((r) => r.data),
+      switchMap((created) => {
+        const needsStatus = (meta?.status && meta.status !== 'pending') || !!meta?.admin_note?.trim();
+        if (!needsStatus) {
+          return of({ reference: created.reference });
+        }
+        return this.bookings({ search: created.reference }).pipe(
+          switchMap((page) => {
+            const match = page.items.find((b) => b.reference === created.reference) ?? page.items[0];
+            if (!match) return of({ reference: created.reference, statusSyncFailed: true });
+            return this.updateBookingStatus(match.id, {
+              status: meta?.status ?? 'pending',
+              admin_note: meta?.admin_note?.trim() || null,
+              notify: meta?.notify ?? false,
+            }).pipe(
+              map((booking) => ({ reference: created.reference, booking })),
+              catchError(() => of({ reference: created.reference, statusSyncFailed: true })),
+            );
+          }),
+          catchError(() => of({ reference: created.reference, statusSyncFailed: true })),
+        );
+      }),
+    );
+  }
+
+  updateBooking(id: number, body: unknown): Observable<AdminBooking> {
+    return this.http.patch<{ data: AdminBooking }>(`${this.base}/bookings/${id}`, body).pipe(map((r) => r.data));
   }
 
   updateBookingStatus(id: number, body: { status: BookingStatus; admin_note?: string | null; notify?: boolean }): Observable<AdminBooking> {

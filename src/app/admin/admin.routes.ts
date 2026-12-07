@@ -23,6 +23,16 @@ export const ADMIN_ROUTES: Routes = [
         loadComponent: () => import('./bookings/bookings').then((m) => m.AdminBookings),
       },
       {
+        path: 'bookings/new',
+        data: { breadcrumb: 'Nouvelle réservation', parent: { label: 'Réservations', link: '/admin/bookings' } },
+        loadComponent: () => import('./bookings/booking-form').then((m) => m.AdminBookingForm),
+      },
+      {
+        path: 'bookings/:id',
+        data: { breadcrumb: 'Modifier la réservation', parent: { label: 'Réservations', link: '/admin/bookings' } },
+        loadComponent: () => import('./bookings/booking-form').then((m) => m.AdminBookingForm),
+      },
+      {
         path: 'activities',
         data: { breadcrumb: 'Activités' },
         loadComponent: () => import('./activities/activities').then((m) => m.AdminActivities),
