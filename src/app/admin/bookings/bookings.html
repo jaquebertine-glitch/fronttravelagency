@@ -15,8 +15,8 @@
   </div>
 </div>
 
-<div class="adm-toolbar">
-  <div class="adm-toolbar-row">
+<section class="adm-bk-filters" aria-label="Filtres des réservations">
+  <div class="adm-bk-filters__top">
     <div class="adm-segmented" role="group" aria-label="Filtrer par statut">
       <button type="button" class="adm-segment" [class.is-active]="status() === ''" (click)="setStatus('')">Toutes</button>
       @for (s of statuses; track s) {
@@ -26,36 +26,50 @@
       }
     </div>
 
-    <div class="adm-search-box">
-      <span class="adm-search-box__icon"><ui-icon name="search" [size]="15" /></span>
+    <div class="adm-bk-filters__meta">
+      <span class="adm-bk-count adm-tabular">
+        {{ total() }} réservation{{ total() > 1 ? 's' : '' }}
+      </span>
+      @if (hasActiveFilters()) {
+        <button type="button" uiButton variant="ghost" size="sm" (click)="resetFilters()">
+          <ui-icon name="x" [size]="14" />
+          Réinitialiser
+        </button>
+      }
+    </div>
+  </div>
+
+  <div class="adm-bk-filters__controls">
+    <div class="adm-bk-search">
+      <span class="adm-bk-search__icon"><ui-icon name="search" [size]="15" /></span>
       <input
         type="search"
-        class="adm-input"
-        placeholder="Référence, nom, e-mail, téléphone…"
+        class="adm-input adm-bk-search__input"
+        placeholder="Rechercher par référence, nom, e-mail ou téléphone…"
         aria-label="Rechercher une réservation"
         [value]="search()"
         (input)="onSearch($event)"
       />
+      @if (search()) {
+        <button type="button" class="adm-bk-search__clear" aria-label="Effacer la recherche" (click)="clearSearch()">
+          <ui-icon name="x" [size]="14" />
+        </button>
+      }
+    </div>
+
+    <div class="adm-bk-dates" role="group" aria-label="Filtrer par date de voyage">
+      <span class="adm-bk-dates__label">Date de voyage</span>
+      <label class="adm-bk-date">
+        <span>Du</span>
+        <input type="date" class="adm-input adm-tabular" aria-label="Date de début" [value]="from()" (change)="onDate('from', $event)" />
+      </label>
+      <label class="adm-bk-date">
+        <span>Au</span>
+        <input type="date" class="adm-input adm-tabular" aria-label="Date de fin" [value]="to()" (change)="onDate('to', $event)" />
+      </label>
     </div>
   </div>
-
-  <div class="adm-bookings__dates">
-    <label class="adm-bookings__date">
-      <span>Du</span>
-      <input type="date" class="adm-input" [value]="from()" (change)="onDate('from', $event)" />
-    </label>
-    <label class="adm-bookings__date">
-      <span>Au</span>
-      <input type="date" class="adm-input" [value]="to()" (change)="onDate('to', $event)" />
-    </label>
-    @if (hasActiveFilters()) {
-      <button type="button" uiButton variant="ghost" size="sm" (click)="resetFilters()">
-        <ui-icon name="x" [size]="14" />
-        Réinitialiser
-      </button>
-    }
-  </div>
-</div>
+</section>
 
 @if (error()) {
   <ui-card>
@@ -99,10 +113,10 @@
                     <ui-icon [name]="sort() === 'travel_date' ? (direction() === 'asc' ? 'arrow-up' : 'arrow-down') : 'arrow-up-down'" [size]="13" />
                   </button>
                 </th>
-                <th>Pers.</th>
-                <th>Total</th>
+                <th style="text-align: right">Pers.</th>
+                <th style="text-align: right">Total</th>
                 <th>Statut</th>
-                <th style="text-align: right">Action</th>
+                <th style="text-align: right">Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -114,7 +128,7 @@
                   (keydown.enter)="open(b)"
                 >
                   <td>
-                    <span class="adm-cell-primary adm-tabular">{{ b.reference }}</span>
+                    <span class="adm-cell-primary adm-bk-ref adm-tabular">{{ b.reference }}</span>
                     <span class="adm-cell-sub adm-tabular">{{ b.created_at | date: 'dd/MM/yyyy HH:mm' }}</span>
                   </td>
                   <td>
@@ -133,8 +147,8 @@
                       <span class="adm-cell-sub adm-tabular">{{ b.slot }}</span>
                     }
                   </td>
-                  <td class="adm-tabular">{{ b.travellers }}</td>
-                  <td class="adm-tabular adm-cell-primary">{{ eur(b.total) }}</td>
+                  <td class="adm-tabular" style="text-align: right">{{ b.travellers }}</td>
+                  <td class="adm-tabular adm-cell-primary" style="text-align: right">{{ eur(b.total) }}</td>
                   <td>
                     <ui-badge [tone]="toneFor(b.status)">{{ labels[b.status] }}</ui-badge>
                   </td>

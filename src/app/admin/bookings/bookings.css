@@ -1,22 +1,142 @@
-.adm-bookings__dates {
+/*=============== BARRE DE FILTRES UNIFIÉE ===============*/
+.adm-bk-filters {
+  background-color: var(--adm-surface);
+  border: 1px solid var(--adm-border);
+  border-radius: var(--adm-radius-lg);
+  overflow: hidden;
+  margin-bottom: var(--adm-space-5);
+}
+
+.adm-bk-filters__top {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: space-between;
   gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--adm-border);
 }
 
-.adm-bookings__date {
+.adm-bk-filters__meta {
   display: inline-flex;
   align-items: center;
+  gap: 10px;
+}
+
+.adm-bk-count {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--adm-text-muted);
+  white-space: nowrap;
+}
+
+.adm-bk-filters__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  background-color: var(--adm-surface-subtle);
+}
+
+.adm-bk-search {
+  position: relative;
+  flex: 1 1 280px;
+  min-width: 220px;
+  display: flex;
+  align-items: center;
+}
+
+.adm-bk-search__icon {
+  position: absolute;
+  left: 11px;
+  color: var(--adm-text-subtle);
+  pointer-events: none;
+  display: inline-flex;
+}
+
+.adm-bk-search__input {
+  height: 36px;
+  padding-left: 34px;
+  padding-right: 32px;
+}
+
+.adm-bk-search__clear {
+  position: absolute;
+  right: 6px;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--adm-radius-sm);
+  background: transparent;
+  color: var(--adm-text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.adm-bk-search__clear:hover {
+  background-color: var(--adm-surface-hover);
+  color: var(--adm-text);
+}
+
+.adm-bk-dates {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   gap: 8px;
-  font-size: 13px;
+}
+
+.adm-bk-dates__label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--adm-text-muted);
+  margin-right: 4px;
+  white-space: nowrap;
+}
+
+.adm-bk-date {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 500;
   color: var(--adm-text-muted);
 }
 
-.adm-bookings__date .adm-input {
+.adm-bk-date .adm-input {
   width: auto;
+  height: 36px;
+  padding: 6px 10px;
+  font-size: 13px;
 }
 
+.adm-bk-ref {
+  font-family: var(--adm-font-mono);
+  font-size: 13px;
+}
+
+@media (max-width: 720px) {
+  .adm-bk-dates {
+    width: 100%;
+  }
+
+  .adm-bk-dates__label {
+    width: 100%;
+    margin-bottom: -2px;
+  }
+
+  .adm-bk-date {
+    flex: 1 1 140px;
+  }
+
+  .adm-bk-date .adm-input {
+    width: 100%;
+  }
+}
+
+/*=============== DRAWER ===============*/
 .adm-drawer__title {
   font-size: 16px;
   font-weight: 600;
