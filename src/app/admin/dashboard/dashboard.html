@@ -80,19 +80,102 @@
 
     <section class="adm-charts-grid" aria-label="Analyses de répartition">
       <ui-card title="Répartition des réservations" subtitle="Distribution actuelle par statut (données en temps réel)">
-        <div class="adm-bars">
-          @for (row of bookingBreakdown(); track row.status) {
-            <a [routerLink]="['/admin/bookings']" [queryParams]="{ status: row.status }" class="adm-bar-row">
-              <div class="adm-bar-row__head">
-                <span class="adm-bar-row__label">{{ row.label }}</span>
-                <span class="adm-bar-row__val adm-tabular">{{ row.count }} ({{ row.pct }} %)</span>
-              </div>
-              <div class="adm-bar-track" aria-hidden="true">
-                <div class="adm-bar-fill" [style.width.%]="row.pct" [style.background]="row.color"></div>
-              </div>
-            </a>
+        <span card-actions class="adm-chart-readout adm-tabular">
+          @if (activePoint(); as pt) {
+            {{ pt.label }} : <strong>{{ pt.count }}</strong> ({{ pt.pct }} %)
+          } @else {
+            Total : <strong>{{ d.bookings.total }}</strong>
           }
-        </div>
+        </span>
+
+        @if (bookingChart(); as chart) {
+          <div class="adm-line-chart">
+            <svg
+              viewBox="0 0 560 220"
+              class="adm-line-chart__svg"
+              role="img"
+              aria-label="Courbe de répartition des réservations par statut"
+            >
+              <!-- Lignes de grille Y -->
+              @for (tick of chart.yTicks; track tick.value) {
+                <line
+                  x1="36"
+                  x2="528"
+                  [attr.y1]="tick.y"
+                  [attr.y2]="tick.y"
+                  class="adm-line-chart__grid"
+                  [class.is-base]="tick.value === 0"
+                />
+                <text x="28" [attr.y]="tick.y + 4" text-anchor="end" class="adm-line-chart__ytick">
+                  {{ tick.value }}
+                </text>
+              }
+
+              <!-- Aire plate sous la courbe -->
+              @if (chart.areaPath) {
+                <path [attr.d]="chart.areaPath" class="adm-line-chart__area" />
+              }
+
+              <!-- Courbe principale -->
+              @if (chart.linePoints) {
+                <polyline [attr.points]="chart.linePoints" class="adm-line-chart__line" />
+              }
+
+              <!-- Points interactifs & étiquettes -->
+              @for (pt of chart.points; track pt.status) {
+                <g
+                  class="adm-line-chart__node"
+                  [class.is-active]="hoveredStatus() === pt.status"
+                  (mouseenter)="hoveredStatus.set(pt.status)"
+                  (mouseleave)="hoveredStatus.set(null)"
+                  (click)="goToStatus(pt.status)"
+                >
+                  <line
+                    [attr.x1]="pt.x"
+                    [attr.x2]="pt.x"
+                    [attr.y1]="pt.y"
+                    [attr.y2]="chart.baselineY"
+                    class="adm-line-chart__guide"
+                  />
+                  <text [attr.x]="pt.x" [attr.y]="pt.y - 12" text-anchor="middle" class="adm-line-chart__val">
+                    {{ pt.count }}
+                  </text>
+                  <circle
+                    [attr.cx]="pt.x"
+                    [attr.cy]="pt.y"
+                    [attr.r]="hoveredStatus() === pt.status ? 6.5 : 5"
+                    [attr.stroke]="pt.color"
+                    [attr.fill]="hoveredStatus() === pt.status ? pt.color : 'var(--adm-surface)'"
+                    class="adm-line-chart__dot"
+                  />
+                  <circle [attr.cx]="pt.x" [attr.cy]="pt.y" r="22" fill="transparent" />
+                  <text [attr.x]="pt.x" [attr.y]="chart.baselineY + 20" text-anchor="middle" class="adm-line-chart__xlabel">
+                    {{ pt.label }}
+                  </text>
+                </g>
+              }
+            </svg>
+
+            <div class="adm-line-legend">
+              @for (pt of chart.points; track pt.status) {
+                <a
+                  [routerLink]="['/admin/bookings']"
+                  [queryParams]="{ status: pt.status }"
+                  class="adm-line-legend__item"
+                  [class.is-active]="hoveredStatus() === pt.status"
+                  (mouseenter)="hoveredStatus.set(pt.status)"
+                  (mouseleave)="hoveredStatus.set(null)"
+                  (focus)="hoveredStatus.set(pt.status)"
+                  (blur)="hoveredStatus.set(null)"
+                >
+                  <span class="adm-line-legend__swatch" [style.background]="pt.color" aria-hidden="true"></span>
+                  <span class="adm-line-legend__label">{{ pt.label }}</span>
+                  <strong class="adm-line-legend__val adm-tabular">{{ pt.count }} ({{ pt.pct }} %)</strong>
+                </a>
+              }
+            </div>
+          </div>
+        }
       </ui-card>
 
       <ui-card title="Catalogue & audience" subtitle="Visibilité des offres et abonnés newsletter">
