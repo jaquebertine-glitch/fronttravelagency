@@ -13,6 +13,7 @@ import { UiEmptyState } from '../shared/ui/empty-state/ui-empty-state';
 import { UiFormField } from '../shared/ui/form-field/ui-form-field';
 import { UiIcon } from '../shared/ui/icon/ui-icon';
 import { UiSkeleton } from '../shared/ui/skeleton/ui-skeleton';
+import { UiTextarea } from '../shared/ui/textarea/ui-textarea';
 import { ToastService } from '../shared/ui/toast/toast.service';
 
 interface BookingFormState {
@@ -75,7 +76,7 @@ function toFormState(b: AdminBooking): BookingFormState {
 
 @Component({
   selector: 'app-admin-booking-form',
-  imports: [RouterLink, UiCard, UiButton, UiIcon, UiBadge, UiFormField, UiSkeleton, UiEmptyState],
+  imports: [RouterLink, UiCard, UiButton, UiIcon, UiBadge, UiFormField, UiSkeleton, UiEmptyState, UiTextarea],
   templateUrl: './booking-form.html',
   styleUrl: './booking-form.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -91,6 +92,12 @@ export class AdminBookingForm implements OnInit {
   protected readonly statuses = Object.keys(STATUS_LABELS) as BookingStatus[];
   protected readonly statusLabels = STATUS_LABELS;
   protected readonly eur = eur;
+  protected readonly adminNotePresets = [
+    'Prise en charge confirmée à 08:30',
+    'Chauffeur assigné',
+    'Paiement reçu sur place',
+    'Rappel envoyé par WhatsApp',
+  ];
 
   protected readonly form = signal<BookingFormState>(defaultForm(this.today));
   protected readonly activities = signal<AdminActivity[]>([]);
@@ -202,6 +209,10 @@ export class AdminBookingForm implements OnInit {
 
   protected setStr<K extends keyof BookingFormState>(key: K, event: Event): void {
     const value = (event.target as HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement).value as BookingFormState[K];
+    this.setValue(key, value);
+  }
+
+  protected setValue<K extends keyof BookingFormState>(key: K, value: BookingFormState[K]): void {
     this.clearError(String(key));
     this.form.update((f) => ({ ...f, [key]: value }));
   }

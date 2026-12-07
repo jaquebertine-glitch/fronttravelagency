@@ -212,14 +212,14 @@
           </div>
 
           <ui-form-field label="Remarques du client" forId="bk-notes">
-            <textarea
-              id="bk-notes"
-              class="adm-textarea"
-              rows="3"
+            <ui-textarea
+              inputId="bk-notes"
+              mode="notes"
+              [rows]="3"
               placeholder="Allergies, demande particulière, siège enfant…"
               [value]="form().notes"
-              (input)="setStr('notes', $event)"
-            ></textarea>
+              (valueChange)="setValue('notes', $event)"
+            />
           </ui-form-field>
         </div>
       </ui-card>
@@ -238,14 +238,15 @@
           </div>
 
           <ui-form-field label="Note interne ou message client" forId="bk-admin-note">
-            <textarea
-              id="bk-admin-note"
-              class="adm-textarea"
-              rows="3"
+            <ui-textarea
+              inputId="bk-admin-note"
+              mode="notes"
+              [rows]="3"
+              [presets]="adminNotePresets"
               placeholder="Ex. heure de prise en charge confirmée à 08:15…"
               [value]="form().adminNote"
-              (input)="setStr('adminNote', $event)"
-            ></textarea>
+              (valueChange)="setValue('adminNote', $event)"
+            />
           </ui-form-field>
 
           <label class="adm-check">

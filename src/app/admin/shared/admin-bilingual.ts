@@ -1,9 +1,11 @@
 import { ChangeDetectionStrategy, Component, input, model } from '@angular/core';
 import { LText } from '../../i18n/i18n.service';
+import { UiTextarea } from './ui/textarea/ui-textarea';
 
 /** Champ de texte en deux langues (français / anglais). */
 @Component({
   selector: 'adm-bilingual',
+  imports: [UiTextarea],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
     .adm-bi {
@@ -72,15 +74,15 @@ import { LText } from '../../i18n/i18n.service';
         <div class="adm-bi__col">
           <span class="adm-bi__lang">FR</span>
           @if (multiline()) {
-            <textarea
-              class="adm-textarea"
-              [class.is-invalid]="!!error() && !value().fr.trim()"
+            <ui-textarea
+              mode="editorial"
               [rows]="rows()"
+              [invalid]="!!error() && !value().fr.trim()"
               placeholder="Version française"
-              [attr.aria-label]="(label() || 'Champ') + ' (Français)'"
+              [ariaLabel]="(label() || 'Champ') + ' (Français)'"
               [value]="value().fr"
-              (input)="set('fr', $event)"
-            ></textarea>
+              (valueChange)="setValue('fr', $event)"
+            />
           } @else {
             <input
               type="text"
@@ -96,15 +98,15 @@ import { LText } from '../../i18n/i18n.service';
         <div class="adm-bi__col">
           <span class="adm-bi__lang">EN</span>
           @if (multiline()) {
-            <textarea
-              class="adm-textarea"
-              [class.is-invalid]="!!error() && !value().en.trim()"
+            <ui-textarea
+              mode="editorial"
               [rows]="rows()"
+              [invalid]="!!error() && !value().en.trim()"
               placeholder="English version"
-              [attr.aria-label]="(label() || 'Field') + ' (English)'"
+              [ariaLabel]="(label() || 'Field') + ' (English)'"
               [value]="value().en"
-              (input)="set('en', $event)"
-            ></textarea>
+              (valueChange)="setValue('en', $event)"
+            />
           } @else {
             <input
               type="text"
@@ -134,6 +136,10 @@ export class AdminBilingual {
 
   protected set(lang: 'fr' | 'en', event: Event): void {
     const text = (event.target as HTMLInputElement | HTMLTextAreaElement).value;
+    this.setValue(lang, text);
+  }
+
+  protected setValue(lang: 'fr' | 'en', text: string): void {
     this.value.update((v) => ({ ...v, [lang]: text }));
   }
 }

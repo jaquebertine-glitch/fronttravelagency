@@ -286,7 +286,14 @@
 
               @if (isCircuit()) {
                 <ui-form-field label="Galerie (une URL par ligne)" forId="f-gallery">
-                  <textarea id="f-gallery" class="adm-textarea" rows="4" [value]="form().gallery" (input)="setStr('gallery', $event)"></textarea>
+                  <ui-textarea
+                    inputId="f-gallery"
+                    mode="lines"
+                    [rows]="5"
+                    placeholder="https://example.com/photo-1.jpg&#10;https://example.com/photo-2.jpg"
+                    [value]="form().gallery"
+                    (valueChange)="patch({ gallery: $event })"
+                  />
                 </ui-form-field>
               }
             </div>

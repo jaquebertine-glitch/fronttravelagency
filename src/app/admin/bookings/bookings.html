@@ -217,14 +217,14 @@
           </ui-form-field>
 
           <ui-form-field label="Note interne ou message client" forId="bk-note">
-            <textarea
-              id="bk-note"
-              class="adm-textarea"
-              rows="3"
+            <ui-textarea
+              inputId="bk-note"
+              mode="notes"
+              [rows]="3"
+              [presets]="notePresets"
               placeholder="Ex. heure de prise en charge à l'hôtel…"
-              [value]="note()"
-              (input)="note.set($any($event.target).value)"
-            ></textarea>
+              [(value)]="note"
+            />
           </ui-form-field>
 
           <label class="adm-check">
