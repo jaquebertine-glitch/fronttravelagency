@@ -145,6 +145,12 @@ export class AdminBookings {
     this.timer = setTimeout(() => this.filter(), 350);
   }
 
+  protected clearSearch(): void {
+    clearTimeout(this.timer);
+    this.search.set('');
+    this.filter();
+  }
+
   protected onDate(which: 'from' | 'to', event: Event): void {
     (which === 'from' ? this.from : this.to).set((event.target as HTMLInputElement).value);
     this.filter();
