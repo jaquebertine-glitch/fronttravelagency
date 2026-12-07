@@ -15,6 +15,7 @@ import { UiEmptyState } from '../shared/ui/empty-state/ui-empty-state';
 import { UiFormField } from '../shared/ui/form-field/ui-form-field';
 import { UiIcon, UiIconName } from '../shared/ui/icon/ui-icon';
 import { UiSkeleton } from '../shared/ui/skeleton/ui-skeleton';
+import { UiTextarea } from '../shared/ui/textarea/ui-textarea';
 import { ToastService } from '../shared/ui/toast/toast.service';
 
 type WizardStepId = 'general' | 'pricing' | 'media' | 'content' | 'publish';
@@ -108,6 +109,7 @@ function emptyForm(): Form {
     UiFormField,
     UiSkeleton,
     UiEmptyState,
+    UiTextarea,
   ],
   templateUrl: './activity-form.html',
   styleUrl: './activity-form.css',

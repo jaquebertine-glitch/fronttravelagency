@@ -14,6 +14,7 @@ import { UiIcon } from '../shared/ui/icon/ui-icon';
 import { ConfirmModalService } from '../shared/ui/modal/confirm-modal.service';
 import { UiPagination } from '../shared/ui/pagination/ui-pagination';
 import { UiSkeleton } from '../shared/ui/skeleton/ui-skeleton';
+import { UiTextarea } from '../shared/ui/textarea/ui-textarea';
 import { ToastService } from '../shared/ui/toast/toast.service';
 
 @Component({
@@ -29,6 +30,7 @@ import { ToastService } from '../shared/ui/toast/toast.service';
     UiSkeleton,
     UiEmptyState,
     UiFormField,
+    UiTextarea,
   ],
   templateUrl: './bookings.html',
   styleUrl: './bookings.css',
@@ -43,6 +45,12 @@ export class AdminBookings {
   protected readonly labels = STATUS_LABELS;
   protected readonly statuses = Object.keys(STATUS_LABELS) as BookingStatus[];
   protected readonly eur = eur;
+  protected readonly notePresets = [
+    'Prise en charge confirmée à 08:30',
+    'Chauffeur assigné',
+    'Paiement reçu sur place',
+    'Rappel envoyé par WhatsApp',
+  ];
 
   protected readonly items = signal<AdminBooking[]>([]);
   protected readonly page = signal(1);

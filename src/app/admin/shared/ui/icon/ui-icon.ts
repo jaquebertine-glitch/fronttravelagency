@@ -47,7 +47,17 @@ export type UiIconName =
   | 'command'
   | 'image'
   | 'globe'
-  | 'file-text';
+  | 'file-text'
+  | 'bold'
+  | 'list'
+  | 'list-ordered'
+  | 'heading'
+  | 'maximize-2'
+  | 'minimize-2'
+  | 'copy'
+  | 'undo-2'
+  | 'redo-2'
+  | 'eraser';
 
 @Component({
   selector: 'ui-icon',
@@ -297,6 +307,59 @@ export type UiIconName =
           <path d="M10 9H8" />
           <path d="M16 13H8" />
           <path d="M16 17H8" />
+        }
+        @case ('bold') {
+          <path d="M6 12h9a4 4 0 0 1 0 8H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h7a4 4 0 0 1 0 8" />
+        }
+        @case ('list') {
+          <path d="M3 12h.01" />
+          <path d="M3 18h.01" />
+          <path d="M3 6h.01" />
+          <path d="M8 12h13" />
+          <path d="M8 18h13" />
+          <path d="M8 6h13" />
+        }
+        @case ('list-ordered') {
+          <path d="M10 12h11" />
+          <path d="M10 18h11" />
+          <path d="M10 6h11" />
+          <path d="M4 10h2" />
+          <path d="M4 6h1v4" />
+          <path d="M6 18H4c0-1 2-2 2-3s-1-1.5-2-1" />
+        }
+        @case ('heading') {
+          <path d="M6 12h12" />
+          <path d="M6 20V4" />
+          <path d="M18 20V4" />
+        }
+        @case ('maximize-2') {
+          <polyline points="15 3 21 3 21 9" />
+          <polyline points="9 21 3 21 3 15" />
+          <line x1="21" x2="14" y1="3" y2="10" />
+          <line x1="3" x2="10" y1="21" y2="14" />
+        }
+        @case ('minimize-2') {
+          <polyline points="4 14 10 14 10 20" />
+          <polyline points="20 10 14 10 14 4" />
+          <line x1="14" x2="21" y1="10" y2="3" />
+          <line x1="3" x2="10" y1="21" y2="14" />
+        }
+        @case ('copy') {
+          <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+          <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+        }
+        @case ('undo-2') {
+          <path d="M9 14 4 9l5-5" />
+          <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11" />
+        }
+        @case ('redo-2') {
+          <path d="m15 14 5-5-5-5" />
+          <path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5A5.5 5.5 0 0 0 9.5 20H13" />
+        }
+        @case ('eraser') {
+          <path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21" />
+          <path d="M22 21H7" />
+          <path d="m5 11 9 9" />
         }
       }
     </svg>
