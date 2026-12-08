@@ -53,6 +53,18 @@ export class Home implements AfterViewInit, OnDestroy {
   private readonly heroBar = viewChild.required<ElementRef<HTMLElement>>('heroBar');
   private hero?: Swiper;
 
+  protected readonly activeIndex = signal(0);
+
+  protected nextDestination(): void {
+    this.activeIndex.update((i) => (i + 1) % this.destinations.length);
+  }
+  protected prevDestination(): void {
+    this.activeIndex.update((i) => (i - 1 + this.destinations.length) % this.destinations.length);
+  }
+  protected setDestination(index: number): void {
+    this.activeIndex.set(index);
+  }
+
   /** Diapositives du hero (la ligne en gras est la deuxième) */
   protected readonly slides: Slide[] = [
     {

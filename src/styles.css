@@ -90,7 +90,6 @@ body {
   margin: var(--header-height) 0 0 0;
   font-family: var(--body-font);
   font-optical-sizing: auto;
-  font-variation-settings: "wdth" 100;
   font-size: var(--normal-font-size);
   background-color: var(--body-color);
   color: var(--text-color);
@@ -100,7 +99,6 @@ h1, h2, h3 {
   font-weight: var(--font-semi-bold);
   font-family: var(--title-font);
   font-optical-sizing: auto;
-  font-variation-settings: "wdth" 100;
 }
 ul { list-style: none; }
 a { text-decoration: none; color: inherit; }
@@ -109,7 +107,6 @@ button, input, textarea, select {
   border: none;
   font-family: var(--body-font);
   font-optical-sizing: auto;
-  font-variation-settings: "wdth" 100;
   font-size: var(--normal-font-size);
 }
 button { cursor: pointer; }
@@ -848,3 +845,4 @@ body.dark-theme .bk__alert { background-color: hsl(0, 30%, 20%); color: hsl(0, 8
 @media (prefers-reduced-motion: reduce) {
   .motion-scroll-bar { display: none; }
 }
+
