@@ -79,11 +79,7 @@
     </section>
 
     <section class="adm-charts-grid" aria-label="Analyses de répartition">
-      <ui-card title="Répartition des réservations" subtitle="Distribution actuelle par statut">
-        <span card-actions class="adm-chart-readout adm-tabular">
-          Total : <strong>{{ d.bookings.total }}</strong>
-        </span>
-
+      <ui-card title="Répartition des réservations" subtitle="Distribution actuelle par statut (données en temps réel)">
         <div class="adm-breakdown-list">
           @for (row of bookingBreakdown(); track row.status) {
             <a
@@ -92,10 +88,9 @@
               class="adm-breakdown-row"
             >
               <div class="adm-breakdown-row__top">
-                <ui-badge [tone]="row.tone">{{ row.label }}</ui-badge>
+                <span class="adm-breakdown-row__label">{{ row.label }}</span>
                 <span class="adm-breakdown-row__nums adm-tabular">
-                  <strong>{{ row.count }}</strong>
-                  <span>({{ row.pct }} %)</span>
+                  {{ row.count }} ({{ row.pct }} %)
                 </span>
               </div>
               <div class="adm-breakdown-bar" aria-hidden="true">
