@@ -44,8 +44,8 @@ export class AdminDashboardPage {
     const denom = Math.max(1, total);
 
     const rows: { status: BookingStatus; label: string; count: number; tone: UiBadgeTone; color: string }[] = [
-      { status: 'pending', label: 'En attente', count: d.bookings.pending, tone: 'warning', color: 'var(--adm-warning)' },
       { status: 'confirmed', label: 'Confirmées', count: d.bookings.confirmed, tone: 'success', color: 'var(--adm-success)' },
+      { status: 'pending', label: 'En attente', count: d.bookings.pending, tone: 'warning', color: 'var(--adm-warning)' },
       { status: 'completed', label: 'Terminées', count: d.bookings.completed, tone: 'info', color: 'var(--adm-info)' },
       { status: 'cancelled', label: 'Annulées', count: d.bookings.cancelled, tone: 'danger', color: 'var(--adm-danger)' },
     ];
