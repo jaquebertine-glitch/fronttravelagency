@@ -40,7 +40,7 @@ export interface BreadcrumbItem {
     .ui-bc__link {
       color: var(--adm-text-muted);
       text-decoration: none;
-      border-radius: 4px;
+      border-radius: 0;
       padding: 2px 4px;
       transition: color 0.15s ease, background-color 0.15s ease;
     }

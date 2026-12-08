@@ -26,7 +26,7 @@ export type UiBadgeTone = 'neutral' | 'accent' | 'success' | 'warning' | 'danger
     .ui-badge__dot {
       width: 6px;
       height: 6px;
-      border-radius: 1px;
+      border-radius: 0;
       background-color: currentColor;
       flex-shrink: 0;
     }

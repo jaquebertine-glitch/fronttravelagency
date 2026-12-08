@@ -158,7 +158,7 @@ type PreviewBlock =
     .ui-tx__tab {
       height: 24px;
       padding: 0 9px;
-      border-radius: 3px;
+      border-radius: 0;
       background: transparent;
       color: var(--adm-text-muted);
       font-size: 12px;
@@ -339,7 +339,7 @@ type PreviewBlock =
       font-family: var(--adm-font-mono);
       font-size: 12px;
       padding: 1px 5px;
-      border-radius: 3px;
+      border-radius: 0;
       background-color: var(--adm-surface-subtle);
       border: 1px solid var(--adm-border);
     }

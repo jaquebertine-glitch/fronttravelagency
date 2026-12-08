@@ -66,7 +66,7 @@ interface PaletteAction {
       font-size: 11px;
       font-family: var(--adm-font-mono);
       padding: 2px 6px;
-      border-radius: 4px;
+      border-radius: 0;
       border: 1px solid var(--adm-border);
       background-color: var(--adm-surface-subtle);
       color: var(--adm-text-muted);

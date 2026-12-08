@@ -19,11 +19,11 @@
   --adm-space-10: 40px;
   --adm-space-12: 48px;
 
-  /* Rayons géométriques nets (Flat) */
-  --adm-radius-sm: 4px;
-  --adm-radius-md: 6px;
-  --adm-radius-lg: 6px;
-  --adm-radius-full: 4px;
+  /* Rayons géométriques nets (Flat sans arrondi) */
+  --adm-radius-sm: 0;
+  --adm-radius-md: 0;
+  --adm-radius-lg: 0;
+  --adm-radius-full: 0;
 
   /* Accent unique (Teal franc - identité Lotus Holidays) */
   --adm-accent: #0f766e;
@@ -459,7 +459,7 @@
 .adm-switch__thumb {
   width: 18px;
   height: 18px;
-  border-radius: 2px;
+  border-radius: 0;
   background-color: #ffffff;
   transition: transform 0.15s ease;
 }

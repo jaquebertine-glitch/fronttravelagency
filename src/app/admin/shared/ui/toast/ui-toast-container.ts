@@ -73,7 +73,7 @@ import { ToastService, ToastTone } from './toast.service';
       background: transparent;
       color: var(--adm-text-subtle);
       padding: 2px;
-      border-radius: 4px;
+      border-radius: 0;
       display: inline-flex;
       margin: -2px -4px -2px 0;
     }
