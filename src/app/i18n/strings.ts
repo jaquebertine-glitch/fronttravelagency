@@ -19,6 +19,12 @@ export const STRINGS: Record<string, [string, string]> = {
   'aria.closeMenu': ['Fermer le menu', 'Close menu'],
   'aria.language': ['Langue', 'Language'],
   'aria.scrollUp': ['Retour en haut', 'Back to top'],
+  'header.searchPlaceholder': ['Rechercher une activité…', 'Search an activity…'],
+  'header.searchAria': ['Rechercher une activité', 'Search an activity'],
+  'header.searchOpen': ['Ouvrir la recherche', 'Open search'],
+  'header.searchClose': ['Fermer la recherche', 'Close search'],
+  'header.searchEmpty': ['Aucune activité trouvée pour « {q} ».', 'No activity found for “{q}”.'],
+  'header.searchSuggestions': ['Suggestions d’activités', 'Suggested activities'],
 
   // footer
   'footer.tagline': ['Réservez en toute sérénité et passez des vacances de rêve à l’île Maurice.', 'Book with peace of mind and enjoy a dream holiday in Mauritius.'],

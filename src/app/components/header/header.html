@@ -59,8 +59,98 @@
       </button>
     </div>
 
-    <button type="button" class="nav__toggle" [attr.aria-label]="t('aria.openMenu')" (click)="toggleMenu()">
-      <i class="ri-function-line"></i>
-    </button>
+    <div class="nav__actions">
+      <button
+        type="button"
+        class="nav__search-trigger"
+        motionInteractive="button"
+        [attr.aria-label]="t('header.searchOpen')"
+        [attr.title]="t('header.searchAria')"
+        (click)="openSearchModal()"
+      >
+        <i class="ri-search-2-line"></i>
+      </button>
+
+      <button type="button" class="nav__toggle" [attr.aria-label]="t('aria.openMenu')" (click)="toggleMenu()">
+        <i class="ri-function-line"></i>
+      </button>
+    </div>
   </nav>
 </header>
+
+<!--==================== MODAL RECHERCHE INSTANTANEE ====================-->
+@if (searchModalOpen()) {
+  <div class="search-modal-backdrop" (click)="closeSearchModal()">
+    <div
+      class="search-modal"
+      role="dialog"
+      aria-modal="true"
+      [attr.aria-label]="t('header.searchAria')"
+      (click)="$event.stopPropagation()"
+    >
+      <div class="search-modal__head">
+        <i class="ri-search-2-line search-modal__icon" aria-hidden="true"></i>
+        <input
+          #modalSearchInput
+          type="search"
+          class="search-modal__input"
+          [placeholder]="t('header.searchPlaceholder')"
+          [attr.aria-label]="t('header.searchAria')"
+          [value]="searchQuery()"
+          (input)="onSearchInput($event)"
+          (keydown)="onSearchKeydown($event)"
+        >
+        @if (searchQuery()) {
+          <button
+            type="button"
+            class="search-modal__clear"
+            [attr.aria-label]="t('aria.clearSearch')"
+            (click)="clearSearch()"
+          >
+            <i class="ri-close-line"></i>
+          </button>
+        }
+        <button
+          type="button"
+          class="search-modal__close"
+          [attr.aria-label]="t('header.searchClose')"
+          (click)="closeSearchModal()"
+        >
+          <i class="ri-close-line"></i>
+        </button>
+      </div>
+
+      <div class="search-modal__body" role="listbox" [attr.aria-label]="t('header.searchAria')">
+        @if (!searchQuery().trim()) {
+          <div class="search-modal__section-label">{{ t('header.searchSuggestions') }}</div>
+        }
+
+        @for (item of searchResults(); track item.slug; let idx = $index) {
+          <button
+            type="button"
+            class="nav__search-item"
+            role="option"
+            [class.is-active]="idx === activeResultIndex()"
+            [attr.aria-selected]="idx === activeResultIndex()"
+            (click)="selectResult(item)"
+          >
+            <img [src]="item.image" [alt]="l(item.name)" class="nav__search-thumb">
+            <span class="nav__search-info">
+              <span class="nav__search-title">{{ l(item.name) }}</span>
+              <span class="nav__search-meta">
+                <span class="nav__search-badge">{{ t(item.kind === 'circuit' ? 'det.circuit' : 'det.excursion') }}</span>
+                <span>{{ l(item.place) }}</span>
+              </span>
+            </span>
+            <span class="nav__search-price">{{ i18n.price(item.price) }}</span>
+          </button>
+        } @empty {
+          <div class="nav__search-empty">
+            <i class="ri-search-line" aria-hidden="true"></i>
+            <span>{{ t('header.searchEmpty', { q: searchQuery().trim() }) }}</span>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+}
