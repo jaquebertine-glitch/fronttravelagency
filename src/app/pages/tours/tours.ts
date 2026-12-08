@@ -27,29 +27,11 @@ export class Tours {
 
   protected readonly activeTab = linkedSignal<TabName>(() => this.tab());
   protected readonly selected = linkedSignal<string>(() => this.cat() ?? 'all');
-  protected readonly circuitQuery = signal('');
-  protected readonly excursionQuery = signal('');
 
-  protected readonly filteredCircuits = computed(() => {
-    const q = this.circuitQuery().trim().toLowerCase();
-    const all = this.catalog.circuits();
-    if (!q) return all;
-    return all.filter((c) =>
-      `${c.name.fr} ${c.name.en} ${c.route.map((r) => r.fr + ' ' + r.en).join(' ')}`.toLowerCase().includes(q)
-    );
-  });
-
-  protected readonly filteredExcursions = computed(() => {
+  protected readonly filtered = computed(() => {
     const c = this.selected();
-    const q = this.excursionQuery().trim().toLowerCase();
-    let all = this.catalog.excursions();
-    if (c !== 'all') {
-      all = all.filter((e) => inCategory(e, c));
-    }
-    if (!q) return all;
-    return all.filter((e) =>
-      `${e.name.fr} ${e.name.en} ${e.place.fr} ${e.place.en}`.toLowerCase().includes(q)
-    );
+    const all = this.catalog.excursions();
+    return c === 'all' ? all : all.filter((e) => inCategory(e, c));
   });
 
   constructor() {
@@ -69,14 +51,6 @@ export class Tours {
 
   protected select(slug: string): void {
     this.selected.set(slug);
-  }
-
-  protected onCircuitQuery(event: Event): void {
-    this.circuitQuery.set((event.target as HTMLInputElement).value);
-  }
-
-  protected onExcursionQuery(event: Event): void {
-    this.excursionQuery.set((event.target as HTMLInputElement).value);
   }
 
   private scrollTo(id: string): void {

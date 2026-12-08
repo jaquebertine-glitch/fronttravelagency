@@ -28,17 +28,8 @@
         <p class="tours__subtitle">{{ t('circuits.sub') }}</p>
       </div>
 
-      <input
-        type="search"
-        class="booking__field bk__search"
-        [placeholder]="t('bk.search')"
-        [attr.aria-label]="t('bk.search')"
-        [value]="circuitQuery()"
-        (input)="onCircuitQuery($event)"
-      >
-
       <div class="circuits" motionStagger [motionStaggerDelay]="0.07">
-        @for (c of filteredCircuits(); track c.slug) {
+        @for (c of circuits(); track c.slug) {
           <article class="circuit" motionInteractive="card">
             <img [src]="c.image" [alt]="l(c.name)" class="circuit__img">
             <div class="circuit__body">
@@ -58,8 +49,6 @@
               </div>
             </div>
           </article>
-        } @empty {
-          <p class="bk__sum-empty">{{ t('exc.empty') }}</p>
         }
       </div>
     </div>
@@ -71,15 +60,6 @@
         <p class="tours__subtitle">{{ t('exc.sub') }}</p>
       </div>
 
-      <input
-        type="search"
-        class="booking__field bk__search"
-        [placeholder]="t('bk.search')"
-        [attr.aria-label]="t('bk.search')"
-        [value]="excursionQuery()"
-        (input)="onExcursionQuery($event)"
-      >
-
       <div class="tours__chips">
         <button type="button" class="tours__chip" motionInteractive="button" [class.active-chip]="selected() === 'all'" (click)="select('all')">{{ t('chips.all') }}</button>
         @for (c of categories(); track c.slug) {
@@ -88,7 +68,7 @@
       </div>
 
       <div class="excursions" motionStagger [motionStaggerDelay]="0.055">
-        @for (e of filteredExcursions(); track e.slug) {
+        @for (e of filtered(); track e.slug) {
           <article class="excursion" motionInteractive="card">
             <div class="excursion__media">
               <img [src]="e.image" [alt]="l(e.name)" class="excursion__img">
