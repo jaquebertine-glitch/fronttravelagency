@@ -69,33 +69,32 @@ export class Home implements AfterViewInit, OnDestroy {
   protected readonly slides: Slide[] = [
     {
       image: pexels(7744992),
-      subtitle: T('Découvrez l’île Maurice', 'Discover Mauritius'),
-      lines: [T('Vivez', 'Experience'), T('L’île Maurice', 'Mauritius'), T('Terre et Mer', 'Land and Sea')],
-      cta: T('Explorer', 'Explore'),
-      link: ['/'],
-      fragment: 'about',
+      subtitle: T('Évasion sur mesure à l’île Maurice', 'Tailor-made escapes in Mauritius'),
+      lines: [T('Vivez', 'Experience'), T('L’île Maurice', 'Mauritius'), T('d’exception', 'at its finest')],
+      cta: T('Découvrir nos offres', 'Explore our tours'),
+      link: ['/excursions'],
     },
     {
       image: pexels(7450260),
-      subtitle: T('Rencontre en pleine mer', 'An open-sea encounter'),
-      lines: [T('Nagez avec', 'Swim with'), T('les dauphins', 'wild dolphins'), T('sauvages', 'at dawn')],
-      cta: T('Voir les sorties', 'See the trips'),
+      subtitle: T('Instant magique à l’aube', 'Magical sunrise encounter'),
+      lines: [T('Nagez avec', 'Swim with'), T('les dauphins', 'wild dolphins'), T('en liberté', 'at sunrise')],
+      cta: T('Réserver cette sortie', 'Book this trip'),
       link: ['/excursions'],
       query: { cat: 'dauphins' },
     },
     {
       image: pexels(7450373),
-      subtitle: T('Île aux Cerfs', 'Île aux Cerfs'),
-      lines: [T('Naviguez vers', 'Sail to'), T('l’Île aux Cerfs', 'Île aux Cerfs'), T('en catamaran', 'by catamaran')],
+      subtitle: T('Journée lagon & farniente', 'Lagoon cruise & island bliss'),
+      lines: [T('Cap sur', 'Sail to'), T('l’Île aux Cerfs', 'Île aux Cerfs'), T('en catamaran', 'by catamaran')],
       cta: T('Voir les croisières', 'See the cruises'),
       link: ['/excursions'],
       query: { cat: 'ile-aux-cerfs' },
     },
     {
       image: pexels(7836851),
-      subtitle: T('Terre et nature', 'Land and nature'),
-      lines: [T('Explorez', 'Explore'), T('le Sud-Ouest', 'the wild'), T('sauvage', 'South-West')],
-      cta: T('Voir les circuits', 'See the tours'),
+      subtitle: T('Panoramas & culture créole', 'Scenic peaks & Creole heritage'),
+      lines: [T('Explorez', 'Explore'), T('le Sud-Ouest', 'the untamed'), T('authentique', 'South-West')],
+      cta: T('Découvrir les circuits', 'Explore tours'),
       link: ['/circuits'],
     },
   ];
@@ -110,28 +109,28 @@ export class Home implements AfterViewInit, OnDestroy {
   ];
 
   protected readonly destinations: Destination[] = [
-    { name: T('Tamarin Bay', 'Tamarin Bay'), subtitle: T('Nage avec les dauphins', 'Swimming with dolphins'), image: 'https://images.pexels.com/photos/7450260/pexels-photo-7450260.jpeg?auto=compress&cs=tinysrgb&w=700' },
-    { name: T('Île aux Cerfs', 'Île aux Cerfs'), subtitle: T('Croisière et îlot', 'Cruise and islet'), image: 'https://images.pexels.com/photos/7450373/pexels-photo-7450373.jpeg?auto=compress&cs=tinysrgb&w=700' },
-    { name: T('Chamarel', 'Chamarel'), subtitle: T('Terres colorées', 'Coloured earths'), image: 'https://images.unsplash.com/flagged/photo-1587843734892-d18f1e98e17b?auto=format&fit=crop&q=70&w=1200' },
-    { name: T('Le Morne', 'Le Morne'), subtitle: T('Randonnée', 'Hiking'), image: 'https://images.pexels.com/photos/7836849/pexels-photo-7836849.jpeg?auto=compress&cs=tinysrgb&w=700' },
-    { name: T('Port-Louis', 'Port Louis'), subtitle: T('Capitale historique', 'Historic capital'), image: 'https://images.pexels.com/photos/7836850/pexels-photo-7836850.jpeg?auto=compress&cs=tinysrgb&w=700' },
+    { name: T('Tamarin Bay', 'Tamarin Bay'), subtitle: T('Dauphins au lever du jour', 'Sunrise dolphin swimming'), image: 'https://images.pexels.com/photos/7450260/pexels-photo-7450260.jpeg?auto=compress&cs=tinysrgb&w=700' },
+    { name: T('Île aux Cerfs', 'Île aux Cerfs'), subtitle: T('Catamaran, BBQ & lagon', 'Catamaran, BBQ & lagoon'), image: 'https://images.pexels.com/photos/7450373/pexels-photo-7450373.jpeg?auto=compress&cs=tinysrgb&w=700' },
+    { name: T('Chamarel', 'Chamarel'), subtitle: T('Terres des 7 Couleurs', '7-Coloured Earth'), image: 'https://images.unsplash.com/flagged/photo-1587843734892-d18f1e98e17b?auto=format&fit=crop&q=70&w=1200' },
+    { name: T('Le Morne', 'Le Morne'), subtitle: T('Ascension UNESCO', 'UNESCO summit hike'), image: 'https://images.pexels.com/photos/7836849/pexels-photo-7836849.jpeg?auto=compress&cs=tinysrgb&w=700' },
+    { name: T('Port-Louis', 'Port Louis'), subtitle: T('Saveurs & patrimoine', 'Flavours & heritage'), image: 'https://images.pexels.com/photos/7836850/pexels-photo-7836850.jpeg?auto=compress&cs=tinysrgb&w=700' },
   ];
 
   protected readonly stats = [
-    { value: '8', label: [T('Catégories', 'Activity'), T('d’activités', 'categories')] },
-    { value: '12', label: [T('Types', 'Types of'), T('d’excursions', 'excursions')] },
-    { value: '3', label: [T('Véhicules', 'Vehicles'), T('au choix', 'to choose from')] },
+    { value: '8', label: [T('Catégories', 'Signature'), T('d’expériences', 'experiences')] },
+    { value: '12', label: [T('Excursions', 'Curated'), T('sur mesure', 'day trips')] },
+    { value: '3', label: [T('Véhicules', 'Comfort'), T('tout confort', 'vehicles')] },
   ];
 
   protected readonly places: Place[] = [
-    { name: T('Excursions terrestres', 'Land excursions'), zone: T('Sud-ouest de l’île', 'South-west of the island'), type: T('Terre', 'Land'), cat: 'terrestres', image: 'https://images.pexels.com/photos/7836851/pexels-photo-7836851.jpeg?auto=compress&cs=tinysrgb&w=800' },
-    { name: T('Excursions en mer', 'Sea excursions'), zone: T('Lagons et îlots', 'Lagoons and islets'), type: T('Mer', 'Sea'), cat: 'en-mer', image: 'https://images.pexels.com/photos/7836849/pexels-photo-7836849.jpeg?auto=compress&cs=tinysrgb&w=800' },
-    { name: T('Activités exclusives', 'Exclusive activities'), zone: T('Sur mesure', 'Tailor-made'), type: T('Exclusif', 'Exclusive'), cat: 'exclusives', image: 'https://images.pexels.com/photos/7450373/pexels-photo-7450373.jpeg?auto=compress&cs=tinysrgb&w=800' },
-    { name: T('Nage avec les dauphins', 'Swimming with dolphins'), zone: T('Tamarin Bay', 'Tamarin Bay'), type: T('Mer', 'Sea'), cat: 'dauphins', image: 'https://images.pexels.com/photos/7450260/pexels-photo-7450260.jpeg?auto=compress&cs=tinysrgb&w=800' },
-    { name: T('Observation des baleines', 'Whale watching'), zone: T('Côte ouest', 'West coast'), type: T('Mer', 'Sea'), cat: 'baleines', image: 'https://images.pexels.com/photos/7450260/pexels-photo-7450260.jpeg?auto=compress&cs=tinysrgb&w=800' },
-    { name: T('Île aux Cerfs', 'Île aux Cerfs'), zone: T('Côte est', 'East coast'), type: T('Mer', 'Sea'), cat: 'ile-aux-cerfs', image: 'https://images.pexels.com/photos/7450373/pexels-photo-7450373.jpeg?auto=compress&cs=tinysrgb&w=800' },
-    { name: T('Tortues géantes', 'Giant turtles'), zone: T('Parcs naturels', 'Nature parks'), type: T('Terre', 'Land'), cat: 'tortues', image: 'https://images.pexels.com/photos/7836850/pexels-photo-7836850.jpeg?auto=compress&cs=tinysrgb&w=800' },
-    { name: T('Randonnée', 'Hiking'), zone: T('Montagnes et forêts', 'Mountains and forests'), type: T('Terre', 'Land'), cat: 'randonnee', image: 'https://images.unsplash.com/flagged/photo-1587843734892-d18f1e98e17b?auto=format&fit=crop&q=70&w=800' },
+    { name: T('Excursions terrestres', 'Land excursions'), zone: T('Sud-ouest & sites phares', 'South-West & iconic sites'), type: T('Terre', 'Land'), cat: 'terrestres', image: 'https://images.pexels.com/photos/7836851/pexels-photo-7836851.jpeg?auto=compress&cs=tinysrgb&w=800' },
+    { name: T('Excursions en mer', 'Sea excursions'), zone: T('Lagons & îlots paradisiaques', 'Lagoons & paradise islets'), type: T('Mer', 'Sea'), cat: 'en-mer', image: 'https://images.pexels.com/photos/7836849/pexels-photo-7836849.jpeg?auto=compress&cs=tinysrgb&w=800' },
+    { name: T('Activités exclusives', 'Exclusive activities'), zone: T('Expériences privées sur mesure', 'Private tailor-made trips'), type: T('Exclusif', 'Exclusive'), cat: 'exclusives', image: 'https://images.pexels.com/photos/7450373/pexels-photo-7450373.jpeg?auto=compress&cs=tinysrgb&w=800' },
+    { name: T('Nage avec les dauphins', 'Swimming with dolphins'), zone: T('Tamarin Bay · Sortie matinale', 'Tamarin Bay · Morning trip'), type: T('Mer', 'Sea'), cat: 'dauphins', image: 'https://images.pexels.com/photos/7450260/pexels-photo-7450260.jpeg?auto=compress&cs=tinysrgb&w=800' },
+    { name: T('Observation des baleines', 'Whale watching'), zone: T('Côte ouest · En pleine mer', 'West coast · Open ocean'), type: T('Mer', 'Sea'), cat: 'baleines', image: 'https://images.pexels.com/photos/7450260/pexels-photo-7450260.jpeg?auto=compress&cs=tinysrgb&w=800' },
+    { name: T('Île aux Cerfs', 'Île aux Cerfs'), zone: T('Côte est · Catamaran ou bateau', 'East coast · Catamaran or boat'), type: T('Mer', 'Sea'), cat: 'ile-aux-cerfs', image: 'https://images.pexels.com/photos/7450373/pexels-photo-7450373.jpeg?auto=compress&cs=tinysrgb&w=800' },
+    { name: T('Tortues géantes', 'Giant turtles'), zone: T('Parcs naturels & îlots', 'Nature parks & islets'), type: T('Terre', 'Land'), cat: 'tortues', image: 'https://images.pexels.com/photos/7836850/pexels-photo-7836850.jpeg?auto=compress&cs=tinysrgb&w=800' },
+    { name: T('Randonnée', 'Hiking'), zone: T('Sommets, cascades & forêts', 'Peaks, waterfalls & forests'), type: T('Terre', 'Land'), cat: 'randonnee', image: 'https://images.unsplash.com/flagged/photo-1587843734892-d18f1e98e17b?auto=format&fit=crop&q=70&w=800' },
   ];
 
   protected readonly sponsors = ['airbnb', 'amazon', 'shopify', 'paypal', 'slack'];
