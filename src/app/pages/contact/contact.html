@@ -1,9 +1,21 @@
 <!--==================== PAGE HERO ====================-->
-<section class="page-hero">
-  <div class="container" motionStagger [motionStaggerDelay]="0.08">
-    <span class="page-hero__breadcrumb"><a routerLink="/">{{ t('nav.home') }}</a> / {{ t('nav.contact') }}</span>
-    <h1 class="page-hero__title">{{ t('ct.h1a') }}<b>{{ t('ct.h1b') }}</b></h1>
-    <p class="page-hero__description">{{ t('ct.heroDesc') }}</p>
+<section class="page-hero page-hero--photo">
+  <div class="page-hero__bg" aria-hidden="true" [motionParallax]="52" motionParallaxPreset="hero">
+    <img
+      src="https://images.pexels.com/photos/7744992/pexels-photo-7744992.jpeg?auto=compress&cs=tinysrgb&w=1600"
+      alt=""
+      class="page-hero__img"
+      fetchpriority="high"
+    >
+  </div>
+  <div class="page-hero__shade" aria-hidden="true"></div>
+  <div class="page-hero__glow" aria-hidden="true" [motionParallax]="48" motionParallaxPreset="hero"></div>
+  <div class="page-hero__parallax" [motionParallax]="-18" motionParallaxPreset="hero">
+    <div class="container" motionStagger [motionStaggerDelay]="0.08">
+      <span class="page-hero__breadcrumb"><a routerLink="/">{{ t('nav.home') }}</a> / {{ t('nav.contact') }}</span>
+      <h1 class="page-hero__title">{{ t('ct.h1a') }}<b>{{ t('ct.h1b') }}</b></h1>
+      <p class="page-hero__description">{{ t('ct.heroDesc') }}</p>
+    </div>
   </div>
 </section>
 
@@ -11,8 +23,9 @@
 <section class="section contact">
   <div class="container ct__layout">
     <!-- Coordonnées -->
-    <div class="ct__info" motionStagger [motionStaggerDelay]="0.08">
-      <h2 class="details__heading">{{ t('ct.infoTitle') }}</h2>
+    <div [motionParallax]="-14">
+      <div class="ct__info" motionStagger [motionStaggerDelay]="0.08">
+        <h2 class="details__heading">{{ t('ct.infoTitle') }}</h2>
 
       <div class="ct__card">
         <span class="ct__icon"><i class="ri-map-pin-2-line"></i></span>
@@ -42,6 +55,7 @@
       </div>
 
       <a [href]="info().phoneHref" class="button ct__call" motionInteractive="button"><i class="ri-phone-fill"></i> {{ t('ct.call') }}</a>
+      </div>
     </div>
 
     <!-- Formulaire -->
