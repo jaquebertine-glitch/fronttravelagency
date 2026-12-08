@@ -1690,8 +1690,14 @@ body.dark-theme {
 }
 
 .lh-container {
-  width: min(1180px, calc(100% - 2rem));
+  width: min(968px, calc(100% - 2rem));
   margin-inline: auto;
+}
+
+@media screen and (min-width: 1200px) {
+  .lh-container {
+    width: min(1024px, calc(100% - 2rem));
+  }
 }
 
 .lh-section {
@@ -1838,12 +1844,13 @@ body.dark-theme {
   inset: 0;
   display: flex;
   align-items: center;
-  padding-bottom: 4.5rem;
+  padding-top: calc(var(--header-height) + 1.5rem);
+  padding-bottom: 5.5rem;
   z-index: 2;
 }
 
 .lh-hero__data {
-  width: 100%;
+  padding-inline: 0;
 }
 
 .lh-hero__kicker {
