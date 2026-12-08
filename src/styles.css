@@ -2688,3 +2688,604 @@ body.dark-theme .lh-sponsors__img {
     animation: none !important;
   }
 }
+
+/*=====================================================
+  PAGE LISTE DES ACTIVITÉS (CIRCUITS & EXCURSIONS)
+=====================================================*/
+.lh-btn--outline {
+  background-color: transparent;
+  border: 1px solid var(--lh-border);
+  color: var(--lh-ink);
+}
+
+.lh-btn--outline:hover {
+  border-color: var(--lh-accent);
+  color: var(--lh-accent);
+}
+
+.lh-btn--sm {
+  padding: 0.65rem 1.15rem;
+  font-size: 0.85rem;
+}
+
+.lh-page-hero {
+  position: relative;
+  overflow: hidden;
+  padding: calc(var(--header-height) + 4.5rem) 0 4.5rem;
+  background-color: #08191d;
+  color: #ffffff;
+}
+
+.lh-page-hero__bg {
+  position: absolute;
+  inset: -16% 0;
+  width: 100%;
+  height: 132%;
+  pointer-events: none;
+}
+
+.lh-page-hero__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.lh-page-hero__scrim {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(100deg, rgba(6, 23, 27, 0.86) 0%, rgba(6, 23, 27, 0.56) 55%, rgba(6, 23, 27, 0.28) 100%),
+    linear-gradient(0deg, rgba(6, 23, 27, 0.65) 0%, transparent 45%);
+  pointer-events: none;
+}
+
+.lh-page-hero__inner {
+  position: relative;
+  z-index: 2;
+}
+
+.lh-page-hero__crumb {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.78);
+  margin-bottom: 1rem;
+}
+
+.lh-page-hero__crumb a:hover {
+  color: var(--lh-gold);
+}
+
+.lh-page-hero__title {
+  font-family: var(--title-font);
+  font-size: clamp(2.25rem, 4.2vw, 3.75rem);
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  color: #ffffff;
+  max-width: 18ch;
+  margin-bottom: 1rem;
+  text-wrap: balance;
+}
+
+.lh-page-hero__accent {
+  font-weight: 700;
+  color: var(--lh-gold);
+}
+
+.lh-page-hero__desc {
+  font-size: 1.02rem;
+  line-height: 1.65;
+  color: rgba(255, 255, 255, 0.86);
+  max-width: 56ch;
+}
+
+.lh-tours {
+  padding-top: 3.5rem;
+}
+
+.lh-notice {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.85rem 1.15rem;
+  background-color: var(--lh-surface);
+  border: 1px solid var(--lh-border);
+  font-size: 0.88rem;
+  color: var(--lh-muted);
+  margin-bottom: 2rem;
+}
+
+.lh-notice i {
+  color: var(--lh-accent);
+  font-size: 1.05rem;
+}
+
+/* Barre de contrôle segmentée + recherche */
+.lh-tours-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--lh-border);
+  margin-bottom: 1.5rem;
+}
+
+.lh-seg {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.3rem;
+  background-color: var(--lh-surface);
+  border: 1px solid var(--lh-border);
+  align-self: flex-start;
+}
+
+.lh-seg__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 1.1rem;
+  background: transparent;
+  color: var(--lh-muted);
+  font-family: var(--body-font);
+  font-size: 0.88rem;
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.lh-seg__btn:hover {
+  color: var(--lh-ink);
+}
+
+.lh-seg__btn.is-active {
+  background-color: var(--lh-accent);
+  color: #ffffff;
+}
+
+.lh-seg__count {
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.78;
+}
+
+.lh-seg--compact .lh-seg__btn {
+  padding: 0.45rem 0.85rem;
+  font-size: 0.82rem;
+}
+
+.lh-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 1 1 320px;
+  max-width: 440px;
+  background-color: var(--lh-surface);
+  border: 1px solid var(--lh-border);
+  transition: border-color 0.2s ease;
+}
+
+.lh-search:focus-within {
+  border-color: var(--lh-accent);
+}
+
+.lh-search__icon {
+  position: absolute;
+  left: 0.95rem;
+  color: var(--lh-muted);
+  font-size: 1.05rem;
+  pointer-events: none;
+}
+
+.lh-search__input {
+  width: 100%;
+  background: transparent;
+  color: var(--lh-ink);
+  font-family: var(--body-font);
+  font-size: 0.92rem;
+  padding: 0.72rem 2.5rem 0.72rem 2.65rem;
+}
+
+.lh-search__input::placeholder {
+  color: var(--lh-muted);
+}
+
+.lh-search__input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.lh-search__clear {
+  position: absolute;
+  right: 0.5rem;
+  width: 1.85rem;
+  height: 1.85rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  color: var(--lh-muted);
+  font-size: 1.05rem;
+}
+
+.lh-search__clear:hover {
+  color: var(--lh-ink);
+}
+
+/* Filtres catégories & durée */
+.lh-filters {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+  margin-bottom: 3rem;
+}
+
+.lh-filters__cats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.lh-filter-btn {
+  padding: 0.52rem 0.95rem;
+  background-color: transparent;
+  border: 1px solid var(--lh-border);
+  color: var(--lh-muted);
+  font-family: var(--body-font);
+  font-size: 0.84rem;
+  font-weight: 500;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+.lh-filter-btn:hover {
+  border-color: var(--lh-ink);
+  color: var(--lh-ink);
+}
+
+.lh-filter-btn.is-active {
+  background-color: var(--lh-ink);
+  border-color: var(--lh-ink);
+  color: var(--lh-canvas);
+  font-weight: 600;
+}
+
+.lh-filters__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.lh-results-count {
+  font-size: 0.86rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--lh-muted);
+}
+
+/* En-têtes des blocs du catalogue */
+.lh-catalog-block + .lh-catalog-block {
+  margin-top: 5rem;
+  padding-top: 4rem;
+  border-top: 1px solid var(--lh-border);
+}
+
+.lh-catalog-head {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.85rem;
+  align-items: end;
+  margin-bottom: 2.25rem;
+}
+
+.lh-catalog-title {
+  font-family: var(--title-font);
+  font-size: clamp(1.55rem, 2.6vw, 2.25rem);
+  font-weight: 600;
+  line-height: 1.15;
+  color: var(--lh-ink);
+}
+
+.lh-catalog-sub {
+  font-size: 0.96rem;
+  line-height: 1.6;
+  color: var(--lh-muted);
+  max-width: 50ch;
+}
+
+/* Cartes Circuits (format éditorial horizontal) */
+.lh-circuits-list {
+  display: grid;
+  gap: 2rem;
+}
+
+.lh-circuit-card {
+  display: grid;
+  grid-template-columns: 1fr;
+  background-color: var(--lh-surface);
+  border: 1px solid var(--lh-border);
+  overflow: hidden;
+}
+
+.lh-circuit-card__media {
+  position: relative;
+  display: block;
+  min-height: 240px;
+  overflow: hidden;
+  background-color: #0b2228;
+}
+
+.lh-circuit-card__parallax {
+  position: absolute;
+  inset: -12% 0;
+  width: 100%;
+  height: 124%;
+}
+
+.lh-circuit-card__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.lh-circuit-card:hover .lh-circuit-card__img {
+  transform: scale(1.05);
+}
+
+.lh-circuit-card__body {
+  display: flex;
+  flex-direction: column;
+  padding: 1.75rem;
+}
+
+.lh-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--lh-accent);
+  margin-bottom: 0.6rem;
+}
+
+.lh-circuit-card__title {
+  font-family: var(--title-font);
+  font-size: clamp(1.35rem, 2vw, 1.75rem);
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--lh-ink);
+  margin-bottom: 0.5rem;
+}
+
+.lh-circuit-card__route {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--lh-ink);
+  margin-bottom: 0.85rem;
+}
+
+.lh-circuit-card__desc {
+  font-size: 0.94rem;
+  line-height: 1.6;
+  color: var(--lh-muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin-bottom: 1.75rem;
+}
+
+.lh-circuit-card__foot {
+  margin-top: auto;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--lh-border);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+/* Grille Excursions */
+.lh-exc-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.75rem;
+}
+
+.lh-exc-card {
+  display: flex;
+  flex-direction: column;
+  background-color: var(--lh-canvas);
+  border: 1px solid var(--lh-border);
+  overflow: hidden;
+  transition: border-color 0.2s ease;
+}
+
+.lh-exc-card:hover {
+  border-color: var(--lh-accent);
+}
+
+.lh-exc-card__media {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background-color: var(--lh-surface);
+}
+
+.lh-exc-card__parallax {
+  position: absolute;
+  inset: -10% 0;
+  width: 100%;
+  height: 120%;
+}
+
+.lh-exc-card__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.lh-exc-card:hover .lh-exc-card__img {
+  transform: scale(1.06);
+}
+
+.lh-exc-card__body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 1.35rem 1.4rem 1.45rem;
+}
+
+.lh-exc-card__title {
+  font-family: var(--title-font);
+  font-size: 1.15rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--lh-ink);
+  margin-bottom: 0.45rem;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: 2.6em;
+}
+
+.lh-exc-card__title a:hover,
+.lh-circuit-card__title a:hover {
+  color: var(--lh-accent);
+}
+
+.lh-exc-card__place {
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--lh-muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: 3em;
+  margin-bottom: 1.25rem;
+}
+
+.lh-exc-card__foot {
+  margin-top: auto;
+  padding-top: 1rem;
+  border-top: 1px solid var(--lh-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.lh-price-block {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.35rem;
+}
+
+.lh-price-block__prefix,
+.lh-price-block__unit {
+  font-size: 0.78rem;
+  color: var(--lh-muted);
+}
+
+.lh-price-block__val {
+  font-family: var(--title-font);
+  font-size: 1.18rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--lh-ink);
+}
+
+.lh-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.lh-empty {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 4rem 1.5rem;
+  background-color: var(--lh-surface);
+  border: 1px solid var(--lh-border);
+}
+
+.lh-empty__icon {
+  display: block;
+  font-size: 2.25rem;
+  color: var(--lh-accent);
+  margin-bottom: 0.75rem;
+}
+
+.lh-empty__text {
+  font-size: 1rem;
+  color: var(--lh-muted);
+  margin-bottom: 1.5rem;
+}
+
+@media screen and (min-width: 568px) {
+  .lh-exc-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media screen and (min-width: 768px) {
+  .lh-tours-bar {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .lh-catalog-head {
+    grid-template-columns: 1fr 1fr;
+    gap: 2.5rem;
+  }
+
+  .lh-circuit-card {
+    grid-template-columns: 1fr 1.25fr;
+  }
+
+  .lh-circuit-card__media {
+    min-height: 320px;
+  }
+
+  .lh-circuit-card__body {
+    padding: 2.25rem;
+  }
+}
+
+@media screen and (min-width: 968px) {
+  .lh-exc-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lh-page-hero__bg,
+  .lh-circuit-card__parallax,
+  .lh-exc-card__parallax {
+    inset: 0;
+    height: 100%;
+  }
+}
+

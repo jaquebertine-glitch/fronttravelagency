@@ -1,127 +1,297 @@
-<!--==================== PAGE HERO ====================-->
-<section class="page-hero page-hero--photo">
-  <div class="page-hero__bg" aria-hidden="true" [motionParallax]="52" motionParallaxPreset="hero">
-    <img
-      [src]="activeTab() === 'circuits'
-        ? 'https://images.pexels.com/photos/7836851/pexels-photo-7836851.jpeg?auto=compress&cs=tinysrgb&w=1600'
-        : 'https://images.pexels.com/photos/7450373/pexels-photo-7450373.jpeg?auto=compress&cs=tinysrgb&w=1600'"
-      alt=""
-      class="page-hero__img"
-      fetchpriority="high"
-    >
+<!--==================== PARALLAX PAGE HERO ====================-->
+<section class="lh-page-hero page-hero">
+  <div class="lh-page-hero__bg" aria-hidden="true" [motionParallax]="58" motionParallaxPreset="hero">
+    <img [src]="heroImage()" alt="" class="lh-page-hero__img" referrerPolicy="no-referrer" fetchpriority="high">
   </div>
-  <div class="page-hero__shade" aria-hidden="true"></div>
-  <div class="page-hero__glow" aria-hidden="true" [motionParallax]="48" motionParallaxPreset="hero"></div>
-  <div class="page-hero__parallax" [motionParallax]="-18" motionParallaxPreset="hero">
-    <div class="container" motionStagger [motionStaggerDelay]="0.08">
-      <span class="page-hero__breadcrumb"><a routerLink="/">{{ t('nav.home') }}</a> / {{ t('tours.crumb') }}</span>
-      <h1 class="page-hero__title">{{ t('tours.h1a') }} <b>{{ t('tours.h1b') }}</b></h1>
-      <p class="page-hero__description">{{ t('tours.heroDesc') }}</p>
+  <div class="lh-page-hero__scrim" aria-hidden="true"></div>
+
+  <div class="lh-page-hero__inner" [motionParallax]="-18" motionParallaxPreset="hero">
+    <div class="lh-container" motionStagger [motionStaggerDelay]="0.07">
+      <div class="lh-page-hero__crumb">
+        <a routerLink="/">{{ t('nav.home') }}</a>
+        <span aria-hidden="true">/</span>
+        <span>{{ t('tours.crumb') }}</span>
+      </div>
+      <h1 class="lh-page-hero__title">{{ t('tours.h1a') }} <span class="lh-page-hero__accent">{{ t('tours.h1b') }}</span></h1>
+      <p class="lh-page-hero__desc">{{ t('tours.heroDesc') }}</p>
     </div>
   </div>
 </section>
 
-<!--==================== TOURS ====================-->
-<section class="tours section">
-  <div class="container">
+<!--==================== CATALOGUE FILTERS & LIST ====================-->
+<section class="lh-section lh-tours">
+  <div class="lh-container">
     @if (catalog.source() === 'static' && !catalog.loading()) {
-      <p class="notice" role="status"><i class="ri-wifi-off-line"></i> {{ t('api.offline') }}</p>
+      <p class="lh-notice" role="status">
+        <i class="ri-wifi-off-line" aria-hidden="true"></i>
+        <span>{{ t('api.offline') }}</span>
+      </p>
     }
 
-    <div class="tours__tabs" role="tablist">
-      <button type="button" class="tours__tab" role="tab" motionInteractive="button" [class.active-tab]="activeTab() === 'circuits'"
-              [attr.aria-selected]="activeTab() === 'circuits'" (click)="go('circuits')">{{ t('tab.circuits') }}</button>
-      <button type="button" class="tours__tab" role="tab" motionInteractive="button" [class.active-tab]="activeTab() === 'excursions'"
-              [attr.aria-selected]="activeTab() === 'excursions'" (click)="go('excursions')">{{ t('tab.excursions') }}</button>
-    </div>
-
-    <!-- Circuits -->
-    <div class="tours__block" id="circuits">
-      <div class="tours__head" motionInView="fade-up">
-        <h2 class="tours__title">{{ t('circuits.t1') }} <br> {{ t('circuits.t2') }}</h2>
-        <p class="tours__subtitle">{{ t('circuits.sub') }}</p>
+    <!-- Barre de contrôle : onglets segmentés + recherche -->
+    <div class="lh-tours-bar">
+      <div class="lh-seg" role="tablist" [attr.aria-label]="t('tours.crumb')">
+        <button
+          type="button"
+          class="lh-seg__btn"
+          role="tab"
+          [class.is-active]="activeTab() === 'all'"
+          [attr.aria-selected]="activeTab() === 'all'"
+          (click)="go('all')"
+        >
+          {{ t('tours.all') }}
+          <span class="lh-seg__count">{{ catalog.circuits().length + catalog.excursions().length }}</span>
+        </button>
+        <button
+          type="button"
+          class="lh-seg__btn"
+          role="tab"
+          [class.is-active]="activeTab() === 'circuits'"
+          [attr.aria-selected]="activeTab() === 'circuits'"
+          (click)="go('circuits')"
+        >
+          {{ t('tab.circuits') }}
+          <span class="lh-seg__count">{{ catalog.circuits().length }}</span>
+        </button>
+        <button
+          type="button"
+          class="lh-seg__btn"
+          role="tab"
+          [class.is-active]="activeTab() === 'excursions'"
+          [attr.aria-selected]="activeTab() === 'excursions'"
+          (click)="go('excursions')"
+        >
+          {{ t('tab.excursions') }}
+          <span class="lh-seg__count">{{ catalog.excursions().length }}</span>
+        </button>
       </div>
 
-      <div class="circuits" motionStagger [motionStaggerDelay]="0.07">
-        @for (c of circuits(); track c.slug) {
-          <article class="circuit" motionInteractive="card">
-            <div class="circuit__media">
-              <div class="parallax-media--abs" [motionParallax]="22">
-                <img [src]="c.image" [alt]="l(c.name)" class="circuit__img">
-              </div>
-            </div>
-            <div class="circuit__body">
-              <span class="circuit__eyebrow">{{ t('circuit.eyebrow', { n: c.days }) }}</span>
-              <h3 class="circuit__title"><a [routerLink]="['/circuits', c.slug]">{{ l(c.name) }}</a></h3>
-              <p class="circuit__route">{{ routeText(c.route) }}</p>
-              <div class="circuit__meta">
-                <span>{{ t('circuit.days', { n: c.days }) }}</span>
-                <span>{{ l(c.tag) }}</span>
-              </div>
-              <div class="circuit__footer">
-                <span class="circuit__price">{{ i18n.price(c.price) }} @if (c.price !== undefined) { <span>{{ t('circuit.perPerson') }}</span> }</span>
-                <div class="circuit__actions">
-                  <a [routerLink]="['/circuits', c.slug]" class="button button--light bk__ghost">{{ t('circuit.view') }}</a>
-                  <a [routerLink]="['/booking', c.slug]" class="button">{{ t('tours.book') }}</a>
+      <div class="lh-search">
+        <i class="ri-search-2-line lh-search__icon" aria-hidden="true"></i>
+        <input
+          type="search"
+          class="lh-search__input"
+          [placeholder]="activeTab() === 'circuits' ? t('tours.searchCircuit') : t('tours.searchExcursion')"
+          [attr.aria-label]="t('header.searchAria')"
+          [value]="query()"
+          (input)="onQueryInput($event)"
+        >
+        @if (query()) {
+          <button type="button" class="lh-search__clear" [attr.aria-label]="t('aria.clearSearch')" (click)="clearSearch()">
+            <i class="ri-close-line" aria-hidden="true"></i>
+          </button>
+        }
+      </div>
+    </div>
+
+    <!-- Filtres catégories & durée (pour Excursions ou Tout) -->
+    @if (showExcursions()) {
+      <div class="lh-filters">
+        <div class="lh-filters__cats" role="group" [attr.aria-label]="t('tab.excursions')">
+          <button
+            type="button"
+            class="lh-filter-btn"
+            [class.is-active]="selected() === 'all'"
+            (click)="select('all')"
+          >
+            {{ t('chips.all') }}
+          </button>
+          @for (c of categories(); track c.slug) {
+            <button
+              type="button"
+              class="lh-filter-btn"
+              [class.is-active]="selected() === c.slug"
+              (click)="select(c.slug)"
+            >
+              {{ l(c.label) }}
+            </button>
+          }
+        </div>
+
+        <div class="lh-filters__meta">
+          <div class="lh-seg lh-seg--compact" role="group" [attr.aria-label]="t('det.duration')">
+            <button
+              type="button"
+              class="lh-seg__btn"
+              [class.is-active]="durationFilter() === 'all'"
+              (click)="setDuration('all')"
+            >
+              {{ t('tours.allDurations') }}
+            </button>
+            <button
+              type="button"
+              class="lh-seg__btn"
+              [class.is-active]="durationFilter() === 'full'"
+              (click)="setDuration('full')"
+            >
+              {{ t('dur.full') }}
+            </button>
+            <button
+              type="button"
+              class="lh-seg__btn"
+              [class.is-active]="durationFilter() === 'half'"
+              (click)="setDuration('half')"
+            >
+              {{ t('dur.half') }}
+            </button>
+          </div>
+
+          <span class="lh-results-count">
+            {{ totalVisible() === 1 ? t('tours.countOne') : t('tours.countMany', { n: totalVisible() }) }}
+          </span>
+        </div>
+      </div>
+    }
+
+    <!--==================== CIRCUITS ====================-->
+    @if (showCircuits()) {
+      <div class="lh-catalog-block" id="circuits">
+        <div class="lh-catalog-head" motionInView="fade-up">
+          <div>
+            <p class="lh-kicker">{{ t('tab.circuits') }}</p>
+            <h2 class="lh-catalog-title">{{ t('circuits.t1') }} {{ t('circuits.t2') }}</h2>
+          </div>
+          <p class="lh-catalog-sub">{{ t('circuits.sub') }}</p>
+        </div>
+
+        <div class="lh-circuits-list" motionStagger [motionStaggerDelay]="0.07">
+          @for (c of filteredCircuits(); track c.slug) {
+            <article class="lh-circuit-card" motionInteractive="card">
+              <a [routerLink]="['/circuits', c.slug]" class="lh-circuit-card__media">
+                <div class="lh-circuit-card__parallax" [motionParallax]="18">
+                  <img [src]="c.image" [alt]="l(c.name)" class="lh-circuit-card__img" referrerPolicy="no-referrer">
+                </div>
+              </a>
+
+              <div class="lh-circuit-card__body">
+                <div class="lh-card-meta">
+                  <span>{{ t('circuit.eyebrow', { n: c.days }) }}</span>
+                  <span aria-hidden="true">·</span>
+                  <span>{{ l(c.tag) }}</span>
+                </div>
+
+                <h3 class="lh-circuit-card__title">
+                  <a [routerLink]="['/circuits', c.slug]">{{ l(c.name) }}</a>
+                </h3>
+
+                <p class="lh-circuit-card__route">{{ routeText(c.route) }}</p>
+                <p class="lh-circuit-card__desc">{{ l(c.description) }}</p>
+
+                <div class="lh-circuit-card__foot">
+                  <div class="lh-price-block">
+                    <span class="lh-price-block__val">{{ i18n.price(c.price) }}</span>
+                    @if (c.price !== undefined) {
+                      <span class="lh-price-block__unit">{{ t('circuit.perPerson') }}</span>
+                    }
+                  </div>
+
+                  <div class="lh-card-actions">
+                    <a [routerLink]="['/circuits', c.slug]" class="lh-btn lh-btn--outline">{{ t('circuit.view') }}</a>
+                    <a [routerLink]="['/booking', c.slug]" class="lh-btn lh-btn--dark">{{ t('tours.book') }}</a>
+                  </div>
                 </div>
               </div>
-            </div>
-          </article>
-        }
-      </div>
-    </div>
-
-    <!-- Excursions -->
-    <div class="tours__block tours__block--excursions" id="excursions">
-      <div class="tours__head" motionInView="fade-up">
-        <h2 class="tours__title">{{ t('exc.t1') }} <br> {{ t('exc.t2') }}</h2>
-        <p class="tours__subtitle">{{ t('exc.sub') }}</p>
-      </div>
-
-      <div class="tours__chips">
-        <button type="button" class="tours__chip" motionInteractive="button" [class.active-chip]="selected() === 'all'" (click)="select('all')">{{ t('chips.all') }}</button>
-        @for (c of categories(); track c.slug) {
-          <button type="button" class="tours__chip" motionInteractive="button" [class.active-chip]="selected() === c.slug" (click)="select(c.slug)">{{ l(c.label) }}</button>
-        }
-      </div>
-
-      <div class="excursions" motionStagger [motionStaggerDelay]="0.055">
-        @for (e of filtered(); track e.slug) {
-          <article class="excursion" motionInteractive="card">
-            <div class="excursion__media">
-              <div class="parallax-media--abs" [motionParallax]="18">
-                <img [src]="e.image" [alt]="l(e.name)" class="excursion__img">
+            </article>
+          } @empty {
+            @if (!showExcursions()) {
+              <div class="lh-empty">
+                <i class="ri-compass-3-line lh-empty__icon" aria-hidden="true"></i>
+                <p class="lh-empty__text">{{ t('search.noResult') }}</p>
+                <button type="button" class="lh-btn lh-btn--dark" (click)="resetAllFilters()">{{ t('tours.resetFilters') }}</button>
               </div>
-              <span class="excursion__badge">{{ t('dur.' + e.duration) }}</span>
-            </div>
-            <h3 class="excursion__title"><a [routerLink]="['/excursions', e.slug]">{{ l(e.name) }}</a></h3>
-            <span class="excursion__place">{{ l(e.place) }}</span>
-            <div class="excursion__footer">
-              <span class="excursion__price">@if (e.price !== undefined) { {{ t('price.from') }} }{{ i18n.price(e.price) }}</span>
-              <div class="excursion__actions">
-                <a [routerLink]="['/excursions', e.slug]" class="button button--light bk__ghost excursion__button" [attr.aria-label]="t('place.view', { name: l(e.name) })">{{ t('tours.details') }}</a>
-                <a [routerLink]="['/booking', e.slug]" class="button excursion__button" [attr.aria-label]="t('tours.book') + ' ' + l(e.name)">{{ t('tours.book') }}</a>
-              </div>
-            </div>
-          </article>
-        } @empty {
-          <p>{{ t('exc.empty') }}</p>
-        }
+            }
+          }
+        </div>
       </div>
-    </div>
+    }
+
+    <!--==================== EXCURSIONS ====================-->
+    @if (showExcursions()) {
+      <div class="lh-catalog-block" id="excursions">
+        <div class="lh-catalog-head" motionInView="fade-up">
+          <div>
+            <p class="lh-kicker">{{ t('tab.excursions') }}</p>
+            <h2 class="lh-catalog-title">{{ t('exc.t1') }} {{ t('exc.t2') }}</h2>
+          </div>
+          <p class="lh-catalog-sub">{{ t('exc.sub') }}</p>
+        </div>
+
+        <div class="lh-exc-grid" motionStagger [motionStaggerDelay]="0.045">
+          @for (e of filteredExcursions(); track e.slug) {
+            <article class="lh-exc-card" motionInteractive="card">
+              <a [routerLink]="['/excursions', e.slug]" class="lh-exc-card__media">
+                <div class="lh-exc-card__parallax" [motionParallax]="16">
+                  <img [src]="e.image" [alt]="l(e.name)" class="lh-exc-card__img" referrerPolicy="no-referrer">
+                </div>
+              </a>
+
+              <div class="lh-exc-card__body">
+                <div class="lh-card-meta">
+                  <span>{{ t('dur.' + e.duration) }}</span>
+                  <span aria-hidden="true">·</span>
+                  <span>{{ l(e.kind === 'mer' ? { fr: 'Mer', en: 'Sea' } : { fr: 'Terre', en: 'Land' }) }}</span>
+                  @if (e.private !== undefined) {
+                    <span aria-hidden="true">·</span>
+                    <span>{{ t('tours.privateAvail') }}</span>
+                  }
+                </div>
+
+                <h3 class="lh-exc-card__title">
+                  <a [routerLink]="['/excursions', e.slug]">{{ l(e.name) }}</a>
+                </h3>
+
+                <p class="lh-exc-card__place">{{ l(e.place) }}</p>
+
+                <div class="lh-exc-card__foot">
+                  <div class="lh-price-block">
+                    @if (e.price !== undefined) {
+                      <span class="lh-price-block__prefix">{{ t('price.from') }}</span>
+                    }
+                    <span class="lh-price-block__val">{{ i18n.price(e.price) }}</span>
+                  </div>
+
+                  <div class="lh-card-actions">
+                    <a [routerLink]="['/excursions', e.slug]" class="lh-btn lh-btn--outline lh-btn--sm" [attr.aria-label]="t('place.view', { name: l(e.name) })">
+                      {{ t('tours.details') }}
+                    </a>
+                    <a [routerLink]="['/booking', e.slug]" class="lh-btn lh-btn--dark lh-btn--sm" [attr.aria-label]="t('tours.book') + ' ' + l(e.name)">
+                      {{ t('tours.book') }}
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </article>
+          } @empty {
+            <div class="lh-empty">
+              <i class="ri-compass-3-line lh-empty__icon" aria-hidden="true"></i>
+              <p class="lh-empty__text">{{ hasActiveFilters() ? t('search.noResult') : t('exc.empty') }}</p>
+              @if (hasActiveFilters()) {
+                <button type="button" class="lh-btn lh-btn--dark" (click)="resetAllFilters()">{{ t('tours.resetFilters') }}</button>
+              }
+            </div>
+          }
+        </div>
+      </div>
+    }
   </div>
 </section>
 
-<!--==================== CTA ====================-->
-<section class="cta section" id="contact">
-  <div class="container">
-    <div class="cta__box" motionInView="zoom">
-      <div class="banner-parallax__glow" aria-hidden="true" [motionParallax]="36"></div>
-      <div class="cta__inner" [motionParallax]="-12">
-        <h2 class="section__title cta__title">{{ t('cta.t1') }} <br> {{ t('cta.t2') }}</h2>
-        <p class="cta__description">{{ t('cta.desc') }}</p>
-        <a routerLink="/contact" class="button button--light" motionInteractive="button">{{ t('cta.button') }}</a>
-      </div>
+<!--==================== PARALLAX CTA BANNER ====================-->
+<section class="lh-pbanner lh-pbanner--subscribe" id="contact" aria-labelledby="tours-cta-title">
+  <div class="lh-pbanner__media" [motionParallax]="64" aria-hidden="true">
+    <img src="assets/images/banner_sunset_coast_1796757586373.jpg" alt="" class="lh-pbanner__img" referrerPolicy="no-referrer">
+  </div>
+  <div class="lh-pbanner__scrim lh-pbanner__scrim--center" aria-hidden="true"></div>
+
+  <div class="lh-container lh-pbanner__inner" [motionParallax]="-14">
+    <div class="lh-subscribe__box" motionInView="fade-up">
+      <p class="lh-pbanner__kicker">{{ t('cta.kicker') }}</p>
+      <h2 id="tours-cta-title" class="lh-pbanner__title">{{ t('cta.t1') }} {{ t('cta.t2') }}</h2>
+      <p class="lh-subscribe__desc">{{ t('cta.desc') }}</p>
+      <a routerLink="/contact" class="lh-btn lh-btn--primary" motionInteractive="button">
+        <span>{{ t('cta.button') }}</span>
+        <i class="ri-arrow-right-line" aria-hidden="true"></i>
+      </a>
     </div>
   </div>
 </section>
