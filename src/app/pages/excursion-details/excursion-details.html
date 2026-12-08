@@ -1,106 +1,229 @@
 @if (excursion(); as e) {
-  <section class="page-hero page-hero--small">
-    <div class="page-hero__glow" aria-hidden="true" [motionParallax]="40" motionParallaxPreset="hero"></div>
-    <div class="page-hero__parallax" [motionParallax]="-14" motionParallaxPreset="hero">
-      <div class="container" motionInView="fade-down">
-        <span class="page-hero__breadcrumb">
-          <a routerLink="/">{{ t('nav.home') }}</a> / <a routerLink="/excursions">{{ t('nav.excursions') }}</a> / {{ l(e.name) }}
-        </span>
+  <!--==================== PARALLAX HERO ====================-->
+  <section class="lh-page-hero lh-page-hero--detail page-hero">
+    <div class="lh-page-hero__bg" aria-hidden="true" [motionParallax]="54" motionParallaxPreset="hero">
+      <img [src]="e.image" alt="" class="lh-page-hero__img" referrerPolicy="no-referrer" fetchpriority="high">
+    </div>
+    <div class="lh-page-hero__scrim" aria-hidden="true"></div>
+
+    <div class="lh-page-hero__inner" [motionParallax]="-16" motionParallaxPreset="hero">
+      <div class="lh-container" motionStagger [motionStaggerDelay]="0.07">
+        <div class="lh-page-hero__crumb">
+          <a routerLink="/">{{ t('nav.home') }}</a>
+          <span aria-hidden="true">/</span>
+          <a routerLink="/excursions">{{ t('nav.excursions') }}</a>
+          <span aria-hidden="true">/</span>
+          <span>{{ l(e.name) }}</span>
+        </div>
+        <p class="lh-page-hero__meta">
+          <span>{{ t('det.excursion') }}</span>
+          <span aria-hidden="true">·</span>
+          <span>{{ categoryLabel() }}</span>
+          <span aria-hidden="true">·</span>
+          <span>{{ t('dur.' + e.duration) }}</span>
+        </p>
+        <h1 class="lh-page-hero__title lh-page-hero__title--wide">{{ l(e.name) }}</h1>
       </div>
     </div>
   </section>
 
-  <section class="section details">
-    <div class="container">
-      <div class="gallery__main gallery__main--banner" motionInView="zoom">
-        <div class="parallax-media--abs" [motionParallax]="26">
-          <img [src]="e.image" [alt]="l(e.name)" class="gallery__main-img">
+  <!--==================== DETAILS ====================-->
+  <section class="lh-section lh-detail">
+    <div class="lh-container">
+      <div class="lh-gallery">
+        <div class="lh-gallery__main lh-gallery__main--banner" motionInView="fade-up">
+          <div class="lh-gallery__parallax" [motionParallax]="22">
+            <img [src]="e.image" [alt]="l(e.name)" class="lh-gallery__img" referrerPolicy="no-referrer">
+          </div>
         </div>
-        <span class="excursion__badge">{{ t('dur.' + e.duration) }}</span>
       </div>
 
-      <div class="details__layout">
-        <div class="details__content">
-          <span class="details__eyebrow">{{ t('det.excursion') }} · {{ categoryLabel() }}</span>
-          <h1 class="details__title details__title--spaced">{{ l(e.name) }}</h1>
-          <p class="details__description">{{ l(e.description) }}</p>
+      <div class="lh-detail__layout">
+        <div class="lh-detail__main">
+          <p class="lh-detail__lead">{{ l(e.description) }}</p>
 
-          <div class="details__info" motionStagger [motionStaggerDelay]="0.06">
-            @for (f of e.facts; track $index) {
-              <div class="details__info-card"><span class="details__info-label">{{ l(f.label) }}</span><span class="details__info-value">{{ l(f.value) }}</span></div>
-            }
-          </div>
-
-          @if (e.highlights.length) {
-            <h2 class="details__heading">{{ t('det.highlights') }}</h2>
-            <div class="included">
-              @for (h of e.highlights; track $index) { <div class="included__item"><i class="ri-check-line"></i> {{ l(h) }}</div> }
+          @if (e.facts.length) {
+            <div class="lh-facts-grid" motionStagger [motionStaggerDelay]="0.05">
+              @for (f of e.facts; track $index) {
+                <div class="lh-fact">
+                  <span class="lh-fact__label">{{ l(f.label) }}</span>
+                  <span class="lh-fact__value">{{ l(f.value) }}</span>
+                </div>
+              }
             </div>
           }
 
-          <h2 class="details__heading" motionInView="fade-up">{{ t('det.stops') }}</h2>
-          <div class="itinerary" motionStagger [motionStaggerDelay]="0.07">
-            @for (s of e.stops; track $index) {
-              <div class="itinerary__item">
-                <span class="itinerary__day">{{ $index + 1 }}</span>
-                <div>
-                  <h3 class="itinerary__title">{{ l(s.title) }}</h3>
-                  <p class="itinerary__text">{{ l(s.text) }}</p>
-                </div>
-              </div>
-            }
-          </div>
+          @if (e.highlights.length) {
+            <div class="lh-detail-block">
+              <h2 class="lh-detail__heading">{{ t('det.highlights') }}</h2>
+              <ul class="lh-checklist">
+                @for (h of e.highlights; track $index) {
+                  <li class="lh-checklist__item">
+                    <i class="ri-check-line" aria-hidden="true"></i>
+                    <span>{{ l(h) }}</span>
+                  </li>
+                }
+              </ul>
+            </div>
+          }
 
-          <div class="inclusions">
-            <div class="included">
-              <h2 class="details__heading">{{ t('det.included') }}</h2>
-              @for (i of e.included; track $index) { <div class="included__item"><i class="ri-check-line"></i> {{ l(i) }}</div> }
+          @if (e.stops.length) {
+            <div class="lh-detail-block">
+              <h2 class="lh-detail__heading" motionInView="fade-up">{{ t('det.stops') }}</h2>
+              <div class="lh-timeline" motionStagger [motionStaggerDelay]="0.06">
+                @for (s of e.stops; track $index) {
+                  <div class="lh-timeline__item">
+                    <span class="lh-timeline__num">{{ ($index + 1) < 10 ? '0' + ($index + 1) : ($index + 1) }}</span>
+                    <div class="lh-timeline__body">
+                      <h3 class="lh-timeline__title">{{ l(s.title) }}</h3>
+                      <p class="lh-timeline__text">{{ l(s.text) }}</p>
+                    </div>
+                  </div>
+                }
+              </div>
+            </div>
+          }
+
+          <div class="lh-detail-block lh-inclusions-grid">
+            <div>
+              <h2 class="lh-detail__heading">{{ t('det.included') }}</h2>
+              <ul class="lh-checklist">
+                @for (i of e.included; track $index) {
+                  <li class="lh-checklist__item">
+                    <i class="ri-check-line" aria-hidden="true"></i>
+                    <span>{{ l(i) }}</span>
+                  </li>
+                }
+              </ul>
             </div>
             @if (e.excluded.length) {
-              <div class="included">
-                <h2 class="details__heading">{{ t('det.notIncluded') }}</h2>
-                @for (i of e.excluded; track $index) { <div class="included__item"><i class="ri-close-line"></i> {{ l(i) }}</div> }
+              <div>
+                <h2 class="lh-detail__heading">{{ t('det.notIncluded') }}</h2>
+                <ul class="lh-checklist lh-checklist--muted">
+                  @for (i of e.excluded; track $index) {
+                    <li class="lh-checklist__item">
+                      <i class="ri-close-line" aria-hidden="true"></i>
+                      <span>{{ l(i) }}</span>
+                    </li>
+                  }
+                </ul>
               </div>
             }
           </div>
 
           @if (e.notes.length) {
-            <h2 class="details__heading">{{ t('det.notes') }}</h2>
-            <div class="included">
-              @for (n of e.notes; track $index) { <div class="included__item"><i class="ri-information-line"></i> {{ l(n) }}</div> }
+            <div class="lh-detail-block">
+              <h2 class="lh-detail__heading">{{ t('det.notes') }}</h2>
+              <ul class="lh-checklist lh-checklist--info">
+                @for (n of e.notes; track $index) {
+                  <li class="lh-checklist__item">
+                    <i class="ri-information-line" aria-hidden="true"></i>
+                    <span>{{ l(n) }}</span>
+                  </li>
+                }
+              </ul>
             </div>
           }
 
           @if (e.bring.length) {
-            <h2 class="details__heading">{{ t('det.bring') }}</h2>
-            <div class="included">
-              @for (b of e.bring; track $index) { <div class="included__item"><i class="ri-check-line"></i> {{ l(b) }}</div> }
+            <div class="lh-detail-block">
+              <h2 class="lh-detail__heading">{{ t('det.bring') }}</h2>
+              <ul class="lh-checklist">
+                @for (b of e.bring; track $index) {
+                  <li class="lh-checklist__item">
+                    <i class="ri-check-line" aria-hidden="true"></i>
+                    <span>{{ l(b) }}</span>
+                  </li>
+                }
+              </ul>
             </div>
           }
         </div>
 
-        <app-booking [slug]="e.slug" [slots]="slots()" [price]="e.price" [privatePrice]="e.private" [priceNote]="priceNote()" [subject]="subject()" [note]="t('book.noteExcursion')" />
+        <app-booking
+          [slug]="e.slug"
+          [slots]="slots()"
+          [price]="e.price"
+          [privatePrice]="e.private"
+          [priceNote]="priceNote()"
+          [subject]="subject()"
+          [note]="t('book.noteExcursion')"
+        />
       </div>
     </div>
   </section>
 
-  <section class="related section">
-    <h2 class="section__title" motionInView="fade-up">{{ t('det.otherExcursions') }}</h2>
-    <div class="related__container container grid" motionStagger [motionStaggerDelay]="0.07">
-      @for (o of others(); track o.slug) {
-        <a [routerLink]="['/excursions', o.slug]" class="related__card" motionInteractive="card">
-          <div class="parallax-media--abs" [motionParallax]="18">
-            <img [src]="o.image" [alt]="l(o.name)" class="related__img">
-          </div>
-          <div class="related__data">
-            <h3 class="related__title">{{ l(o.name) }}</h3>
-            <span class="related__subtitle">{{ t('dur.' + o.duration) }} · {{ i18n.price(o.price) }}</span>
-          </div>
-        </a>
-      }
+  <!--==================== RELATED EXCURSIONS ====================-->
+  <section class="lh-section lh-related">
+    <div class="lh-container">
+      <div class="lh-section-head lh-section-head--stacked" motionInView="fade-up">
+        <p class="lh-kicker">{{ t('tab.excursions') }}</p>
+        <h2 class="lh-heading">{{ t('det.otherExcursions') }}</h2>
+      </div>
+
+      <div class="lh-exc-grid" motionStagger [motionStaggerDelay]="0.05">
+        @for (o of others(); track o.slug) {
+          <article class="lh-exc-card" motionInteractive="card">
+            <a [routerLink]="['/excursions', o.slug]" class="lh-exc-card__media">
+              <div class="lh-exc-card__parallax" [motionParallax]="16">
+                <img [src]="o.image" [alt]="l(o.name)" class="lh-exc-card__img" referrerPolicy="no-referrer">
+              </div>
+            </a>
+
+            <div class="lh-exc-card__body">
+              <div class="lh-card-meta">
+                <span>{{ t('dur.' + o.duration) }}</span>
+                <span aria-hidden="true">·</span>
+                <span>{{ l(o.kind === 'mer' ? { fr: 'Mer', en: 'Sea' } : { fr: 'Terre', en: 'Land' }) }}</span>
+              </div>
+
+              <h3 class="lh-exc-card__title">
+                <a [routerLink]="['/excursions', o.slug]">{{ l(o.name) }}</a>
+              </h3>
+              <p class="lh-exc-card__place">{{ l(o.place) }}</p>
+
+              <div class="lh-exc-card__foot">
+                <div class="lh-price-block">
+                  @if (o.price !== undefined) {
+                    <span class="lh-price-block__prefix">{{ t('price.from') }}</span>
+                  }
+                  <span class="lh-price-block__val">{{ i18n.price(o.price) }}</span>
+                </div>
+                <div class="lh-card-actions">
+                  <a [routerLink]="['/excursions', o.slug]" class="lh-btn lh-btn--outline lh-btn--sm">{{ t('tours.details') }}</a>
+                  <a [routerLink]="['/booking', o.slug]" class="lh-btn lh-btn--dark lh-btn--sm">{{ t('tours.book') }}</a>
+                </div>
+              </div>
+            </div>
+          </article>
+        }
+      </div>
     </div>
   </section>
 } @else {
-  <section class="page-hero page-hero--small"><div class="container"><span class="page-hero__breadcrumb"><a routerLink="/">{{ t('nav.home') }}</a> / {{ t('det.notFoundExcCrumb') }}</span></div></section>
-  <section class="section"><div class="container"><p>{{ t('det.notFoundExc') }} <a routerLink="/excursions" class="details__link">{{ t('det.allExcursions') }}</a></p></div></section>
+  <section class="lh-page-hero page-hero">
+    <div class="lh-page-hero__bg" aria-hidden="true">
+      <img src="assets/images/banner_catamaran_parallax_1796757584596.jpg" alt="" class="lh-page-hero__img" referrerPolicy="no-referrer">
+    </div>
+    <div class="lh-page-hero__scrim" aria-hidden="true"></div>
+    <div class="lh-page-hero__inner">
+      <div class="lh-container">
+        <div class="lh-page-hero__crumb">
+          <a routerLink="/">{{ t('nav.home') }}</a>
+          <span aria-hidden="true">/</span>
+          <span>{{ t('det.notFoundExcCrumb') }}</span>
+        </div>
+        <h1 class="lh-page-hero__title">{{ t('det.notFoundExcCrumb') }}</h1>
+      </div>
+    </div>
+  </section>
+  <section class="lh-section">
+    <div class="lh-container">
+      <div class="lh-empty">
+        <i class="ri-compass-3-line lh-empty__icon" aria-hidden="true"></i>
+        <p class="lh-empty__text">{{ t('det.notFoundExc') }}</p>
+        <a routerLink="/excursions" class="lh-btn lh-btn--dark">{{ t('det.allExcursions') }}</a>
+      </div>
+    </div>
+  </section>
 }

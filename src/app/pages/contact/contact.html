@@ -1,101 +1,104 @@
-<!--==================== PAGE HERO ====================-->
-<section class="page-hero page-hero--photo">
-  <div class="page-hero__bg" aria-hidden="true" [motionParallax]="52" motionParallaxPreset="hero">
-    <img
-      src="https://images.pexels.com/photos/7744992/pexels-photo-7744992.jpeg?auto=compress&cs=tinysrgb&w=1600"
-      alt=""
-      class="page-hero__img"
-      fetchpriority="high"
-    >
+<!--==================== PARALLAX HERO ====================-->
+<section class="lh-page-hero page-hero">
+  <div class="lh-page-hero__bg" aria-hidden="true" [motionParallax]="56" motionParallaxPreset="hero">
+    <img src="assets/images/hero_mauritius_lagoon_1796757584608.jpg" alt="" class="lh-page-hero__img" referrerPolicy="no-referrer" fetchpriority="high">
   </div>
-  <div class="page-hero__shade" aria-hidden="true"></div>
-  <div class="page-hero__glow" aria-hidden="true" [motionParallax]="48" motionParallaxPreset="hero"></div>
-  <div class="page-hero__parallax" [motionParallax]="-18" motionParallaxPreset="hero">
-    <div class="container" motionStagger [motionStaggerDelay]="0.08">
-      <span class="page-hero__breadcrumb"><a routerLink="/">{{ t('nav.home') }}</a> / {{ t('nav.contact') }}</span>
-      <h1 class="page-hero__title">{{ t('ct.h1a') }}<b>{{ t('ct.h1b') }}</b></h1>
-      <p class="page-hero__description">{{ t('ct.heroDesc') }}</p>
+  <div class="lh-page-hero__scrim" aria-hidden="true"></div>
+
+  <div class="lh-page-hero__inner" [motionParallax]="-16" motionParallaxPreset="hero">
+    <div class="lh-container" motionStagger [motionStaggerDelay]="0.07">
+      <div class="lh-page-hero__crumb">
+        <a routerLink="/">{{ t('nav.home') }}</a>
+        <span aria-hidden="true">/</span>
+        <span>{{ t('nav.contact') }}</span>
+      </div>
+      <h1 class="lh-page-hero__title">{{ t('ct.h1a') }}<span class="lh-page-hero__accent">{{ t('ct.h1b') }}</span></h1>
+      <p class="lh-page-hero__desc">{{ t('ct.heroDesc') }}</p>
     </div>
   </div>
 </section>
 
 <!--==================== CONTACT ====================-->
-<section class="section contact">
-  <div class="container ct__layout">
+<section class="lh-section lh-contact">
+  <div class="lh-container lh-ct-layout">
     <!-- Coordonnées -->
-    <div [motionParallax]="-14">
-      <div class="ct__info" motionStagger [motionStaggerDelay]="0.08">
-        <h2 class="details__heading">{{ t('ct.infoTitle') }}</h2>
+    <div class="lh-ct-info" motionInView="fade-up">
+      <p class="lh-kicker">{{ t('nav.contact') }}</p>
+      <h2 class="lh-heading lh-ct-info__heading">{{ t('ct.infoTitle') }}</h2>
 
-      <div class="ct__card">
-        <span class="ct__icon"><i class="ri-map-pin-2-line"></i></span>
-        <div>
-          <span class="details__info-label">{{ t('ct.address') }}</span>
-          <address class="ct__value">
-            @for (line of info().addressLines; track line) { <span>{{ line }}</span> }
-          </address>
-          <a [href]="info().mapLink" target="_blank" rel="noopener" class="details__link">{{ t('ct.mapOpen') }}</a>
+      <div class="lh-ct-list">
+        <div class="lh-ct-item">
+          <span class="lh-ct-item__icon" aria-hidden="true"><i class="ri-map-pin-2-line"></i></span>
+          <div>
+            <span class="lh-fact__label">{{ t('ct.address') }}</span>
+            <address class="lh-ct-item__val">
+              @for (line of info().addressLines; track line) { <span>{{ line }}</span> }
+            </address>
+            <a [href]="info().mapLink" target="_blank" rel="noopener" class="lh-inline-link">{{ t('ct.mapOpen') }}</a>
+          </div>
+        </div>
+
+        <div class="lh-ct-item">
+          <span class="lh-ct-item__icon" aria-hidden="true"><i class="ri-phone-line"></i></span>
+          <div>
+            <span class="lh-fact__label">{{ t('ct.phone') }}</span>
+            <a [href]="info().phoneHref" class="lh-ct-item__val lh-ct-item__val--link">{{ info().phoneDisplay }}</a>
+          </div>
+        </div>
+
+        <div class="lh-ct-item">
+          <span class="lh-ct-item__icon" aria-hidden="true"><i class="ri-mail-line"></i></span>
+          <div>
+            <span class="lh-fact__label">{{ t('ct.email') }}</span>
+            <a [href]="'mailto:' + info().email" class="lh-ct-item__val lh-ct-item__val--link">{{ info().email }}</a>
+          </div>
         </div>
       </div>
 
-      <div class="ct__card">
-        <span class="ct__icon"><i class="ri-phone-line"></i></span>
-        <div>
-          <span class="details__info-label">{{ t('ct.phone') }}</span>
-          <a [href]="info().phoneHref" class="ct__value ct__value--link">{{ info().phoneDisplay }}</a>
-        </div>
-      </div>
-
-      <div class="ct__card">
-        <span class="ct__icon"><i class="ri-mail-line"></i></span>
-        <div>
-          <span class="details__info-label">{{ t('ct.email') }}</span>
-          <a [href]="'mailto:' + info().email" class="ct__value ct__value--link">{{ info().email }}</a>
-        </div>
-      </div>
-
-      <a [href]="info().phoneHref" class="button ct__call" motionInteractive="button"><i class="ri-phone-fill"></i> {{ t('ct.call') }}</a>
-      </div>
+      <a [href]="info().phoneHref" class="lh-btn lh-btn--dark" motionInteractive="button">
+        <i class="ri-phone-fill" aria-hidden="true"></i>
+        <span>{{ t('ct.call') }}</span>
+      </a>
     </div>
 
     <!-- Formulaire -->
-    <div class="ct__form-wrap" motionInView="fade-up" [motionDelay]="0.08">
+    <div class="lh-ct-panel" motionInView="fade-up" [motionDelay]="0.08">
       @if (sent()) {
-        <div class="bk__done" motionInView="zoom">
-          <i class="ri-mail-send-line bk__done-icon"></i>
-          <h2 class="details__heading">{{ t('ct.sent.title') }}</h2>
-          <p>{{ t('ct.sent.text') }}</p>
-          <div class="bk__nav bk__nav--center">
-            <button type="button" class="button button--light bk__ghost" (click)="reset()">{{ t('ct.sent.again') }}</button>
+        <div class="lh-done-card lh-done-card--flush" motionInView="zoom">
+          <span class="lh-done-card__icon" aria-hidden="true"><i class="ri-mail-send-line"></i></span>
+          <h2 class="lh-detail__heading">{{ t('ct.sent.title') }}</h2>
+          <p class="lh-done-card__text">{{ t('ct.sent.text') }}</p>
+          <div class="lh-done-card__actions">
+            <button type="button" class="lh-btn lh-btn--dark" (click)="reset()">{{ t('ct.sent.again') }}</button>
           </div>
         </div>
       } @else {
-        <h2 class="details__heading">{{ t('ct.formTitle') }}</h2>
-        <p class="ct__intro">{{ t('ct.formIntro') }}</p>
+        <h2 class="lh-detail__heading">{{ t('ct.formTitle') }}</h2>
+        <p class="lh-ct-intro">{{ t('ct.formIntro') }}</p>
 
-        <form class="ct__form" (submit)="submit($event)" novalidate>
-          <div class="bk__row">
+        <form class="lh-ct-form" (submit)="submit($event)" novalidate>
+          <div class="lh-form-row">
             <div>
-              <label class="booking__label" for="ct-name">{{ t('ct.name') }}</label>
-              <input id="ct-name" type="text" class="booking__field" autocomplete="name" [value]="form().name" (input)="setField('name', $event)">
-              @if (tried() && errors().name) { <p class="bk__error">{{ t('bk.err.required') }}</p> }
+              <label class="lh-field-label" for="ct-name">{{ t('ct.name') }}</label>
+              <input id="ct-name" type="text" class="lh-input" autocomplete="name" [value]="form().name" (input)="setField('name', $event)">
+              @if (tried() && errors().name) { <p class="lh-field-err">{{ t('bk.err.required') }}</p> }
             </div>
             <div>
-              <label class="booking__label" for="ct-email">{{ t('ct.mail') }}</label>
-              <input id="ct-email" type="email" class="booking__field" autocomplete="email" [value]="form().email" (input)="setField('email', $event)">
-              @if (tried() && errors().email) { <p class="bk__error">{{ t('bk.err.email') }}</p> }
+              <label class="lh-field-label" for="ct-email">{{ t('ct.mail') }}</label>
+              <input id="ct-email" type="email" class="lh-input" autocomplete="email" [value]="form().email" (input)="setField('email', $event)">
+              @if (tried() && errors().email) { <p class="lh-field-err">{{ t('bk.err.email') }}</p> }
             </div>
           </div>
 
-          <div class="bk__row">
+          <div class="lh-form-row">
             <div>
-              <label class="booking__label" for="ct-phone">{{ t('ct.tel') }}</label>
-              <input id="ct-phone" type="tel" class="booking__field" autocomplete="tel" [value]="form().phone" (input)="setField('phone', $event)">
-              @if (tried() && errors().phone) { <p class="bk__error">{{ t('bk.err.phone') }}</p> }
+              <label class="lh-field-label" for="ct-phone">{{ t('ct.tel') }}</label>
+              <input id="ct-phone" type="tel" class="lh-input" autocomplete="tel" [value]="form().phone" (input)="setField('phone', $event)">
+              @if (tried() && errors().phone) { <p class="lh-field-err">{{ t('bk.err.phone') }}</p> }
             </div>
             <div>
-              <label class="booking__label" for="ct-subject">{{ t('ct.subject') }}</label>
-              <select id="ct-subject" class="booking__field" (change)="setField('subject', $event)">
+              <label class="lh-field-label" for="ct-subject">{{ t('ct.subject') }}</label>
+              <select id="ct-subject" class="lh-input" (change)="setField('subject', $event)">
                 @for (s of subjects; track s) {
                   <option [value]="s" [selected]="form().subject === s">{{ t('ct.subj.' + s) }}</option>
                 }
@@ -103,30 +106,33 @@
             </div>
           </div>
 
-          <!-- Champ piège anti-robot : invisible pour les visiteurs -->
+          <!-- Champ piège anti-robot -->
           <div class="hp" aria-hidden="true">
             <label for="ct-website">Website</label>
             <input id="ct-website" type="text" tabindex="-1" autocomplete="off" [value]="form().website" (input)="setField('website', $event)">
           </div>
 
-          <label class="booking__label" for="ct-message">{{ t('ct.message') }}</label>
-          <textarea id="ct-message" class="booking__field bk__textarea" rows="6" [value]="form().message" (input)="setField('message', $event)"></textarea>
-          @if (tried() && errors().message) { <p class="bk__error">{{ t('ct.err.message') }}</p> }
+          <label class="lh-field-label" for="ct-message">{{ t('ct.message') }}</label>
+          <textarea id="ct-message" class="lh-input lh-textarea" rows="6" [value]="form().message" (input)="setField('message', $event)"></textarea>
+          @if (tried() && errors().message) { <p class="lh-field-err">{{ t('ct.err.message') }}</p> }
 
-          <label class="bk__check">
+          <label class="lh-check-row">
             <input type="checkbox" [checked]="accepted()" (change)="accepted.set(!accepted())">
             <span>{{ t('ct.consent') }}</span>
           </label>
-          @if (tried() && errors().consent) { <p class="bk__error">{{ t('ct.err.consent') }}</p> }
+          @if (tried() && errors().consent) { <p class="lh-field-err">{{ t('ct.err.consent') }}</p> }
 
           @if (sendError()) {
-            <p class="bk__alert" role="alert">
-              {{ t('ct.err.' + sendError()) }}
-              @if (sendError() === 'network') { <a [href]="mailto()" class="details__link">{{ t('ct.err.mail') }}</a> }
+            <p class="lh-alert-err" role="alert">
+              <span>{{ t('ct.err.' + sendError()) }}</span>
+              @if (sendError() === 'network') { <a [href]="mailto()" class="lh-inline-link">{{ t('ct.err.mail') }}</a> }
             </p>
           }
 
-          <button type="submit" class="button" motionInteractive="button" [disabled]="sending()">{{ sending() ? t('ct.sending') : t('ct.send') }}</button>
+          <button type="submit" class="lh-btn lh-btn--dark" motionInteractive="button" [disabled]="sending()">
+            <span>{{ sending() ? t('ct.sending') : t('ct.send') }}</span>
+            <i class="ri-arrow-right-line" aria-hidden="true"></i>
+          </button>
         </form>
       }
     </div>
@@ -134,13 +140,21 @@
 </section>
 
 <!--==================== CARTE ====================-->
-<section class="map section">
-  <div class="container">
-    <div class="tours__head" motionInView="fade-up">
-      <h2 class="tours__title">{{ t('ct.mapTitle') }}</h2>
-      <p class="tours__subtitle">{{ t('ct.mapText') }}</p>
+<section class="lh-section lh-map-sec">
+  <div class="lh-container">
+    <div class="lh-section-head" motionInView="fade-up">
+      <div>
+        <p class="lh-kicker">{{ t('ct.address') }}</p>
+        <h2 class="lh-heading">{{ t('ct.mapTitle') }}</h2>
+        <p class="lh-sublead">{{ t('ct.mapText') }}</p>
+      </div>
+      <a [href]="info().mapLink" target="_blank" rel="noopener" class="lh-btn lh-btn--outline" motionInteractive="button">
+        <span>{{ t('ct.mapOpen') }}</span>
+        <i class="ri-external-link-line" aria-hidden="true"></i>
+      </a>
     </div>
-    <div class="ct__map" motionInView="zoom" [motionDelay]="0.08">
+
+    <div class="lh-map-frame" motionInView="fade-up" [motionDelay]="0.08">
       <iframe
         [src]="mapUrl()"
         [title]="t('ct.mapAria')"
@@ -149,6 +163,5 @@
         allowfullscreen
       ></iframe>
     </div>
-    <a [href]="info().mapLink" target="_blank" rel="noopener" class="button ct__map-btn" motionInteractive="button">{{ t('ct.mapOpen') }}</a>
   </div>
 </section>

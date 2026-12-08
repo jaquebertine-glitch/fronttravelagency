@@ -1,43 +1,66 @@
-<aside class="booking" motionInView="fade-left" [motionDelay]="0.1">
-  <span class="booking__from">{{ t('book.from') }}</span>
-  <div class="booking__price">{{ i18n.price(current()) }} @if (current() !== undefined) { <span>{{ isPrivate() ? t('book.perGroup') : t('book.perPerson') }}</span> }</div>
-  @if (priceNote()) { <p class="booking__pricenote">{{ priceNote() }}</p> }
+<aside class="lh-aside" motionInView="fade-up" [motionDelay]="0.08">
+  <span class="lh-aside__kicker">{{ t('book.from') }}</span>
+  <div class="lh-aside__price">
+    <span class="lh-aside__price-val">{{ i18n.price(current()) }}</span>
+    @if (current() !== undefined) {
+      <span class="lh-aside__price-unit">{{ isPrivate() ? t('book.perGroup') : t('book.perPerson') }}</span>
+    }
+  </div>
+  @if (priceNote()) {
+    <p class="lh-aside__note-top">{{ priceNote() }}</p>
+  }
 
   @if (privatePrice() !== undefined) {
-    <span class="booking__label">{{ t('book.format') }}</span>
-    <div class="booking__slots">
-      <button type="button" class="booking__slot" motionInteractive="button" [class.active-slot]="!isPrivate()" (click)="isPrivate.set(false)">{{ t('book.shared') }}</button>
-      <button type="button" class="booking__slot" motionInteractive="button" [class.active-slot]="isPrivate()" (click)="isPrivate.set(true)">{{ t('book.private') }}</button>
+    <span class="lh-field-label">{{ t('book.format') }}</span>
+    <div class="lh-choice-grid">
+      <button type="button" class="lh-choice-btn" [class.is-active]="!isPrivate()" (click)="isPrivate.set(false)">
+        {{ t('book.shared') }}
+      </button>
+      <button type="button" class="lh-choice-btn" [class.is-active]="isPrivate()" (click)="isPrivate.set(true)">
+        {{ t('book.private') }}
+      </button>
     </div>
   }
 
-  <label class="booking__label" for="booking-date">{{ dateLabel() }}</label>
-  <input id="booking-date" type="date" class="booking__field" [value]="date()" (input)="onDate($event)">
+  <label class="lh-field-label" for="booking-date">{{ dateLabel() }}</label>
+  <input id="booking-date" type="date" class="lh-input" [value]="date()" (input)="onDate($event)">
 
   @if (slots().length) {
-    <span class="booking__label">{{ t('book.time') }}</span>
-    <div class="booking__slots">
+    <span class="lh-field-label">{{ t('book.time') }}</span>
+    <div class="lh-choice-grid">
       @for (s of slots(); track s) {
-        <button type="button" class="booking__slot" motionInteractive="button" [class.active-slot]="slot() === s" (click)="slot.set(s)">{{ s }}</button>
+        <button type="button" class="lh-choice-btn" [class.is-active]="slot() === s" (click)="slot.set(s)">
+          {{ s }}
+        </button>
       }
     </div>
   }
 
-  <label class="booking__label" for="booking-guests">{{ t('book.guests') }}</label>
-  <select id="booking-guests" class="booking__field" (change)="onGuests($event)">
+  <label class="lh-field-label" for="booking-guests">{{ t('book.guests') }}</label>
+  <select id="booking-guests" class="lh-input" (change)="onGuests($event)">
     @for (n of guestOptions; track n) {
       <option [value]="n" [selected]="n === guests()">{{ t(n > 1 ? 'book.guestMany' : 'book.guestOne', { n: n }) }}</option>
     }
   </select>
 
-  <div class="booking__total"><span>{{ t('book.total') }}</span><span>{{ total() }}</span></div>
+  <div class="lh-aside__total">
+    <span>{{ t('book.total') }}</span>
+    <span class="lh-aside__total-val">{{ total() }}</span>
+  </div>
 
   @if (slug()) {
-    <a [routerLink]="['/booking', slug()]" [queryParams]="queryParams()" class="button booking__button" motionInteractive="button">{{ t('book.button') }}</a>
+    <a [routerLink]="['/booking', slug()]" [queryParams]="queryParams()" class="lh-btn lh-btn--dark lh-btn--block" motionInteractive="button">
+      <span>{{ t('book.button') }}</span>
+      <i class="ri-arrow-right-line" aria-hidden="true"></i>
+    </a>
   } @else {
-    <a [href]="mailto()" class="button booking__button" motionInteractive="button">{{ t('book.button') }}</a>
+    <a [href]="mailto()" class="lh-btn lh-btn--dark lh-btn--block" motionInteractive="button">
+      <span>{{ t('book.button') }}</span>
+      <i class="ri-arrow-right-line" aria-hidden="true"></i>
+    </a>
   }
+
   @if (note()) {
-    <p class="booking__note">{{ note() }}</p>
+    <p class="lh-aside__footnote">{{ note() }}</p>
   }
 </aside>
