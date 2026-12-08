@@ -1,27 +1,27 @@
 <div class="adm-page-head">
   <div>
-    <h1 class="adm-page-title">Activités</h1>
-    <p class="adm-page-subtitle">Gérez les excursions et circuits affichés sur le site</p>
+    <h1 class="adm-page-title">{{ t('adm.act.title') }}</h1>
+    <p class="adm-page-subtitle">{{ t('adm.act.subtitle') }}</p>
   </div>
   <a routerLink="/admin/activities/new" uiButton size="sm">
     <ui-icon name="plus" [size]="15" />
-    Nouvelle activité
+    {{ t('adm.act.new') }}
   </a>
 </div>
 
 <div class="adm-toolbar">
   <div class="adm-toolbar-row">
     <div style="display: flex; flex-wrap: wrap; gap: 10px">
-      <div class="adm-segmented" role="group" aria-label="Filtrer par type">
-        <button type="button" class="adm-segment" [class.is-active]="type() === ''" (click)="setType('')">Tous types</button>
-        <button type="button" class="adm-segment" [class.is-active]="type() === 'excursion'" (click)="setType('excursion')">Excursions</button>
-        <button type="button" class="adm-segment" [class.is-active]="type() === 'circuit'" (click)="setType('circuit')">Circuits</button>
+      <div class="adm-segmented" role="group" [attr.aria-label]="t('adm.act.typeAria')">
+        <button type="button" class="adm-segment" [class.is-active]="type() === ''" (click)="setType('')">{{ t('adm.act.allTypes') }}</button>
+        <button type="button" class="adm-segment" [class.is-active]="type() === 'excursion'" (click)="setType('excursion')">{{ t('adm.act.excursions') }}</button>
+        <button type="button" class="adm-segment" [class.is-active]="type() === 'circuit'" (click)="setType('circuit')">{{ t('adm.act.circuits') }}</button>
       </div>
 
-      <div class="adm-segmented" role="group" aria-label="Filtrer par visibilité">
-        <button type="button" class="adm-segment" [class.is-active]="active() === ''" (click)="setActive('')">Toutes</button>
-        <button type="button" class="adm-segment" [class.is-active]="active() === '1'" (click)="setActive('1')">En ligne</button>
-        <button type="button" class="adm-segment" [class.is-active]="active() === '0'" (click)="setActive('0')">Masquées</button>
+      <div class="adm-segmented" role="group" [attr.aria-label]="t('adm.act.visAria')">
+        <button type="button" class="adm-segment" [class.is-active]="active() === ''" (click)="setActive('')">{{ t('adm.act.allVis') }}</button>
+        <button type="button" class="adm-segment" [class.is-active]="active() === '1'" (click)="setActive('1')">{{ t('adm.act.online') }}</button>
+        <button type="button" class="adm-segment" [class.is-active]="active() === '0'" (click)="setActive('0')">{{ t('adm.act.hidden') }}</button>
       </div>
     </div>
 
@@ -30,8 +30,8 @@
       <input
         type="search"
         class="adm-input"
-        placeholder="Rechercher une activité ou un lieu…"
-        aria-label="Rechercher une activité"
+        [placeholder]="t('adm.act.searchPh')"
+        [attr.aria-label]="t('adm.act.searchAria')"
         [value]="search()"
         (input)="onSearch($event)"
       />
@@ -43,9 +43,9 @@
   <ui-card>
     <ui-empty-state
       tone="error"
-      title="Impossible de charger les activités"
-      description="Le serveur n’a pas répondu. Vérifiez votre connexion et réessayez."
-      actionLabel="Réessayer"
+      [title]="t('adm.act.errTitle')"
+      [description]="t('adm.act.errDesc')"
+      [actionLabel]="t('adm.common.retry')"
       (action)="load()"
     />
   </ui-card>
@@ -56,9 +56,9 @@
     } @else if (sortedItems().length === 0) {
       <ui-empty-state
         icon="map"
-        title="Aucune activité trouvée"
-        [description]="hasActiveFilters() ? 'Aucune offre ne correspond aux filtres actuels.' : 'Créez votre première excursion ou votre premier circuit.'"
-        [actionLabel]="hasActiveFilters() ? 'Réinitialiser les filtres' : ''"
+        [title]="t('adm.act.emptyTitle')"
+        [description]="hasActiveFilters() ? t('adm.act.emptyFiltered') : t('adm.act.emptyDefault')"
+        [actionLabel]="hasActiveFilters() ? t('adm.common.resetFilters') : ''"
         (action)="resetFilters()"
       />
     } @else {
@@ -66,28 +66,28 @@
         <table class="adm-table">
           <thead>
             <tr>
-              <th style="width: 68px">Visuel</th>
+              <th style="width: 68px">{{ t('adm.act.colVisual') }}</th>
               <th [attr.aria-sort]="sortField() === 'name' ? (sortDir() === 'asc' ? 'ascending' : 'descending') : 'none'">
                 <button type="button" class="adm-sort-btn" (click)="toggleSort('name')">
-                  <span>Activité</span>
+                  <span>{{ t('adm.act.colActivity') }}</span>
                   <ui-icon [name]="sortField() === 'name' ? (sortDir() === 'asc' ? 'arrow-up' : 'arrow-down') : 'arrow-up-down'" [size]="13" />
                 </button>
               </th>
-              <th>Type</th>
+              <th>{{ t('adm.act.colType') }}</th>
               <th [attr.aria-sort]="sortField() === 'price' ? (sortDir() === 'asc' ? 'ascending' : 'descending') : 'none'">
                 <button type="button" class="adm-sort-btn" (click)="toggleSort('price')">
-                  <span>Tarif</span>
+                  <span>{{ t('adm.act.colPrice') }}</span>
                   <ui-icon [name]="sortField() === 'price' ? (sortDir() === 'asc' ? 'arrow-up' : 'arrow-down') : 'arrow-up-down'" [size]="13" />
                 </button>
               </th>
               <th [attr.aria-sort]="sortField() === 'bookings' ? (sortDir() === 'asc' ? 'ascending' : 'descending') : 'none'">
                 <button type="button" class="adm-sort-btn" (click)="toggleSort('bookings')">
-                  <span>Réservations</span>
+                  <span>{{ t('adm.act.colBookings') }}</span>
                   <ui-icon [name]="sortField() === 'bookings' ? (sortDir() === 'asc' ? 'arrow-up' : 'arrow-down') : 'arrow-up-down'" [size]="13" />
                 </button>
               </th>
-              <th>Visibilité</th>
-              <th style="text-align: right">Actions</th>
+              <th>{{ t('adm.act.colVisibility') }}</th>
+              <th style="text-align: right">{{ t('adm.common.actions') }}</th>
             </tr>
           </thead>
           <tbody>
@@ -103,20 +103,20 @@
                   }
                 </td>
                 <td>
-                  <span class="adm-cell-primary">{{ a.name.fr }}</span>
+                  <span class="adm-cell-primary">{{ adm.l(a.name) }}</span>
                   <span class="adm-cell-sub">
                     {{ a.slug }}@if (a.primary_category) { · {{ a.primary_category }} }
                   </span>
                 </td>
                 <td>
                   <ui-badge [tone]="a.type === 'circuit' ? 'info' : 'neutral'" [dot]="false">
-                    {{ a.type === 'circuit' ? 'Circuit' : 'Excursion' }}
+                    {{ a.type === 'circuit' ? t('adm.common.circuit') : t('adm.common.excursion') }}
                   </ui-badge>
                 </td>
                 <td class="adm-tabular">
                   <span class="adm-cell-primary">{{ eur(a.price) }}</span>
                   @if (a.private_price !== null) {
-                    <span class="adm-cell-sub">Privé : {{ eur(a.private_price) }}</span>
+                    <span class="adm-cell-sub">{{ t('adm.common.private') }} : {{ eur(a.private_price) }}</span>
                   }
                 </td>
                 <td class="adm-tabular">{{ a.bookings_count ?? 0 }}</td>
@@ -127,7 +127,7 @@
                     [class.is-on]="a.is_active"
                     role="switch"
                     [attr.aria-checked]="a.is_active"
-                    [attr.aria-label]="'Mettre en ligne ' + a.name.fr"
+                    [attr.aria-label]="t('adm.act.toggleAria', { name: adm.l(a.name) })"
                     (click)="toggle(a)"
                   >
                     <span class="adm-switch__thumb"></span>
@@ -138,16 +138,16 @@
                     <a
                       [routerLink]="['/admin/activities', a.id]"
                       class="adm-icon-btn"
-                      aria-label="Modifier"
-                      title="Modifier"
+                      [attr.aria-label]="t('adm.common.edit')"
+                      [title]="t('adm.common.edit')"
                     >
                       <ui-icon name="pencil" [size]="15" />
                     </a>
                     <button
                       type="button"
                       class="adm-icon-btn adm-icon-btn--danger"
-                      aria-label="Supprimer"
-                      title="Supprimer"
+                      [attr.aria-label]="t('adm.common.delete')"
+                      [title]="t('adm.common.delete')"
                       (click)="remove(a)"
                     >
                       <ui-icon name="trash-2" [size]="15" />
@@ -163,3 +163,4 @@
     }
   </ui-card>
 }
+

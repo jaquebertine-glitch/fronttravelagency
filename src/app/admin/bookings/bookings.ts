@@ -1,10 +1,10 @@
 import { DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { AdminApi } from '../admin-api.service';
+import { AdminI18n } from '../admin-i18n';
 import { AdminBooking, BookingStatus, STATUS_LABELS } from '../admin.types';
-import { eur } from '../admin.util';
 import { UiBadge, UiBadgeTone } from '../shared/ui/badge/ui-badge';
 import { UiButton } from '../shared/ui/button/ui-button';
 import { UiCard } from '../shared/ui/card/ui-card';
@@ -41,16 +41,20 @@ export class AdminBookings {
   private readonly route = inject(ActivatedRoute);
   private readonly toast = inject(ToastService);
   private readonly confirm = inject(ConfirmModalService);
+  protected readonly adm = inject(AdminI18n);
+  protected readonly t = this.adm.t;
+  protected readonly eur = this.adm.eur;
 
-  protected readonly labels = STATUS_LABELS;
   protected readonly statuses = Object.keys(STATUS_LABELS) as BookingStatus[];
-  protected readonly eur = eur;
-  protected readonly notePresets = [
-    'Prise en charge confirmée à 08:30',
-    'Chauffeur assigné',
-    'Paiement reçu sur place',
-    'Rappel envoyé par WhatsApp',
-  ];
+  protected readonly notePresets = computed(() => {
+    this.adm.lang();
+    return [
+      this.t('adm.bk.preset1'),
+      this.t('adm.bk.preset2'),
+      this.t('adm.bk.preset3'),
+      this.t('adm.bk.preset4'),
+    ];
+  });
 
   protected readonly items = signal<AdminBooking[]>([]);
   protected readonly page = signal(1);
@@ -69,6 +73,10 @@ export class AdminBookings {
   protected readonly hasActiveFilters = computed(
     () => !!(this.status() || this.search() || this.from() || this.to()),
   );
+  protected readonly countLabel = computed(() => {
+    const n = this.total();
+    return this.t(n > 1 ? 'adm.bk.countMany' : 'adm.bk.countOne', { n });
+  });
   private timer?: ReturnType<typeof setTimeout>;
 
   // Détail / changement de statut
@@ -86,6 +94,16 @@ export class AdminBookings {
       this.status.set(nextStatus);
       this.search.set(nextSearch);
       this.page.set(1);
+      this.load();
+    });
+
+    let initialized = false;
+    effect(() => {
+      this.adm.lang();
+      if (!initialized) {
+        initialized = true;
+        return;
+      }
       this.load();
     });
   }
@@ -110,6 +128,11 @@ export class AdminBookings {
           this.page.set(p.page);
           this.lastPage.set(p.lastPage);
           this.total.set(p.total);
+          const cur = this.selected();
+          if (cur) {
+            const refreshed = p.items.find((b) => b.id === cur.id);
+            if (refreshed) this.selected.set(refreshed);
+          }
           this.loading.set(false);
         },
         error: () => {
@@ -201,12 +224,12 @@ export class AdminBookings {
           this.items.update((list) => list.map((b) => (b.id === updated.id ? updated : b)));
           this.selected.set(updated);
           this.saving.set(false);
-          this.toast.success(`Réservation ${updated.reference} mise à jour.`);
+          this.toast.success(this.t('adm.bk.toastUpdated', { ref: updated.reference }));
         },
         error: () => {
           this.saving.set(false);
-          this.failure.set('La mise à jour a échoué. Réessayez.');
-          this.toast.error('Impossible de mettre à jour la réservation.');
+          this.failure.set(this.t('adm.bk.errUpdateInline'));
+          this.toast.error(this.t('adm.bk.errUpdateToast'));
         },
       });
   }
@@ -216,9 +239,11 @@ export class AdminBookings {
     if (!booking) return;
 
     const ok = await this.confirm.ask({
-      title: `Supprimer ${booking.reference} ?`,
-      message: `La réservation de ${booking.customer.first_name} ${booking.customer.last_name} sera définitivement supprimée.`,
-      confirmLabel: 'Supprimer',
+      title: this.t('adm.bk.confirmDeleteTitle', { ref: booking.reference }),
+      message: this.t('adm.bk.confirmDeleteMsg', {
+        name: `${booking.customer.first_name} ${booking.customer.last_name}`,
+      }),
+      confirmLabel: this.t('adm.common.delete'),
       tone: 'danger',
     });
     if (!ok) return;
@@ -228,11 +253,11 @@ export class AdminBookings {
         this.items.update((list) => list.filter((b) => b.id !== booking.id));
         this.total.update((n) => Math.max(0, n - 1));
         this.selected.set(null);
-        this.toast.success('Réservation supprimée.');
+        this.toast.success(this.t('adm.bk.toastDeleted'));
       },
       error: () => {
-        this.failure.set('Suppression impossible.');
-        this.toast.error('Suppression impossible.');
+        this.failure.set(this.t('adm.common.deleteFailed'));
+        this.toast.error(this.t('adm.common.deleteFailed'));
       },
     });
   }

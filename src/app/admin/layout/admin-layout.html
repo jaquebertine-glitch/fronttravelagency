@@ -3,14 +3,24 @@
     <div class="adm-backdrop" (click)="mobileMenuOpen.set(false)" aria-hidden="true"></div>
   }
 
-  <aside class="adm-sidebar" [class.is-open]="mobileMenuOpen()" aria-label="Navigation principale">
+  <aside class="adm-sidebar" [class.is-open]="mobileMenuOpen()" [attr.aria-label]="t('adm.nav.ariaMain')">
     <div class="adm-sidebar__head">
-      <a routerLink="/admin/dashboard" class="adm-brand" title="Lotus Holidays Administration">
-        <span class="adm-brand__mark" aria-hidden="true">LH</span>
+      <a routerLink="/admin/dashboard" class="adm-brand" [attr.title]="t('adm.nav.brandTitle')">
+        @if (logoOk()) {
+          <img
+            src="img/logo.jpg"
+            alt="Lotus Holidays"
+            class="adm-brand__logo"
+            data-fallback="skip"
+            (error)="logoOk.set(false)"
+          />
+        } @else {
+          <span class="adm-brand__mark" aria-hidden="true">LH</span>
+        }
         @if (!theme.sidebarCollapsed()) {
           <span class="adm-brand__text">
             <strong>Lotus Holidays</strong>
-            <small>Back-office</small>
+            <small>{{ t('adm.common.backoffice') }}</small>
           </span>
         }
       </a>
@@ -18,7 +28,7 @@
       <button
         type="button"
         class="adm-sidebar__collapse"
-        [attr.aria-label]="theme.sidebarCollapsed() ? 'Déplier la barre latérale' : 'Replier la barre latérale'"
+        [attr.aria-label]="theme.sidebarCollapsed() ? t('adm.nav.expandSidebar') : t('adm.nav.collapseSidebar')"
         [attr.aria-expanded]="!theme.sidebarCollapsed()"
         (click)="theme.toggleSidebar()"
       >
@@ -28,25 +38,25 @@
       <button
         type="button"
         class="adm-sidebar__close"
-        aria-label="Fermer le menu"
+        [attr.aria-label]="t('adm.nav.closeMenu')"
         (click)="mobileMenuOpen.set(false)"
       >
         <ui-icon name="x" [size]="18" />
       </button>
     </div>
 
-    <nav class="adm-nav" aria-label="Modules d'administration">
+    <nav class="adm-nav" [attr.aria-label]="t('adm.nav.ariaModules')">
       @for (item of nav; track item.path) {
         <a
           [routerLink]="['/admin', item.path]"
           routerLinkActive="is-active"
           class="adm-nav__link"
-          [attr.title]="theme.sidebarCollapsed() ? item.label : null"
+          [attr.title]="theme.sidebarCollapsed() ? t(item.labelKey) : null"
           (click)="mobileMenuOpen.set(false)"
         >
           <ui-icon [name]="item.icon" [size]="18" />
           @if (!theme.sidebarCollapsed()) {
-            <span class="adm-nav__label">{{ item.label }}</span>
+            <span class="adm-nav__label">{{ t(item.labelKey) }}</span>
             @if (badgeFor(item.path) > 0) {
               <span class="adm-nav__count adm-tabular">{{ badgeFor(item.path) }}</span>
             }
@@ -59,23 +69,23 @@
       <a
         routerLink="/"
         class="adm-nav__link"
-        [attr.title]="theme.sidebarCollapsed() ? 'Voir le site public' : null"
+        [attr.title]="theme.sidebarCollapsed() ? t('adm.nav.viewPublicSite') : null"
       >
         <ui-icon name="external-link" [size]="18" />
         @if (!theme.sidebarCollapsed()) {
-          <span class="adm-nav__label">Voir le site</span>
+          <span class="adm-nav__label">{{ t('adm.nav.viewSite') }}</span>
         }
       </a>
 
       <button
         type="button"
         class="adm-nav__link adm-nav__link--danger"
-        [attr.title]="theme.sidebarCollapsed() ? 'Déconnexion' : null"
+        [attr.title]="theme.sidebarCollapsed() ? t('adm.nav.logout') : null"
         (click)="logout()"
       >
         <ui-icon name="log-out" [size]="18" />
         @if (!theme.sidebarCollapsed()) {
-          <span class="adm-nav__label">Déconnexion</span>
+          <span class="adm-nav__label">{{ t('adm.nav.logout') }}</span>
         }
       </button>
     </div>
@@ -87,7 +97,7 @@
         <button
           type="button"
           class="adm-icon-btn adm-topbar__burger"
-          aria-label="Ouvrir le menu"
+          [attr.aria-label]="t('adm.nav.openMenu')"
           [attr.aria-expanded]="mobileMenuOpen()"
           (click)="mobileMenuOpen.set(true)"
         >
@@ -101,18 +111,34 @@
           type="button"
           class="adm-cmd-trigger"
           (click)="commandOpen.set(true)"
-          aria-label="Recherche rapide (Ctrl+K)"
+          [attr.aria-label]="t('adm.nav.quickSearch')"
         >
           <ui-icon name="search" [size]="15" />
-          <span class="adm-cmd-trigger__text">Rechercher…</span>
+          <span class="adm-cmd-trigger__text">{{ t('adm.nav.searchShort') }}</span>
           <kbd class="adm-cmd-trigger__kbd">⌘K</kbd>
         </button>
+
+        <div class="adm-lang" role="group" [attr.aria-label]="t('adm.nav.langAria')">
+          @for (lg of adm.langs; track lg.code) {
+            <button
+              type="button"
+              class="adm-lang__btn"
+              [class.is-active]="adm.lang() === lg.code"
+              [attr.aria-label]="lg.label"
+              [attr.aria-pressed]="adm.lang() === lg.code"
+              (click)="adm.setLang(lg.code)"
+            >
+              <img [src]="lg.flag" [alt]="lg.label" class="adm-lang__flag" />
+              <span>{{ lg.short }}</span>
+            </button>
+          }
+        </div>
 
         <button
           type="button"
           class="adm-icon-btn"
-          [attr.aria-label]="theme.theme() === 'dark' ? 'Activer le thème clair' : 'Activer le thème sombre'"
-          [title]="theme.theme() === 'dark' ? 'Thème clair' : 'Thème sombre'"
+          [attr.aria-label]="theme.theme() === 'dark' ? t('adm.nav.themeLight') : t('adm.nav.themeDark')"
+          [title]="theme.theme() === 'dark' ? t('adm.nav.themeLightTitle') : t('adm.nav.themeDarkTitle')"
           (click)="theme.toggleTheme()"
         >
           <ui-icon [name]="theme.theme() === 'dark' ? 'sun' : 'moon'" [size]="17" />
@@ -122,7 +148,7 @@
           <button
             type="button"
             class="adm-icon-btn adm-notif-btn"
-            aria-label="Notifications"
+            [attr.aria-label]="t('adm.nav.notifications')"
             [attr.aria-expanded]="notifOpen()"
             (click)="toggleNotif()"
           >
@@ -133,23 +159,23 @@
           </button>
 
           @if (notifOpen()) {
-            <div class="adm-popover" role="region" aria-label="Centre d'alertes">
+            <div class="adm-popover" role="region" [attr.aria-label]="t('adm.nav.alertsCenter')">
               <div class="adm-popover__head">
-                <strong>Alertes en cours</strong>
-                <span class="adm-popover__sub">Données tableau de bord</span>
+                <strong>{{ t('adm.nav.alertsTitle') }}</strong>
+                <span class="adm-popover__sub">{{ t('adm.nav.alertsSub') }}</span>
               </div>
               <div class="adm-popover__body">
                 @if (pendingBookings() === null && unreadMessages() === null) {
-                  <p class="adm-popover__empty">Serveur indisponible pour actualiser les alertes.</p>
+                  <p class="adm-popover__empty">{{ t('adm.nav.alertsUnavailable') }}</p>
                 } @else if (notifCount() === 0) {
-                  <p class="adm-popover__empty">Aucune demande en attente.</p>
+                  <p class="adm-popover__empty">{{ t('adm.nav.alertsEmpty') }}</p>
                 } @else {
                   @if ((pendingBookings() ?? 0) > 0) {
                     <a routerLink="/admin/bookings" [queryParams]="{ status: 'pending' }" class="adm-popover__item" (click)="notifOpen.set(false)">
                       <ui-icon name="calendar-check" [size]="16" />
                       <span>
-                        <strong>{{ pendingBookings() }} réservation{{ (pendingBookings() ?? 0) > 1 ? 's' : '' }} en attente</strong>
-                        <small>À confirmer ou traiter</small>
+                        <strong>{{ pendingSummary() }}</strong>
+                        <small>{{ t('adm.nav.pendingBookingHint') }}</small>
                       </span>
                     </a>
                   }
@@ -157,8 +183,8 @@
                     <a routerLink="/admin/messages" [queryParams]="{ status: 'new' }" class="adm-popover__item" (click)="notifOpen.set(false)">
                       <ui-icon name="mail" [size]="16" />
                       <span>
-                        <strong>{{ unreadMessages() }} nouveau{{ (unreadMessages() ?? 0) > 1 ? 'x' : '' }} message{{ (unreadMessages() ?? 0) > 1 ? 's' : '' }}</strong>
-                        <small>Boîte de réception contact</small>
+                        <strong>{{ unreadSummary() }}</strong>
+                        <small>{{ t('adm.nav.unreadMsgHint') }}</small>
                       </span>
                     </a>
                   }
@@ -172,7 +198,7 @@
           <button
             type="button"
             class="adm-profile-btn"
-            aria-label="Menu utilisateur"
+            [attr.aria-label]="t('adm.nav.userMenu')"
             [attr.aria-expanded]="profileOpen()"
             (click)="toggleProfile()"
           >
@@ -187,18 +213,18 @@
             <div class="adm-popover adm-popover--sm" role="menu">
               @if (auth.user(); as user) {
                 <div class="adm-popover__head">
-                  <strong>{{ user.name || 'Administrateur' }}</strong>
+                  <strong>{{ user.name || t('adm.common.administrator') }}</strong>
                   <span class="adm-popover__sub">{{ user.email }}</span>
                 </div>
               }
               <div class="adm-popover__body">
                 <a routerLink="/" class="adm-popover__item" role="menuitem" (click)="profileOpen.set(false)">
                   <ui-icon name="external-link" [size]="15" />
-                  <span>Voir le site public</span>
+                  <span>{{ t('adm.nav.viewPublicSite') }}</span>
                 </a>
                 <button type="button" class="adm-popover__item adm-popover__item--danger" role="menuitem" (click)="logout()">
                   <ui-icon name="log-out" [size]="15" />
-                  <span>Se déconnecter</span>
+                  <span>{{ t('adm.nav.signOut') }}</span>
                 </button>
               </div>
             </div>
@@ -216,3 +242,4 @@
   <ui-toast-container />
   <ui-confirm-modal />
 </div>
+

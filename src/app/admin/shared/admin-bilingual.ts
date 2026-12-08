@@ -1,5 +1,6 @@
-import { ChangeDetectionStrategy, Component, input, model } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input, model } from '@angular/core';
 import { LText } from '../../i18n/i18n.service';
+import { AdminI18n } from '../admin-i18n';
 import { UiTextarea } from './ui/textarea/ui-textarea';
 
 /** Champ de texte en deux langues (français / anglais). */
@@ -78,8 +79,8 @@ import { UiTextarea } from './ui/textarea/ui-textarea';
               mode="editorial"
               [rows]="rows()"
               [invalid]="!!error() && !value().fr.trim()"
-              placeholder="Version française"
-              [ariaLabel]="(label() || 'Champ') + ' (Français)'"
+              [placeholder]="t('adm.bi.frPh')"
+              [ariaLabel]="(label() || t('adm.bi.fieldDefault')) + ' (' + t('adm.bi.frName') + ')'"
               [value]="value().fr"
               (valueChange)="setValue('fr', $event)"
             />
@@ -88,8 +89,8 @@ import { UiTextarea } from './ui/textarea/ui-textarea';
               type="text"
               class="adm-input"
               [class.is-invalid]="!!error() && !value().fr.trim()"
-              placeholder="Version française"
-              [attr.aria-label]="(label() || 'Champ') + ' (Français)'"
+              [placeholder]="t('adm.bi.frPh')"
+              [attr.aria-label]="(label() || t('adm.bi.fieldDefault')) + ' (' + t('adm.bi.frName') + ')'"
               [value]="value().fr"
               (input)="set('fr', $event)"
             />
@@ -102,8 +103,8 @@ import { UiTextarea } from './ui/textarea/ui-textarea';
               mode="editorial"
               [rows]="rows()"
               [invalid]="!!error() && !value().en.trim()"
-              placeholder="English version"
-              [ariaLabel]="(label() || 'Field') + ' (English)'"
+              [placeholder]="t('adm.bi.enPh')"
+              [ariaLabel]="(label() || t('adm.bi.fieldDefault')) + ' (' + t('adm.bi.enName') + ')'"
               [value]="value().en"
               (valueChange)="setValue('en', $event)"
             />
@@ -112,8 +113,8 @@ import { UiTextarea } from './ui/textarea/ui-textarea';
               type="text"
               class="adm-input"
               [class.is-invalid]="!!error() && !value().en.trim()"
-              placeholder="English version"
-              [attr.aria-label]="(label() || 'Field') + ' (English)'"
+              [placeholder]="t('adm.bi.enPh')"
+              [attr.aria-label]="(label() || t('adm.bi.fieldDefault')) + ' (' + t('adm.bi.enName') + ')'"
               [value]="value().en"
               (input)="set('en', $event)"
             />
@@ -127,6 +128,9 @@ import { UiTextarea } from './ui/textarea/ui-textarea';
   `,
 })
 export class AdminBilingual {
+  protected readonly adm = inject(AdminI18n);
+  protected readonly t = this.adm.t;
+
   readonly label = input('');
   readonly multiline = input(false);
   readonly rows = input(3);

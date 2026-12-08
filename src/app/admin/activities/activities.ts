@@ -2,8 +2,8 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { AdminApi } from '../admin-api.service';
+import { AdminI18n } from '../admin-i18n';
 import { AdminActivity } from '../admin.types';
-import { eur } from '../admin.util';
 import { UiBadge } from '../shared/ui/badge/ui-badge';
 import { UiButton } from '../shared/ui/button/ui-button';
 import { UiCard } from '../shared/ui/card/ui-card';
@@ -25,7 +25,9 @@ export class AdminActivities {
   private readonly route = inject(ActivatedRoute);
   private readonly toast = inject(ToastService);
   private readonly confirm = inject(ConfirmModalService);
-  protected readonly eur = eur;
+  protected readonly adm = inject(AdminI18n);
+  protected readonly t = this.adm.t;
+  protected readonly eur = this.adm.eur;
 
   protected readonly items = signal<AdminActivity[]>([]);
   protected readonly page = signal(1);
@@ -43,12 +45,13 @@ export class AdminActivities {
   protected readonly hasActiveFilters = computed(() => !!(this.type() || this.search() || this.active()));
 
   protected readonly sortedItems = computed(() => {
+    const lang = this.adm.lang();
     const list = [...this.items()];
     const field = this.sortField();
     if (field === 'none') return list;
     const dir = this.sortDir() === 'asc' ? 1 : -1;
     return list.sort((a, b) => {
-      if (field === 'name') return a.name.fr.localeCompare(b.name.fr, 'fr') * dir;
+      if (field === 'name') return this.adm.l(a.name).localeCompare(this.adm.l(b.name), lang) * dir;
       if (field === 'price') return ((a.price ?? 0) - (b.price ?? 0)) * dir;
       return ((a.bookings_count ?? 0) - (b.bookings_count ?? 0)) * dir;
     });
@@ -137,17 +140,17 @@ export class AdminActivities {
     this.api.updateActivity(activity.id, { is_active: !activity.is_active }).subscribe({
       next: (updated) => {
         this.items.update((list) => list.map((a) => (a.id === updated.id ? { ...a, is_active: updated.is_active } : a)));
-        this.toast.success(updated.is_active ? 'Activité mise en ligne.' : 'Activité masquée du site.');
+        this.toast.success(updated.is_active ? this.t('adm.act.toastPublished') : this.t('adm.act.toastHidden'));
       },
-      error: () => this.toast.error('Modification impossible.'),
+      error: () => this.toast.error(this.t('adm.common.updateFailed')),
     });
   }
 
   protected async remove(activity: AdminActivity): Promise<void> {
     const ok = await this.confirm.ask({
-      title: `Supprimer « ${activity.name.fr} » ?`,
-      message: 'Cette activité sera retirée du catalogue. Les réservations existantes sont conservées.',
-      confirmLabel: 'Supprimer',
+      title: this.t('adm.act.confirmDeleteTitle', { name: this.adm.l(activity.name) }),
+      message: this.t('adm.act.confirmDeleteMsg'),
+      confirmLabel: this.t('adm.common.delete'),
       tone: 'danger',
     });
     if (!ok) return;
@@ -156,9 +159,9 @@ export class AdminActivities {
       next: () => {
         this.items.update((list) => list.filter((a) => a.id !== activity.id));
         this.total.update((n) => Math.max(0, n - 1));
-        this.toast.success('Activité supprimée.');
+        this.toast.success(this.t('adm.act.toastDeleted'));
       },
-      error: () => this.toast.error('Suppression impossible.'),
+      error: () => this.toast.error(this.t('adm.common.deleteFailed')),
     });
   }
 }

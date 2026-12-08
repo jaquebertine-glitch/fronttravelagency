@@ -4,8 +4,9 @@ import { forkJoin, of, switchMap } from 'rxjs';
 import { toApiError } from '../../services/api.service';
 import { BookingPayload } from '../../services/api.types';
 import { AdminApi } from '../admin-api.service';
+import { AdminI18n } from '../admin-i18n';
 import { AdminActivity, AdminBooking, BookingStatus, STATUS_LABELS } from '../admin.types';
-import { errorMessages, eur } from '../admin.util';
+import { errorMessages } from '../admin.util';
 import { UiBadge } from '../shared/ui/badge/ui-badge';
 import { UiButton } from '../shared/ui/button/ui-button';
 import { UiCard } from '../shared/ui/card/ui-card';
@@ -85,19 +86,23 @@ export class AdminBookingForm implements OnInit {
   private readonly api = inject(AdminApi);
   private readonly router = inject(Router);
   private readonly toast = inject(ToastService);
+  protected readonly adm = inject(AdminI18n);
+  protected readonly t = this.adm.t;
+  protected readonly eur = this.adm.eur;
 
   readonly id = input<string>();
 
   protected readonly today = new Date().toISOString().slice(0, 10);
   protected readonly statuses = Object.keys(STATUS_LABELS) as BookingStatus[];
-  protected readonly statusLabels = STATUS_LABELS;
-  protected readonly eur = eur;
-  protected readonly adminNotePresets = [
-    'Prise en charge confirmée à 08:30',
-    'Chauffeur assigné',
-    'Paiement reçu sur place',
-    'Rappel envoyé par WhatsApp',
-  ];
+  protected readonly adminNotePresets = computed(() => {
+    this.adm.lang();
+    return [
+      this.t('adm.bk.preset1'),
+      this.t('adm.bk.preset2'),
+      this.t('adm.bk.preset3'),
+      this.t('adm.bk.preset4'),
+    ];
+  });
 
   protected readonly form = signal<BookingFormState>(defaultForm(this.today));
   protected readonly activities = signal<AdminActivity[]>([]);
@@ -114,6 +119,12 @@ export class AdminBookingForm implements OnInit {
   protected readonly selectedActivity = computed(
     () => this.activities().find((a) => a.slug === this.form().activitySlug) ?? null,
   );
+
+  protected readonly selectedActivityName = computed(() => {
+    const selected = this.selectedActivity();
+    if (selected) return this.adm.l(selected.name);
+    return this.original()?.activity?.name || '—';
+  });
 
   protected readonly hasPrivate = computed(() => {
     const a = this.selectedActivity();
@@ -256,7 +267,7 @@ export class AdminBookingForm implements OnInit {
       .subscribe({
         next: (updated) => {
           this.saving.set(false);
-          this.toast.success(`Statut de ${updated.reference} mis à jour.`);
+          this.toast.success(this.t('adm.bkf.toastStatusUpdated', { ref: updated.reference }));
           void this.router.navigate(['/admin/bookings']);
         },
         error: (e) => {
@@ -293,9 +304,9 @@ export class AdminBookingForm implements OnInit {
         next: (res) => {
           this.saving.set(false);
           if (res.statusSyncFailed) {
-            this.toast.warning(`Réservation ${res.reference} créée, mais le statut initial reste à vérifier.`);
+            this.toast.warning(this.t('adm.bkf.toastCreatedWarn', { ref: res.reference }));
           } else {
-            this.toast.success(`Réservation ${res.reference} créée.`);
+            this.toast.success(this.t('adm.bkf.toastCreated', { ref: res.reference }));
           }
           void this.router.navigate(['/admin/bookings'], { queryParams: { search: res.reference } });
         },
@@ -353,7 +364,7 @@ export class AdminBookingForm implements OnInit {
       .subscribe({
         next: (updated) => {
           this.saving.set(false);
-          this.toast.success(`Réservation ${updated.reference} mise à jour.`);
+          this.toast.success(this.t('adm.bkf.toastUpdated', { ref: updated.reference }));
           void this.router.navigate(['/admin/bookings']);
         },
         error: (e) => {
@@ -361,9 +372,7 @@ export class AdminBookingForm implements OnInit {
           if (err.status === 404 || err.status === 405) {
             this.saving.set(false);
             this.endpointMissing.set(true);
-            this.errors.set([
-              'L’API backend actuelle ne expose pas encore la route PATCH /api/v1/admin/bookings/{id} pour modifier le client, la date ou l’activité.',
-            ]);
+            this.errors.set([this.t('adm.bkf.errPatchMissing')]);
             window.scrollTo({ top: 0, behavior: 'smooth' });
             return;
           }
@@ -396,49 +405,49 @@ export class AdminBookingForm implements OnInit {
     const perField: Record<string, string> = {};
 
     if (!f.activitySlug) {
-      const msg = 'Veuillez sélectionner une activité.';
+      const msg = this.t('adm.bkf.valActivity');
       problems.push(msg);
       perField['activitySlug'] = msg;
     }
     if (!f.travelDate) {
-      const msg = 'La date du voyage est requise.';
+      const msg = this.t('adm.bkf.valDateReq');
       problems.push(msg);
       perField['travelDate'] = msg;
     } else if (!this.editing() && f.travelDate < this.today) {
-      const msg = 'Pour une nouvelle réservation, la date doit être aujourd’hui ou ultérieure.';
+      const msg = this.t('adm.bkf.valDateFuture');
       problems.push(msg);
       perField['travelDate'] = msg;
     }
 
     const guests = Number(f.travellers);
     if (!Number.isFinite(guests) || guests < 1) {
-      const msg = 'Le nombre de voyageurs doit être au moins 1.';
+      const msg = this.t('adm.bkf.valGuests');
       problems.push(msg);
       perField['travellers'] = msg;
     }
 
     if (!f.firstName.trim()) {
-      const msg = 'Le prénom est requis.';
+      const msg = this.t('adm.bkf.valFirst');
       problems.push(msg);
       perField['firstName'] = msg;
     }
     if (!f.lastName.trim()) {
-      const msg = 'Le nom est requis.';
+      const msg = this.t('adm.bkf.valLast');
       problems.push(msg);
       perField['lastName'] = msg;
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.trim())) {
-      const msg = 'L’adresse e-mail est invalide.';
+      const msg = this.t('adm.bkf.valEmail');
       problems.push(msg);
       perField['email'] = msg;
     }
     if (!/^[0-9+().\s-]{6,30}$/.test(f.phone.trim())) {
-      const msg = 'Le numéro de téléphone est invalide.';
+      const msg = this.t('adm.bkf.valPhone');
       problems.push(msg);
       perField['phone'] = msg;
     }
     if (!f.hotel.trim()) {
-      const msg = 'Le lieu de prise en charge (hôtel) est requis.';
+      const msg = this.t('adm.bkf.valHotel');
       problems.push(msg);
       perField['hotel'] = msg;
     }
@@ -454,9 +463,9 @@ export class AdminBookingForm implements OnInit {
     this.errors.set(
       err.status === 422
         ? errorMessages(err.fields)
-        : [err.network ? 'Impossible de joindre le serveur.' : 'Enregistrement impossible.'],
+        : [err.network ? this.t('adm.common.networkError') : this.t('adm.common.saveError')],
     );
-    this.toast.error('Erreur lors de l’enregistrement.');
+    this.toast.error(this.t('adm.common.saveToastError'));
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 

@@ -1,23 +1,23 @@
 <div class="adm-page-head">
   <div>
-    <h1 class="adm-page-title">{{ editing() ? 'Modifier l’activité' : 'Nouvelle activité' }}</h1>
+    <h1 class="adm-page-title">{{ editing() ? t('adm.actf.editTitle') : t('adm.actf.newTitle') }}</h1>
     <p class="adm-page-subtitle">
-      @if (editing() && form().name.fr) {
-        {{ form().name.fr }} · Assistant en {{ steps().length }} étapes
+      @if (editing() && adm.l(form().name)) {
+        {{ t('adm.actf.subEdit', { name: adm.l(form().name), n: steps().length }) }}
       } @else {
-        Assistant de création étape par étape (français & anglais)
+        {{ t('adm.actf.subNew') }}
       }
     </p>
   </div>
   <div class="adm-wiz-head-actions">
     <a routerLink="/admin/activities" uiButton variant="secondary" size="sm">
       <ui-icon name="arrow-left" [size]="14" />
-      Retour à la liste
+      {{ t('adm.actf.back') }}
     </a>
     @if (editing()) {
       <button type="button" uiButton size="sm" [loading]="saving()" (click)="submit()">
         <ui-icon name="check" [size]="14" />
-        {{ saving() ? 'Enregistrement…' : 'Enregistrer' }}
+        {{ saving() ? t('adm.common.saving') : t('adm.common.save') }}
       </button>
     }
   </div>
@@ -29,16 +29,16 @@
   <ui-card>
     <ui-empty-state
       tone="error"
-      title="Impossible de charger l’activité"
-      description="Le serveur API ne répond pas ou cette fiche n’existe plus."
-      actionLabel="Réessayer"
+      [title]="t('adm.actf.errLoadTitle')"
+      [description]="t('adm.actf.errLoadDesc')"
+      [actionLabel]="t('adm.common.retry')"
       (action)="loadData()"
     />
   </ui-card>
 } @else {
   <div class="adm-wiz">
     <!-- Barre de progression & étapes -->
-    <nav class="adm-stepper" aria-label="Étapes du formulaire">
+    <nav class="adm-stepper" [attr.aria-label]="t('adm.actf.stepperAria')">
       <div class="adm-stepper__track" aria-hidden="true">
         <div class="adm-stepper__fill" [style.width.%]="progressPct()"></div>
       </div>
@@ -63,7 +63,7 @@
               </span>
               <span class="adm-step-btn__text">
                 <strong>{{ step.title }}</strong>
-                <small>{{ step.id === 'general' ? 'Requis' : 'Étape ' + (i + 1) }}</small>
+                <small>{{ step.id === 'general' ? t('adm.actf.required') : t('adm.actf.stepN', { n: i + 1 }) }}</small>
               </span>
             </button>
           </li>
@@ -75,7 +75,7 @@
       <div class="adm-inline-alert" role="alert">
         <ui-icon name="alert-circle" [size]="18" />
         <div>
-          <strong>Veuillez corriger les éléments suivants :</strong>
+          <strong>{{ t('adm.common.fixFields') }}</strong>
           <ul style="margin-top: 6px">
             @for (e of errors(); track $index) {
               <li>{{ e }}</li>
@@ -88,14 +88,17 @@
     <form class="adm-wiz__form" (submit)="$event.preventDefault(); isLastStep() ? submit() : nextStep()" novalidate>
       <ui-card [title]="currentStep().title" [subtitle]="currentStep().subtitle">
         <span card-actions class="adm-wiz-step-tag adm-tabular">
-          Étape {{ currentStepIndex() + 1 }} / {{ steps().length }}
+          {{ t('adm.actf.stepOf', { n: currentStepIndex() + 1, total: steps().length }) }}
         </span>
 
         <!-- ÉTAPE 1 : IDENTITÉ -->
         @if (currentStep().id === 'general') {
           <div class="adm-form-stack">
-            <ui-form-field label="Type d’offre" [hint]="editing() ? 'Le type ne peut pas être modifié après création.' : 'Choisissez le format de l’activité.'">
-              <div class="adm-segmented" role="group" aria-label="Type d'activité">
+            <ui-form-field
+              [label]="t('adm.actf.offerType')"
+              [hint]="editing() ? t('adm.actf.offerHintEdit') : t('adm.actf.offerHintNew')"
+            >
+              <div class="adm-segmented" role="group" [attr.aria-label]="t('adm.actf.offerTypeAria')">
                 <button
                   type="button"
                   class="adm-segment"
@@ -103,7 +106,7 @@
                   [disabled]="editing()"
                   (click)="setType('excursion')"
                 >
-                  Excursion
+                  {{ t('adm.common.excursion') }}
                 </button>
                 <button
                   type="button"
@@ -112,13 +115,13 @@
                   [disabled]="editing()"
                   (click)="setType('circuit')"
                 >
-                  Circuit
+                  {{ t('adm.common.circuit') }}
                 </button>
               </div>
             </ui-form-field>
 
             <adm-bilingual
-              label="Nom de l’activité"
+              [label]="t('adm.actf.nameLabel')"
               [required]="true"
               [error]="fieldErrors()['name'] ?? ''"
               [value]="form().name"
@@ -126,10 +129,10 @@
             />
 
             <ui-form-field
-              label="Identifiant d’URL (slug)"
+              [label]="t('adm.actf.slugLabel')"
               forId="f-slug"
               [required]="true"
-              hint="Généré automatiquement à partir du titre français lors de la création."
+              [hint]="t('adm.actf.slugHint')"
               [error]="fieldErrors()['slug'] ?? ''"
             >
               <input
@@ -143,7 +146,7 @@
             </ui-form-field>
 
             <adm-bilingual
-              label="Description"
+              [label]="t('adm.actf.descLabel')"
               [required]="true"
               [multiline]="true"
               [rows]="5"
@@ -153,10 +156,10 @@
             />
 
             @if (!isCircuit()) {
-              <adm-bilingual label="Lieu" [value]="form().place" (valueChange)="patch({ place: $event })" />
+              <adm-bilingual [label]="t('adm.actf.placeLabel')" [value]="form().place" (valueChange)="patch({ place: $event })" />
             } @else {
               <adm-bilingual
-                label="Badge du circuit (Terre, Mer, Tout compris…)"
+                [label]="t('adm.actf.tagLabel')"
                 [value]="form().tag"
                 (valueChange)="patch({ tag: $event })"
               />
@@ -168,46 +171,46 @@
         @if (currentStep().id === 'pricing') {
           <div class="adm-form-stack">
             <div class="adm-form-grid-2">
-              <ui-form-field label="Prix par personne (€)" forId="f-price" hint="Laissez vide pour afficher « Sur demande ».">
+              <ui-form-field [label]="t('adm.actf.priceLabel')" forId="f-price" [hint]="t('adm.actf.priceHint')">
                 <input id="f-price" type="number" min="0" step="1" class="adm-input adm-tabular" [value]="form().price" (input)="setStr('price', $event)" />
               </ui-form-field>
 
               @if (!isCircuit()) {
-                <ui-form-field label="Prix formule privée (€)" forId="f-private" hint="Tarif forfaitaire pour le groupe.">
+                <ui-form-field [label]="t('adm.actf.privateLabel')" forId="f-private" [hint]="t('adm.actf.privateHint')">
                   <input id="f-private" type="number" min="0" step="1" class="adm-input adm-tabular" [value]="form().privatePrice" (input)="setStr('privatePrice', $event)" />
                 </ui-form-field>
               }
             </div>
 
             <adm-bilingual
-              label="Précision sur le tarif"
+              [label]="t('adm.actf.priceNoteLabel')"
               [value]="form().priceNote"
               (valueChange)="patch({ priceNote: $event })"
             />
 
             @if (!isCircuit()) {
               <div class="adm-form-grid-3">
-                <ui-form-field label="Durée" forId="f-duration">
+                <ui-form-field [label]="t('adm.actf.durationLabel')" forId="f-duration">
                   <select id="f-duration" class="adm-select" (change)="setStr('duration', $event)">
-                    <option value="half" [selected]="form().duration === 'half'">Demi-journée</option>
-                    <option value="full" [selected]="form().duration === 'full'">Journée</option>
+                    <option value="half" [selected]="form().duration === 'half'">{{ t('adm.actf.durationHalf') }}</option>
+                    <option value="full" [selected]="form().duration === 'full'">{{ t('adm.actf.durationFull') }}</option>
                   </select>
                 </ui-form-field>
 
-                <ui-form-field label="Type de sortie" forId="f-kind">
+                <ui-form-field [label]="t('adm.actf.kindLabel')" forId="f-kind">
                   <select id="f-kind" class="adm-select" (change)="setStr('kind', $event)">
-                    <option value="mer" [selected]="form().kind === 'mer'">En mer</option>
-                    <option value="terre" [selected]="form().kind === 'terre'">Sur terre</option>
+                    <option value="mer" [selected]="form().kind === 'mer'">{{ t('adm.actf.kindSea') }}</option>
+                    <option value="terre" [selected]="form().kind === 'terre'">{{ t('adm.actf.kindLand') }}</option>
                   </select>
                 </ui-form-field>
 
-                <ui-form-field label="Horaires de départ" forId="f-slots" hint="Défaut : 09:00, 14:00 (demi) ou 08:30 (journée).">
+                <ui-form-field [label]="t('adm.actf.slotsLabel')" forId="f-slots" [hint]="t('adm.actf.slotsHint')">
                   <input id="f-slots" type="text" class="adm-input adm-tabular" placeholder="09:00, 14:00" [value]="form().slots" (input)="setStr('slots', $event)" />
                 </ui-form-field>
               </div>
             } @else {
               <div style="max-width: 220px">
-                <ui-form-field label="Nombre de jours" forId="f-days">
+                <ui-form-field [label]="t('adm.actf.daysLabel')" forId="f-days">
                   <input id="f-days" type="number" min="1" max="30" class="adm-input adm-tabular" [value]="form().days" (input)="setStr('days', $event)" />
                 </ui-form-field>
               </div>
@@ -220,20 +223,20 @@
           <div class="adm-form-stack">
             @if (!isCircuit()) {
               <div class="adm-wiz-section">
-                <h3 class="adm-wiz-section__title">Catégories du catalogue</h3>
+                <h3 class="adm-wiz-section__title">{{ t('adm.actf.catSection') }}</h3>
                 <div class="adm-checks-grid">
                   @for (c of categories(); track c.slug) {
                     <label class="adm-check adm-check-card">
                       <input type="checkbox" [checked]="form().categories.includes(c.slug)" (change)="toggleCategory(c.slug)" />
-                      <span>{{ c.label.fr }}</span>
+                      <span>{{ adm.l(c.label) }}</span>
                     </label>
                   }
                 </div>
-                <p class="adm-form-note">« Activités exclusives » s’alimente automatiquement lorsqu’une formule privée est renseignée.</p>
+                <p class="adm-form-note">{{ t('adm.actf.catNote') }}</p>
 
                 @if (form().categories.length > 1) {
                   <div style="max-width: 320px; margin-top: 8px">
-                    <ui-form-field label="Catégorie principale" forId="f-primary">
+                    <ui-form-field [label]="t('adm.actf.primaryCat')" forId="f-primary">
                       <select id="f-primary" class="adm-select" (change)="setStr('primary', $event)">
                         @for (slug of form().categories; track slug) {
                           <option [value]="slug" [selected]="form().primary === slug">{{ categoryLabel(slug) }}</option>
@@ -246,9 +249,9 @@
             }
 
             <div class="adm-wiz-section">
-              <h3 class="adm-wiz-section__title">Visuel principal</h3>
+              <h3 class="adm-wiz-section__title">{{ t('adm.actf.mainVisual') }}</h3>
 
-              <ui-form-field label="URL de la photo principale" forId="f-image">
+              <ui-form-field [label]="t('adm.actf.mainImageUrl')" forId="f-image">
                 <input id="f-image" type="text" class="adm-input" placeholder="https://…" [value]="form().image" (input)="setStr('image', $event)" />
               </ui-form-field>
 
@@ -260,15 +263,15 @@
                 (drop)="onDrop($event)"
               >
                 @if (form().image) {
-                  <img [src]="form().image" alt="Aperçu de la photo principale" class="adm-dropzone__preview" />
+                  <img [src]="form().image" [alt]="t('adm.actf.mainImageAlt')" class="adm-dropzone__preview" />
                 } @else {
                   <div class="adm-dropzone__placeholder" aria-hidden="true">
                     <ui-icon name="image" [size]="24" />
                   </div>
                 }
                 <div class="adm-dropzone__meta">
-                  <strong>Glissez une image ici ou importez un fichier</strong>
-                  <span>Formats JPG, PNG ou WebP · 5 Mo maximum</span>
+                  <strong>{{ t('adm.actf.dropTitle') }}</strong>
+                  <span>{{ t('adm.actf.dropHint') }}</span>
                 </div>
                 <button
                   type="button"
@@ -279,13 +282,13 @@
                   (click)="fileInput.click()"
                 >
                   <ui-icon name="upload" [size]="14" />
-                  {{ uploading() ? 'Envoi…' : 'Choisir une photo' }}
+                  {{ uploading() ? t('adm.actf.uploading') : t('adm.actf.choosePhoto') }}
                 </button>
                 <input #fileInput type="file" accept="image/jpeg,image/png,image/webp" hidden (change)="upload($event)" />
               </div>
 
               @if (isCircuit()) {
-                <ui-form-field label="Galerie (une URL par ligne)" forId="f-gallery">
+                <ui-form-field [label]="t('adm.actf.galleryLabel')" forId="f-gallery">
                   <ui-textarea
                     inputId="f-gallery"
                     mode="lines"
@@ -303,7 +306,7 @@
         <!-- ÉTAPE 4 : PROGRAMME & DÉTAILS -->
         @if (currentStep().id === 'content') {
           <div class="adm-form-stack">
-            <div class="adm-segmented" role="tablist" aria-label="Groupes de détails">
+            <div class="adm-segmented" role="tablist" [attr.aria-label]="t('adm.actf.tabGroupAria')">
               <button
                 type="button"
                 role="tab"
@@ -312,7 +315,7 @@
                 [attr.aria-selected]="contentTab() === 'program'"
                 (click)="contentTab.set('program')"
               >
-                <span>Programme & points forts</span>
+                <span>{{ t('adm.actf.tabProgram') }}</span>
                 <span class="adm-wiz-tab-count adm-tabular">{{ programCount() }}</span>
               </button>
               <button
@@ -323,7 +326,7 @@
                 [attr.aria-selected]="contentTab() === 'facts'"
                 (click)="contentTab.set('facts')"
               >
-                <span>Infos & inclus</span>
+                <span>{{ t('adm.actf.tabFacts') }}</span>
                 <span class="adm-wiz-tab-count adm-tabular">{{ factsCount() }}</span>
               </button>
               <button
@@ -334,29 +337,29 @@
                 [attr.aria-selected]="contentTab() === 'tips'"
                 (click)="contentTab.set('tips')"
               >
-                <span>Conseils pratiques</span>
+                <span>{{ t('adm.actf.tabTips') }}</span>
                 <span class="adm-wiz-tab-count adm-tabular">{{ tipsCount() }}</span>
               </button>
             </div>
 
             <div class="adm-form-stack" [hidden]="contentTab() !== 'program'">
               @if (isCircuit()) {
-                <adm-list-editor label="Étapes du trajet" addLabel="Ajouter une étape" [fields]="textField" [items]="form().route" (itemsChange)="patch({ route: $event })" />
+                <adm-list-editor [label]="t('adm.actf.routeLabel')" [addLabel]="t('adm.actf.addStop')" [fields]="textField()" [items]="form().route" (itemsChange)="patch({ route: $event })" />
               }
-              <adm-list-editor label="Points forts" addLabel="Ajouter un point fort" [fields]="textField" [items]="form().highlights" (itemsChange)="patch({ highlights: $event })" />
-              <adm-list-editor [label]="isCircuit() ? 'Programme jour par jour' : 'Programme'" addLabel="Ajouter une étape" [fields]="stopFields" [items]="form().stops" (itemsChange)="patch({ stops: $event })" />
+              <adm-list-editor [label]="t('adm.actf.highlightsLabel')" [addLabel]="t('adm.actf.addHighlight')" [fields]="textField()" [items]="form().highlights" (itemsChange)="patch({ highlights: $event })" />
+              <adm-list-editor [label]="isCircuit() ? t('adm.actf.programDays') : t('adm.actf.program')" [addLabel]="t('adm.actf.addStop')" [fields]="stopFields()" [items]="form().stops" (itemsChange)="patch({ stops: $event })" />
             </div>
 
             <div class="adm-form-stack" [hidden]="contentTab() !== 'facts'">
-              <adm-list-editor label="Informations clés (durée, départ, rendez-vous…)" addLabel="Ajouter une information" [fields]="factFields" [items]="form().facts" (itemsChange)="patch({ facts: $event })" />
-              <adm-list-editor label="Inclus" addLabel="Ajouter" [fields]="textField" [items]="form().included" (itemsChange)="patch({ included: $event })" />
-              <adm-list-editor label="Non inclus" addLabel="Ajouter" [fields]="textField" [items]="form().excluded" (itemsChange)="patch({ excluded: $event })" />
+              <adm-list-editor [label]="t('adm.actf.factsLabel')" [addLabel]="t('adm.actf.addFact')" [fields]="factFields()" [items]="form().facts" (itemsChange)="patch({ facts: $event })" />
+              <adm-list-editor [label]="t('adm.actf.included')" [addLabel]="t('adm.common.add')" [fields]="textField()" [items]="form().included" (itemsChange)="patch({ included: $event })" />
+              <adm-list-editor [label]="t('adm.actf.excluded')" [addLabel]="t('adm.common.add')" [fields]="textField()" [items]="form().excluded" (itemsChange)="patch({ excluded: $event })" />
             </div>
 
             <div class="adm-form-stack" [hidden]="contentTab() !== 'tips'">
-              <adm-list-editor label="Bon à savoir" addLabel="Ajouter" [fields]="textField" [items]="form().notes" (itemsChange)="patch({ notes: $event })" />
+              <adm-list-editor [label]="t('adm.actf.notes')" [addLabel]="t('adm.common.add')" [fields]="textField()" [items]="form().notes" (itemsChange)="patch({ notes: $event })" />
               @if (!isCircuit()) {
-                <adm-list-editor label="À apporter" addLabel="Ajouter" [fields]="textField" [items]="form().bring" (itemsChange)="patch({ bring: $event })" />
+                <adm-list-editor [label]="t('adm.actf.bring')" [addLabel]="t('adm.common.add')" [fields]="textField()" [items]="form().bring" (itemsChange)="patch({ bring: $event })" />
               }
             </div>
           </div>
@@ -369,88 +372,89 @@
               <label class="adm-check adm-check-card adm-wiz-publish-toggle">
                 <input type="checkbox" [checked]="form().isActive" (change)="patch({ isActive: !form().isActive })" />
                 <span>
-                  <strong>Publier sur le site</strong>
-                  <small class="adm-cell-sub">Afficher immédiatement cette activité dans le catalogue public</small>
+                  <strong>{{ t('adm.actf.publishSite') }}</strong>
+                  <small class="adm-cell-sub">{{ t('adm.actf.publishDesc') }}</small>
                 </span>
               </label>
 
-              <ui-form-field label="Ordre d’affichage" forId="f-sort" hint="Plus le chiffre est bas, plus l’offre remonte.">
+              <ui-form-field [label]="t('adm.actf.sortOrder')" forId="f-sort" [hint]="t('adm.actf.sortHint')">
                 <input id="f-sort" type="number" min="0" class="adm-input adm-tabular" [value]="form().sortOrder" (input)="setStr('sortOrder', $event)" />
               </ui-form-field>
             </div>
 
             <div class="adm-wiz-summary">
               <div class="adm-wiz-summary__head">
-                <h3>Récapitulatif de la fiche</h3>
+                <h3>{{ t('adm.actf.summaryTitle') }}</h3>
                 <ui-badge [tone]="form().isActive ? 'success' : 'neutral'">
-                  {{ form().isActive ? 'En ligne' : 'Masquée' }}
+                  {{ form().isActive ? t('adm.act.online') : t('adm.act.hidden') }}
                 </ui-badge>
               </div>
 
               <dl class="adm-dl adm-wiz-summary__dl">
                 <div class="adm-dl__row">
-                  <dt>Identité</dt>
+                  <dt>{{ t('adm.actf.step1Title') }}</dt>
                   <dd class="adm-wiz-summary__cell">
                     <div>
-                      <strong>{{ form().name.fr || '—' }}</strong>
+                      <strong>{{ adm.l(form().name) || '—' }}</strong>
                       <span class="adm-cell-sub">
-                        {{ isCircuit() ? 'Circuit' : 'Excursion' }} · /{{ form().slug || '—' }}
-                        @if (form().name.en) { · EN : {{ form().name.en }} }
+                        {{ isCircuit() ? t('adm.common.circuit') : t('adm.common.excursion') }} · /{{ form().slug || '—' }}
+                        @if (adm.lang() === 'fr' && form().name.en) { · EN : {{ form().name.en }} }
+                        @if (adm.lang() === 'en' && form().name.fr) { · FR : {{ form().name.fr }} }
                       </span>
                     </div>
-                    <button type="button" uiButton variant="ghost" size="sm" (click)="goToStep(0)">Modifier</button>
+                    <button type="button" uiButton variant="ghost" size="sm" (click)="goToStep(0)">{{ t('adm.common.edit') }}</button>
                   </dd>
                 </div>
 
                 <div class="adm-dl__row">
-                  <dt>Tarification</dt>
+                  <dt>{{ t('adm.actf.pricing') }}</dt>
                   <dd class="adm-wiz-summary__cell">
                     <div class="adm-tabular">
                       <strong>{{ formatPrice(form().price) }}</strong>
                       <span class="adm-cell-sub">
                         @if (!isCircuit()) {
-                          {{ form().duration === 'full' ? 'Journée' : 'Demi-journée' }} · {{ form().kind === 'terre' ? 'Terre' : 'Mer' }}
-                          @if (form().privatePrice) { · Privé : {{ formatPrice(form().privatePrice) }} }
+                          {{ form().duration === 'full' ? t('adm.actf.durationFull') : t('adm.actf.durationHalf') }} · {{ form().kind === 'terre' ? t('adm.actf.kindLandShort') : t('adm.actf.kindSeaShort') }}
+                          @if (form().privatePrice) { · {{ t('adm.common.private') }} : {{ formatPrice(form().privatePrice) }} }
                         } @else {
-                          {{ form().days ? form().days + ' jour(s)' : 'Durée non renseignée' }}
+                          {{ form().days ? t('adm.actf.daysCount', { n: form().days }) : t('adm.actf.daysUnset') }}
                         }
                       </span>
                     </div>
-                    <button type="button" uiButton variant="ghost" size="sm" (click)="goToStep(1)">Modifier</button>
+                    <button type="button" uiButton variant="ghost" size="sm" (click)="goToStep(1)">{{ t('adm.common.edit') }}</button>
                   </dd>
                 </div>
 
                 <div class="adm-dl__row">
-                  <dt>{{ isCircuit() ? 'Médias' : 'Catégories & photo' }}</dt>
+                  <dt>{{ isCircuit() ? t('adm.actf.media') : t('adm.actf.step3TitleExc') }}</dt>
                   <dd class="adm-wiz-summary__cell">
                     <div>
                       @if (!isCircuit()) {
                         <span>
                           @if (form().categories.length) {
-                            {{ form().categories.length }} catégorie(s)
+                            {{ t('adm.actf.catsCount', { n: form().categories.length }) }}
                           } @else {
-                            Aucune catégorie sélectionnée
+                            {{ t('adm.actf.noCats') }}
                           }
                         </span>
                         <span class="adm-cell-sub">
-                          {{ form().image ? 'Photo principale renseignée' : 'Aucune photo principale' }}
+                          {{ form().image ? t('adm.actf.hasImage') : t('adm.actf.noImage') }}
                         </span>
                       } @else {
-                        <span>{{ form().image ? 'Photo principale renseignée' : 'Aucune photo principale' }}</span>
-                        <span class="adm-cell-sub adm-tabular">{{ galleryCount() }} photo(s) en galerie</span>
+                        <span>{{ form().image ? t('adm.actf.hasImage') : t('adm.actf.noImage') }}</span>
+                        <span class="adm-cell-sub adm-tabular">{{ t('adm.actf.galleryCount', { n: galleryCount() }) }}</span>
                       }
                     </div>
-                    <button type="button" uiButton variant="ghost" size="sm" (click)="goToStep(2)">Modifier</button>
+                    <button type="button" uiButton variant="ghost" size="sm" (click)="goToStep(2)">{{ t('adm.common.edit') }}</button>
                   </dd>
                 </div>
 
                 <div class="adm-dl__row">
-                  <dt>Programme</dt>
+                  <dt>{{ t('adm.actf.program') }}</dt>
                   <dd class="adm-wiz-summary__cell">
                     <div class="adm-tabular">
-                      <span>{{ programCount() }} élément(s) de programme · {{ factsCount() }} info(s)/prestation(s) · {{ tipsCount() }} conseil(s)</span>
+                      <span>{{ t('adm.actf.summaryCounts', { p: programCount(), f: factsCount(), t: tipsCount() }) }}</span>
                     </div>
-                    <button type="button" uiButton variant="ghost" size="sm" (click)="goToStep(3)">Modifier</button>
+                    <button type="button" uiButton variant="ghost" size="sm" (click)="goToStep(3)">{{ t('adm.common.edit') }}</button>
                   </dd>
                 </div>
               </dl>
@@ -463,29 +467,29 @@
       <div class="adm-wiz-footer">
         <div class="adm-wiz-footer__left">
           @if (isFirstStep()) {
-            <a routerLink="/admin/activities" uiButton variant="secondary">Annuler</a>
+            <a routerLink="/admin/activities" uiButton variant="secondary">{{ t('adm.common.cancel') }}</a>
           } @else {
             <button type="button" uiButton variant="secondary" (click)="prevStep()">
               <ui-icon name="arrow-left" [size]="15" />
-              Précédent
+              {{ t('adm.common.previous') }}
             </button>
           }
         </div>
 
         <span class="adm-wiz-footer__meta adm-tabular">
-          Étape {{ currentStepIndex() + 1 }} sur {{ steps().length }}
+          {{ t('adm.actf.stepFooter', { n: currentStepIndex() + 1, total: steps().length }) }}
         </span>
 
         <div class="adm-wiz-footer__right">
           @if (!isLastStep()) {
             <button type="submit" uiButton>
-              Continuer
+              {{ t('adm.common.continue') }}
               <ui-icon name="arrow-right" [size]="15" />
             </button>
           } @else {
             <button type="submit" uiButton [loading]="saving()">
               <ui-icon name="check" [size]="15" />
-              {{ saving() ? 'Enregistrement…' : (editing() ? 'Enregistrer les modifications' : 'Créer l’activité') }}
+              {{ saving() ? t('adm.common.saving') : (editing() ? t('adm.bkf.saveEdit') : t('adm.actf.createBtn')) }}
             </button>
           }
         </div>

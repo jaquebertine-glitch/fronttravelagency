@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { AdminI18n } from '../../../admin-i18n';
 import { UiIcon, UiIconName } from '../icon/ui-icon';
 import { ToastService, ToastTone } from './toast.service';
 
@@ -91,7 +92,12 @@ import { ToastService, ToastTone } from './toast.service';
             <ui-icon [name]="iconFor(item.tone)" [size]="16" />
           </span>
           <span class="ui-toast__msg">{{ item.message }}</span>
-          <button type="button" class="ui-toast__close" aria-label="Fermer la notification" (click)="toast.dismiss(item.id)">
+          <button
+            type="button"
+            class="ui-toast__close"
+            [attr.aria-label]="adm.t('adm.toast.close')"
+            (click)="toast.dismiss(item.id)"
+          >
             <ui-icon name="x" [size]="14" />
           </button>
         </div>
@@ -101,6 +107,7 @@ import { ToastService, ToastTone } from './toast.service';
 })
 export class UiToastContainer {
   protected readonly toast = inject(ToastService);
+  protected readonly adm = inject(AdminI18n);
 
   protected iconFor(tone: ToastTone): UiIconName {
     switch (tone) {

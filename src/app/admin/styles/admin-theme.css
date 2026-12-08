@@ -596,3 +596,51 @@
   opacity: 0.4;
   cursor: not-allowed;
 }
+
+/*=============== LANGUAGE SWITCHER ===============*/
+.adm-lang {
+  display: inline-flex;
+  align-items: stretch;
+  height: 34px;
+  border: 1px solid var(--adm-border);
+  background-color: var(--adm-surface-subtle);
+  border-radius: 0;
+  padding: 2px;
+  gap: 2px;
+}
+
+.adm-lang__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 8px;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  color: var(--adm-text-muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.adm-lang__btn:hover {
+  background-color: var(--adm-surface-hover);
+  color: var(--adm-text);
+}
+
+.adm-lang__btn.is-active {
+  background-color: var(--adm-accent);
+  color: var(--adm-accent-fg);
+}
+
+.adm-lang__flag {
+  width: 16px;
+  height: 11px;
+  object-fit: cover;
+  display: block;
+  border-radius: 0;
+  flex-shrink: 0;
+}
+

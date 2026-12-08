@@ -1,39 +1,37 @@
 <div class="adm-page-head">
   <div>
-    <h1 class="adm-page-title">Réservations</h1>
-    <p class="adm-page-subtitle">Consultez, filtrez et traitez les demandes clients</p>
+    <h1 class="adm-page-title">{{ t('adm.bk.title') }}</h1>
+    <p class="adm-page-subtitle">{{ t('adm.bk.subtitle') }}</p>
   </div>
   <div style="display: flex; align-items: center; gap: 8px">
     <button type="button" uiButton variant="secondary" size="sm" [loading]="loading()" (click)="load()">
       <ui-icon name="refresh-cw" [size]="14" />
-      Actualiser
+      {{ t('adm.common.refresh') }}
     </button>
     <a routerLink="/admin/bookings/new" uiButton size="sm">
       <ui-icon name="plus" [size]="15" />
-      Nouvelle réservation
+      {{ t('adm.bk.new') }}
     </a>
   </div>
 </div>
 
-<section class="adm-bk-filters" aria-label="Filtres des réservations">
+<section class="adm-bk-filters" [attr.aria-label]="t('adm.bk.filtersAria')">
   <div class="adm-bk-filters__top">
-    <div class="adm-segmented" role="group" aria-label="Filtrer par statut">
-      <button type="button" class="adm-segment" [class.is-active]="status() === ''" (click)="setStatus('')">Toutes</button>
+    <div class="adm-segmented" role="group" [attr.aria-label]="t('adm.bk.filterStatusAria')">
+      <button type="button" class="adm-segment" [class.is-active]="status() === ''" (click)="setStatus('')">{{ t('adm.bk.all') }}</button>
       @for (s of statuses; track s) {
         <button type="button" class="adm-segment" [class.is-active]="status() === s" (click)="setStatus(s)">
-          {{ labels[s] }}
+          {{ adm.statusLabel(s) }}
         </button>
       }
     </div>
 
     <div class="adm-bk-filters__meta">
-      <span class="adm-bk-count adm-tabular">
-        {{ total() }} réservation{{ total() > 1 ? 's' : '' }}
-      </span>
+      <span class="adm-bk-count adm-tabular">{{ countLabel() }}</span>
       @if (hasActiveFilters()) {
         <button type="button" uiButton variant="ghost" size="sm" (click)="resetFilters()">
           <ui-icon name="x" [size]="14" />
-          Réinitialiser
+          {{ t('adm.common.reset') }}
         </button>
       }
     </div>
@@ -45,27 +43,27 @@
       <input
         type="search"
         class="adm-input adm-bk-search__input"
-        placeholder="Rechercher par référence, nom, e-mail ou téléphone…"
-        aria-label="Rechercher une réservation"
+        [placeholder]="t('adm.bk.searchPh')"
+        [attr.aria-label]="t('adm.bk.searchAria')"
         [value]="search()"
         (input)="onSearch($event)"
       />
       @if (search()) {
-        <button type="button" class="adm-bk-search__clear" aria-label="Effacer la recherche" (click)="clearSearch()">
+        <button type="button" class="adm-bk-search__clear" [attr.aria-label]="t('adm.common.clearSearch')" (click)="clearSearch()">
           <ui-icon name="x" [size]="14" />
         </button>
       }
     </div>
 
-    <div class="adm-bk-dates" role="group" aria-label="Filtrer par date de voyage">
-      <span class="adm-bk-dates__label">Date de voyage</span>
+    <div class="adm-bk-dates" role="group" [attr.aria-label]="t('adm.bk.dateAria')">
+      <span class="adm-bk-dates__label">{{ t('adm.bk.dateLabel') }}</span>
       <label class="adm-bk-date">
-        <span>Du</span>
-        <input type="date" class="adm-input adm-tabular" aria-label="Date de début" [value]="from()" (change)="onDate('from', $event)" />
+        <span>{{ t('adm.bk.dateFrom') }}</span>
+        <input type="date" class="adm-input adm-tabular" [attr.aria-label]="t('adm.bk.dateFromAria')" [value]="from()" (change)="onDate('from', $event)" />
       </label>
       <label class="adm-bk-date">
-        <span>Au</span>
-        <input type="date" class="adm-input adm-tabular" aria-label="Date de fin" [value]="to()" (change)="onDate('to', $event)" />
+        <span>{{ t('adm.bk.dateTo') }}</span>
+        <input type="date" class="adm-input adm-tabular" [attr.aria-label]="t('adm.bk.dateToAria')" [value]="to()" (change)="onDate('to', $event)" />
       </label>
     </div>
   </div>
@@ -75,9 +73,9 @@
   <ui-card>
     <ui-empty-state
       tone="error"
-      title="Impossible de charger les réservations"
-      description="Le serveur n’a pas répondu correctement."
-      actionLabel="Réessayer"
+      [title]="t('adm.bk.errTitle')"
+      [description]="t('adm.bk.errDesc')"
+      [actionLabel]="t('adm.common.retry')"
       (action)="load()"
     />
   </ui-card>
@@ -89,9 +87,9 @@
       } @else if (items().length === 0) {
         <ui-empty-state
           icon="calendar-check"
-          title="Aucune réservation trouvée"
-          [description]="hasActiveFilters() ? 'Essayez de modifier ou réinitialiser vos filtres.' : 'Les nouvelles réservations apparaîtront ici.'"
-          [actionLabel]="hasActiveFilters() ? 'Réinitialiser les filtres' : ''"
+          [title]="t('adm.bk.emptyTitle')"
+          [description]="hasActiveFilters() ? t('adm.bk.emptyFiltered') : t('adm.bk.emptyDefault')"
+          [actionLabel]="hasActiveFilters() ? t('adm.common.resetFilters') : ''"
           (action)="resetFilters()"
         />
       } @else {
@@ -101,22 +99,22 @@
               <tr>
                 <th [attr.aria-sort]="sort() === 'created_at' ? (direction() === 'asc' ? 'ascending' : 'descending') : 'none'">
                   <button type="button" class="adm-sort-btn" (click)="toggleSort('created_at')">
-                    <span>Référence</span>
+                    <span>{{ t('adm.bk.colRef') }}</span>
                     <ui-icon [name]="sort() === 'created_at' ? (direction() === 'asc' ? 'arrow-up' : 'arrow-down') : 'arrow-up-down'" [size]="13" />
                   </button>
                 </th>
-                <th>Client</th>
-                <th>Activité</th>
+                <th>{{ t('adm.bk.colClient') }}</th>
+                <th>{{ t('adm.bk.colActivity') }}</th>
                 <th [attr.aria-sort]="sort() === 'travel_date' ? (direction() === 'asc' ? 'ascending' : 'descending') : 'none'">
                   <button type="button" class="adm-sort-btn" (click)="toggleSort('travel_date')">
-                    <span>Voyage</span>
+                    <span>{{ t('adm.bk.colTravel') }}</span>
                     <ui-icon [name]="sort() === 'travel_date' ? (direction() === 'asc' ? 'arrow-up' : 'arrow-down') : 'arrow-up-down'" [size]="13" />
                   </button>
                 </th>
-                <th style="text-align: right">Pers.</th>
-                <th style="text-align: right">Total</th>
-                <th>Statut</th>
-                <th style="text-align: right">Actions</th>
+                <th style="text-align: right">{{ t('adm.bk.colGuests') }}</th>
+                <th style="text-align: right">{{ t('adm.bk.colTotal') }}</th>
+                <th>{{ t('adm.common.status') }}</th>
+                <th style="text-align: right">{{ t('adm.common.actions') }}</th>
               </tr>
             </thead>
             <tbody>
@@ -138,7 +136,7 @@
                   <td>
                     <span>{{ b.activity.name }}</span>
                     @if (b.formula === 'private') {
-                      <ui-badge tone="accent" [dot]="false">Privé</ui-badge>
+                      <ui-badge tone="accent" [dot]="false">{{ t('adm.common.private') }}</ui-badge>
                     }
                   </td>
                   <td>
@@ -150,15 +148,15 @@
                   <td class="adm-tabular" style="text-align: right">{{ b.travellers }}</td>
                   <td class="adm-tabular adm-cell-primary" style="text-align: right">{{ eur(b.total) }}</td>
                   <td>
-                    <ui-badge [tone]="toneFor(b.status)">{{ labels[b.status] }}</ui-badge>
+                    <ui-badge [tone]="toneFor(b.status)">{{ adm.statusLabel(b.status) }}</ui-badge>
                   </td>
                   <td style="text-align: right" (click)="$event.stopPropagation()">
                     <div class="adm-row-actions">
                       <button
                         type="button"
                         class="adm-icon-btn"
-                        aria-label="Ouvrir le détail"
-                        title="Ouvrir le détail"
+                        [attr.aria-label]="t('adm.bk.openDetails')"
+                        [title]="t('adm.bk.openDetails')"
                         (click)="open(b)"
                       >
                         <ui-icon name="eye" [size]="15" />
@@ -167,8 +165,8 @@
                         [routerLink]="['/admin/bookings', b.id]"
                         [state]="{ booking: b }"
                         class="adm-icon-btn"
-                        aria-label="Modifier"
-                        title="Modifier"
+                        [attr.aria-label]="t('adm.common.edit')"
+                        [title]="t('adm.common.edit')"
                       >
                         <ui-icon name="pencil" [size]="15" />
                       </a>
@@ -184,66 +182,66 @@
     </ui-card>
 
     @if (selected(); as b) {
-      <aside class="adm-drawer" aria-label="Détail de la réservation">
+      <aside class="adm-drawer" [attr.aria-label]="t('adm.bk.drawerAria')">
         <div class="adm-drawer__head">
           <div>
             <h2 class="adm-drawer__title adm-tabular">{{ b.reference }}</h2>
-            <p class="adm-drawer__sub adm-tabular">Créée le {{ b.created_at | date: 'dd/MM/yyyy à HH:mm' }}</p>
+            <p class="adm-drawer__sub adm-tabular">{{ t('adm.bk.createdOn') }} {{ b.created_at | date: 'dd/MM/yyyy HH:mm' }}</p>
           </div>
           <div class="adm-drawer__head-right">
-            <ui-badge [tone]="toneFor(b.status)">{{ labels[b.status] }}</ui-badge>
-            <button type="button" class="adm-icon-btn" aria-label="Fermer le panneau" (click)="close()">
+            <ui-badge [tone]="toneFor(b.status)">{{ adm.statusLabel(b.status) }}</ui-badge>
+            <button type="button" class="adm-icon-btn" [attr.aria-label]="t('adm.bk.closeDrawer')" (click)="close()">
               <ui-icon name="x" [size]="16" />
             </button>
           </div>
         </div>
 
         <dl class="adm-dl">
-          <div class="adm-dl__row"><dt>Activité</dt><dd>{{ b.activity.name }}</dd></div>
-          <div class="adm-dl__row"><dt>Formule</dt><dd>{{ b.formula === 'private' ? 'Privé (groupe)' : 'Standard (par personne)' }}</dd></div>
-          <div class="adm-dl__row"><dt>Date</dt><dd class="adm-tabular">{{ b.travel_date | date: 'dd/MM/yyyy' }}@if (b.slot) { · {{ b.slot }} }</dd></div>
-          <div class="adm-dl__row"><dt>Voyageurs</dt><dd class="adm-tabular">{{ b.travellers }}</dd></div>
-          <div class="adm-dl__row"><dt>Montant</dt><dd class="adm-tabular">{{ eur(b.unit_price) }} · total {{ eur(b.total) }}</dd></div>
-          <div class="adm-dl__row"><dt>Client</dt><dd>{{ b.customer.first_name }} {{ b.customer.last_name }}</dd></div>
+          <div class="adm-dl__row"><dt>{{ t('adm.bk.dlActivity') }}</dt><dd>{{ b.activity.name }}</dd></div>
+          <div class="adm-dl__row"><dt>{{ t('adm.bk.dlFormula') }}</dt><dd>{{ b.formula === 'private' ? t('adm.common.privateGroup') : t('adm.common.standardPerPerson') }}</dd></div>
+          <div class="adm-dl__row"><dt>{{ t('adm.bk.dlDate') }}</dt><dd class="adm-tabular">{{ b.travel_date | date: 'dd/MM/yyyy' }}@if (b.slot) { · {{ b.slot }} }</dd></div>
+          <div class="adm-dl__row"><dt>{{ t('adm.bk.dlTravellers') }}</dt><dd class="adm-tabular">{{ b.travellers }}</dd></div>
+          <div class="adm-dl__row"><dt>{{ t('adm.bk.dlAmount') }}</dt><dd class="adm-tabular">{{ eur(b.unit_price) }} · {{ t('adm.bk.dlTotalWord') }} {{ eur(b.total) }}</dd></div>
+          <div class="adm-dl__row"><dt>{{ t('adm.bk.dlClient') }}</dt><dd>{{ b.customer.first_name }} {{ b.customer.last_name }}</dd></div>
           <div class="adm-dl__row">
-            <dt>Contact</dt>
+            <dt>{{ t('adm.bk.dlContact') }}</dt>
             <dd>
               <a [href]="'mailto:' + b.customer.email" class="adm-link">{{ b.customer.email }}</a><br />
               <a [href]="'tel:' + b.customer.phone" class="adm-link adm-tabular">{{ b.customer.phone }}</a>
             </dd>
           </div>
-          <div class="adm-dl__row"><dt>Prise en charge</dt><dd>{{ b.customer.hotel }}</dd></div>
+          <div class="adm-dl__row"><dt>{{ t('adm.bk.dlPickup') }}</dt><dd>{{ b.customer.hotel }}</dd></div>
           @if (b.notes) {
-            <div class="adm-dl__row"><dt>Remarques</dt><dd>{{ b.notes }}</dd></div>
+            <div class="adm-dl__row"><dt>{{ t('adm.bk.dlNotes') }}</dt><dd>{{ b.notes }}</dd></div>
           }
-          <div class="adm-dl__row"><dt>Langue</dt><dd>{{ b.locale === 'en' ? 'Anglais' : 'Français' }}</dd></div>
+          <div class="adm-dl__row"><dt>{{ t('adm.bk.dlLang') }}</dt><dd>{{ b.locale === 'en' ? t('adm.common.langEn') : t('adm.common.langFr') }}</dd></div>
         </dl>
 
         <div class="adm-drawer__form">
-          <h3 class="adm-drawer__section">Mettre à jour le statut</h3>
+          <h3 class="adm-drawer__section">{{ t('adm.bk.updateStatusTitle') }}</h3>
 
-          <ui-form-field label="Nouveau statut" forId="bk-status">
+          <ui-form-field [label]="t('adm.bk.newStatus')" forId="bk-status">
             <select id="bk-status" class="adm-select" (change)="newStatus.set($any($event.target).value)">
               @for (s of statuses; track s) {
-                <option [value]="s" [selected]="newStatus() === s">{{ labels[s] }}</option>
+                <option [value]="s" [selected]="newStatus() === s">{{ adm.statusLabel(s) }}</option>
               }
             </select>
           </ui-form-field>
 
-          <ui-form-field label="Note interne ou message client" forId="bk-note">
+          <ui-form-field [label]="t('adm.bk.adminNote')" forId="bk-note">
             <ui-textarea
               inputId="bk-note"
               mode="notes"
               [rows]="3"
-              [presets]="notePresets"
-              placeholder="Ex. heure de prise en charge à l'hôtel…"
+              [presets]="notePresets()"
+              [placeholder]="t('adm.bk.adminNotePh')"
               [(value)]="note"
             />
           </ui-form-field>
 
           <label class="adm-check">
             <input type="checkbox" [checked]="notify()" (change)="notify.set(!notify())" />
-            <span>Prévenir le client par e-mail (confirmation ou annulation)</span>
+            <span>{{ t('adm.bk.notifyCheck') }}</span>
           </label>
 
           @if (failure()) {
@@ -255,15 +253,15 @@
 
           <div class="adm-drawer__actions">
             <button type="button" uiButton [loading]="saving()" (click)="save()">
-              {{ saving() ? 'Enregistrement…' : 'Enregistrer' }}
+              {{ saving() ? t('adm.common.saving') : t('adm.common.save') }}
             </button>
             <a [routerLink]="['/admin/bookings', b.id]" [state]="{ booking: b }" uiButton variant="secondary">
               <ui-icon name="pencil" [size]="14" />
-              Modifier la fiche
+              {{ t('adm.bk.editRecord') }}
             </a>
             <button type="button" uiButton variant="danger" (click)="remove()">
               <ui-icon name="trash-2" [size]="14" />
-              Supprimer
+              {{ t('adm.common.delete') }}
             </button>
           </div>
         </div>
@@ -271,3 +269,4 @@
     }
   </div>
 }
+

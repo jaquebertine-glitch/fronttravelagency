@@ -1,20 +1,20 @@
 <div class="adm-page-head">
   <div>
-    <h1 class="adm-page-title">Newsletter</h1>
-    <p class="adm-page-subtitle">Liste des abonnés et export CSV des contacts actifs</p>
+    <h1 class="adm-page-title">{{ t('adm.sub.title') }}</h1>
+    <p class="adm-page-subtitle">{{ t('adm.sub.subtitle') }}</p>
   </div>
   <button type="button" uiButton size="sm" [loading]="exporting()" (click)="export()">
     <ui-icon name="download" [size]="15" />
-    Exporter les actifs (CSV)
+    {{ t('adm.sub.export') }}
   </button>
 </div>
 
 <div class="adm-toolbar">
   <div class="adm-toolbar-row">
-    <div class="adm-segmented" role="group" aria-label="Filtrer par statut">
-      <button type="button" class="adm-segment" [class.is-active]="active() === ''" (click)="setActive('')">Tous</button>
-      <button type="button" class="adm-segment" [class.is-active]="active() === '1'" (click)="setActive('1')">Actifs</button>
-      <button type="button" class="adm-segment" [class.is-active]="active() === '0'" (click)="setActive('0')">Désinscrits</button>
+    <div class="adm-segmented" role="group" [attr.aria-label]="t('adm.sub.filterAria')">
+      <button type="button" class="adm-segment" [class.is-active]="active() === ''" (click)="setActive('')">{{ t('adm.sub.all') }}</button>
+      <button type="button" class="adm-segment" [class.is-active]="active() === '1'" (click)="setActive('1')">{{ t('adm.sub.active') }}</button>
+      <button type="button" class="adm-segment" [class.is-active]="active() === '0'" (click)="setActive('0')">{{ t('adm.sub.unsubscribed') }}</button>
     </div>
 
     <div class="adm-search-box">
@@ -22,8 +22,8 @@
       <input
         type="search"
         class="adm-input"
-        placeholder="Rechercher un e-mail…"
-        aria-label="Rechercher un abonné"
+        [placeholder]="t('adm.sub.searchPh')"
+        [attr.aria-label]="t('adm.sub.searchAria')"
         [value]="search()"
         (input)="onSearch($event)"
       />
@@ -35,9 +35,9 @@
   <ui-card>
     <ui-empty-state
       tone="error"
-      title="Impossible de charger les abonnés"
-      description="Le serveur n’a pas répondu correctement."
-      actionLabel="Réessayer"
+      [title]="t('adm.sub.errTitle')"
+      [description]="t('adm.sub.errDesc')"
+      [actionLabel]="t('adm.common.retry')"
       (action)="load()"
     />
   </ui-card>
@@ -48,9 +48,9 @@
     } @else if (items().length === 0) {
       <ui-empty-state
         icon="users"
-        title="Aucun abonné trouvé"
-        [description]="hasActiveFilters() ? 'Aucun abonné ne correspond aux filtres actuels.' : 'Aucun inscrit à la newsletter pour le moment.'"
-        [actionLabel]="hasActiveFilters() ? 'Réinitialiser les filtres' : ''"
+        [title]="t('adm.sub.emptyTitle')"
+        [description]="hasActiveFilters() ? t('adm.sub.emptyFiltered') : t('adm.sub.emptyDefault')"
+        [actionLabel]="hasActiveFilters() ? t('adm.common.resetFilters') : ''"
         (action)="resetFilters()"
       />
     } @else {
@@ -58,11 +58,11 @@
         <table class="adm-table">
           <thead>
             <tr>
-              <th>Adresse e-mail</th>
-              <th>Langue</th>
-              <th>Inscrit le</th>
-              <th>Statut</th>
-              <th style="text-align: right">Action</th>
+              <th>{{ t('adm.sub.colEmail') }}</th>
+              <th>{{ t('adm.sub.colLang') }}</th>
+              <th>{{ t('adm.sub.colDate') }}</th>
+              <th>{{ t('adm.sub.colStatus') }}</th>
+              <th style="text-align: right">{{ t('adm.common.action') }}</th>
             </tr>
           </thead>
           <tbody>
@@ -71,23 +71,23 @@
                 <td><span class="adm-cell-primary">{{ s.email }}</span></td>
                 <td>
                   <ui-badge tone="neutral" [dot]="false">
-                    {{ s.locale === 'en' ? 'Anglais' : 'Français' }}
+                    {{ s.locale === 'en' ? t('adm.common.langEn') : t('adm.common.langFr') }}
                   </ui-badge>
                 </td>
                 <td class="adm-tabular">{{ s.subscribed_at | date: 'dd/MM/yyyy' }}</td>
                 <td>
                   @if (s.unsubscribed_at) {
-                    <ui-badge tone="danger">Désinscrit le {{ s.unsubscribed_at | date: 'dd/MM/yyyy' }}</ui-badge>
+                    <ui-badge tone="danger">{{ unsubscribedLabel(s.unsubscribed_at) }}</ui-badge>
                   } @else {
-                    <ui-badge tone="success">Actif</ui-badge>
+                    <ui-badge tone="success">{{ t('adm.sub.badgeActive') }}</ui-badge>
                   }
                 </td>
                 <td style="text-align: right">
                   <button
                     type="button"
                     class="adm-icon-btn adm-icon-btn--danger"
-                    aria-label="Supprimer"
-                    title="Supprimer"
+                    [attr.aria-label]="t('adm.common.delete')"
+                    [title]="t('adm.common.delete')"
                     (click)="remove(s)"
                   >
                     <ui-icon name="trash-2" [size]="15" />

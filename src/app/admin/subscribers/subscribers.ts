@@ -1,6 +1,7 @@
-import { DatePipe } from '@angular/common';
+import { DatePipe, formatDate } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { AdminApi } from '../admin-api.service';
+import { AdminI18n } from '../admin-i18n';
 import { AdminSubscriber } from '../admin.types';
 import { UiBadge } from '../shared/ui/badge/ui-badge';
 import { UiButton } from '../shared/ui/button/ui-button';
@@ -22,6 +23,8 @@ export class AdminSubscribers {
   private readonly api = inject(AdminApi);
   private readonly toast = inject(ToastService);
   private readonly confirm = inject(ConfirmModalService);
+  protected readonly adm = inject(AdminI18n);
+  protected readonly t = this.adm.t;
 
   protected readonly items = signal<AdminSubscriber[]>([]);
   protected readonly page = signal(1);
@@ -85,6 +88,10 @@ export class AdminSubscribers {
     this.load();
   }
 
+  protected unsubscribedLabel(dateStr: string): string {
+    return this.t('adm.sub.badgeUnsubOn', { date: formatDate(dateStr, 'dd/MM/yyyy', 'en-US') });
+  }
+
   /** Télécharge la liste des abonnés actifs au format CSV. */
   protected export(): void {
     if (this.exporting()) return;
@@ -99,20 +106,20 @@ export class AdminSubscribers {
         link.click();
         URL.revokeObjectURL(url);
         this.exporting.set(false);
-        this.toast.success('Export CSV téléchargé.');
+        this.toast.success(this.t('adm.sub.toastExportOk'));
       },
       error: () => {
         this.exporting.set(false);
-        this.toast.error('Export impossible.');
+        this.toast.error(this.t('adm.sub.toastExportErr'));
       },
     });
   }
 
   protected async remove(s: AdminSubscriber): Promise<void> {
     const ok = await this.confirm.ask({
-      title: 'Supprimer cet abonné ?',
-      message: `L’adresse ${s.email} sera définitivement retirée de la liste newsletter.`,
-      confirmLabel: 'Supprimer',
+      title: this.t('adm.sub.confirmDeleteTitle'),
+      message: this.t('adm.sub.confirmDeleteMsg', { email: s.email }),
+      confirmLabel: this.t('adm.common.delete'),
       tone: 'danger',
     });
     if (!ok) return;
@@ -121,9 +128,9 @@ export class AdminSubscribers {
       next: () => {
         this.items.update((list) => list.filter((x) => x.id !== s.id));
         this.total.update((n) => Math.max(0, n - 1));
-        this.toast.success('Abonné supprimé.');
+        this.toast.success(this.t('adm.sub.toastDeleted'));
       },
-      error: () => this.toast.error('Suppression impossible.'),
+      error: () => this.toast.error(this.t('adm.common.deleteFailed')),
     });
   }
 }

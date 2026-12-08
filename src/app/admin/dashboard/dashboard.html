@@ -1,16 +1,16 @@
 <div class="adm-page-head">
   <div>
-    <h1 class="adm-page-title">Tableau de bord</h1>
-    <p class="adm-page-subtitle">Vue d’ensemble de l’activité Lotus Holidays</p>
+    <h1 class="adm-page-title">{{ t('adm.dash.title') }}</h1>
+    <p class="adm-page-subtitle">{{ t('adm.dash.subtitle') }}</p>
   </div>
   <div class="adm-dash__actions">
     <button type="button" uiButton variant="secondary" size="sm" [loading]="loading()" (click)="load()">
       <ui-icon name="refresh-cw" [size]="14" />
-      Actualiser
+      {{ t('adm.common.refresh') }}
     </button>
     <a routerLink="/admin/activities/new" uiButton size="sm">
       <ui-icon name="plus" [size]="14" />
-      Nouvelle activité
+      {{ t('adm.dash.newActivity') }}
     </a>
   </div>
 </div>
@@ -26,60 +26,56 @@
   <ui-card>
     <ui-empty-state
       tone="error"
-      title="Impossible de charger le tableau de bord"
-      description="Le serveur API ne répond pas. Vérifiez que le backend est démarré et réessayez."
-      actionLabel="Réessayer"
+      [title]="t('adm.dash.errTitle')"
+      [description]="t('adm.dash.errDesc')"
+      [actionLabel]="t('adm.common.retry')"
       (action)="load()"
     />
   </ui-card>
 } @else {
   @if (data(); as d) {
-    <section class="adm-kpi-grid" aria-label="Indicateurs clés">
+    <section class="adm-kpi-grid" [attr.aria-label]="t('adm.dash.kpiAria')">
       <div class="adm-kpi adm-kpi--accent">
         <div class="adm-kpi__top">
-          <span class="adm-kpi__label">Chiffre d’affaires confirmé</span>
+          <span class="adm-kpi__label">{{ t('adm.dash.revenueTitle') }}</span>
           <span class="adm-kpi__icon" aria-hidden="true"><ui-icon name="euro" [size]="16" /></span>
         </div>
         <div class="adm-kpi__value adm-tabular">{{ eur(d.revenue_confirmed) }}</div>
-        <div class="adm-kpi__meta adm-tabular">
-          Sur {{ d.bookings.confirmed + d.bookings.completed }} dossier{{ d.bookings.confirmed + d.bookings.completed > 1 ? 's' : '' }} confirmé{{ d.bookings.confirmed + d.bookings.completed > 1 ? 's' : '' }} ou terminé{{ d.bookings.confirmed + d.bookings.completed > 1 ? 's' : '' }}
-        </div>
+        <div class="adm-kpi__meta adm-tabular">{{ revenueMeta(d) }}</div>
       </div>
 
       <a routerLink="/admin/bookings" [queryParams]="{ status: 'pending' }" class="adm-kpi adm-kpi--link">
         <div class="adm-kpi__top">
-          <span class="adm-kpi__label">Réservations en attente</span>
+          <span class="adm-kpi__label">{{ t('adm.dash.pendingTitle') }}</span>
           <span class="adm-kpi__icon adm-kpi__icon--warning" aria-hidden="true"><ui-icon name="clock" [size]="16" /></span>
         </div>
         <div class="adm-kpi__value adm-tabular">{{ d.bookings.pending }}</div>
         <div class="adm-kpi__meta adm-tabular">
-          {{ pendingShare() }} % des {{ d.bookings.total }} réservations
+          {{ t('adm.dash.pendingMeta', { pct: pendingShare(), total: d.bookings.total }) }}
         </div>
       </a>
 
       <a routerLink="/admin/bookings" class="adm-kpi adm-kpi--link">
         <div class="adm-kpi__top">
-          <span class="adm-kpi__label">Voyages à venir</span>
+          <span class="adm-kpi__label">{{ t('adm.dash.upcomingTitle') }}</span>
           <span class="adm-kpi__icon" aria-hidden="true"><ui-icon name="calendar-check" [size]="16" /></span>
         </div>
         <div class="adm-kpi__value adm-tabular">{{ d.bookings.upcoming }}</div>
-        <div class="adm-kpi__meta adm-tabular">
-          {{ d.bookings.total }} réservation{{ d.bookings.total > 1 ? 's' : '' }} enregistrée{{ d.bookings.total > 1 ? 's' : '' }}
-        </div>
+        <div class="adm-kpi__meta adm-tabular">{{ upcomingMeta(d) }}</div>
       </a>
 
       <a routerLink="/admin/messages" [queryParams]="{ status: 'new' }" class="adm-kpi adm-kpi--link">
         <div class="adm-kpi__top">
-          <span class="adm-kpi__label">Nouveaux messages</span>
+          <span class="adm-kpi__label">{{ t('adm.dash.messagesTitle') }}</span>
           <span class="adm-kpi__icon" aria-hidden="true"><ui-icon name="mail" [size]="16" /></span>
         </div>
         <div class="adm-kpi__value adm-tabular">{{ d.messages_new }}</div>
-        <div class="adm-kpi__meta">Demandes clients non lues</div>
+        <div class="adm-kpi__meta">{{ t('adm.dash.messagesMeta') }}</div>
       </a>
     </section>
 
-    <section class="adm-charts-grid" aria-label="Analyses de répartition">
-      <ui-card title="Répartition des réservations" subtitle="Distribution actuelle par statut (données en temps réel)">
+    <section class="adm-charts-grid" [attr.aria-label]="t('adm.dash.chartsAria')">
+      <ui-card [title]="t('adm.dash.breakdownTitle')" [subtitle]="t('adm.dash.breakdownSub')">
         <div class="adm-breakdown-list">
           @for (row of bookingBreakdown(); track row.status) {
             <a
@@ -105,7 +101,7 @@
         </div>
       </ui-card>
 
-      <ui-card title="Catalogue & audience" subtitle="Visibilité des offres et abonnés newsletter">
+      <ui-card [title]="t('adm.dash.catalogTitle')" [subtitle]="t('adm.dash.catalogSub')">
         <div class="adm-catalog-box">
           <div class="adm-donut-wrap">
             <svg viewBox="0 0 100 100" class="adm-donut" aria-hidden="true">
@@ -120,17 +116,17 @@
             </svg>
             <div class="adm-donut__center">
               <strong class="adm-tabular">{{ catalogStats().pct }}%</strong>
-              <span>en ligne</span>
+              <span>{{ t('adm.dash.online') }}</span>
             </div>
           </div>
 
           <div class="adm-catalog-meta">
             <a routerLink="/admin/activities" class="adm-mini-stat">
-              <span class="adm-mini-stat__label">Activités publiées</span>
+              <span class="adm-mini-stat__label">{{ t('adm.dash.publishedActivities') }}</span>
               <strong class="adm-tabular">{{ catalogStats().active }} / {{ catalogStats().total }}</strong>
             </a>
             <a routerLink="/admin/subscribers" class="adm-mini-stat">
-              <span class="adm-mini-stat__label">Abonnés newsletter actifs</span>
+              <span class="adm-mini-stat__label">{{ t('adm.dash.activeSubscribers') }}</span>
               <strong class="adm-tabular">{{ d.subscribers_active }}</strong>
             </a>
           </div>
@@ -138,29 +134,29 @@
       </ui-card>
     </section>
 
-    <ui-card title="Activité récente" subtitle="Dernières demandes de réservation reçues" [flush]="true">
+    <ui-card [title]="t('adm.dash.recentTitle')" [subtitle]="t('adm.dash.recentSub')" [flush]="true">
       <a slot="card-actions" card-actions routerLink="/admin/bookings" class="adm-link adm-dash__all">
-        Voir toutes les réservations
+        {{ t('adm.dash.viewAllBookings') }}
         <ui-icon name="chevron-right" [size]="14" />
       </a>
 
       @if (d.recent_bookings.length === 0) {
         <ui-empty-state
           icon="calendar-check"
-          title="Aucune réservation pour le moment"
-          description="Les prochaines demandes soumises depuis le site apparaîtront ici."
+          [title]="t('adm.dash.noBookingsTitle')"
+          [description]="t('adm.dash.noBookingsDesc')"
         />
       } @else {
         <div class="adm-table-wrap">
           <table class="adm-table">
             <thead>
               <tr>
-                <th>Référence</th>
-                <th>Client</th>
-                <th>Activité</th>
-                <th>Date du voyage</th>
-                <th>Total</th>
-                <th>Statut</th>
+                <th>{{ t('adm.dash.colRef') }}</th>
+                <th>{{ t('adm.dash.colClient') }}</th>
+                <th>{{ t('adm.dash.colActivity') }}</th>
+                <th>{{ t('adm.dash.colDate') }}</th>
+                <th>{{ t('adm.dash.colTotal') }}</th>
+                <th>{{ t('adm.dash.colStatus') }}</th>
               </tr>
             </thead>
             <tbody>
@@ -178,13 +174,13 @@
                   <td>
                     <span>{{ b.activity.name }}</span>
                     @if (b.formula === 'private') {
-                      <ui-badge tone="accent" [dot]="false">Privé</ui-badge>
+                      <ui-badge tone="accent" [dot]="false">{{ t('adm.common.private') }}</ui-badge>
                     }
                   </td>
                   <td class="adm-tabular">{{ b.travel_date | date: 'dd/MM/yyyy' }}</td>
                   <td class="adm-tabular adm-cell-primary">{{ eur(b.total) }}</td>
                   <td>
-                    <ui-badge [tone]="toneFor(b.status)">{{ labels[b.status] }}</ui-badge>
+                    <ui-badge [tone]="toneFor(b.status)">{{ adm.statusLabel(b.status) }}</ui-badge>
                   </td>
                 </tr>
               }
@@ -195,3 +191,4 @@
     </ui-card>
   }
 }
+

@@ -1,52 +1,91 @@
 <div class="adm-theme adm-login" [attr.data-adm-theme]="theme.theme()">
-  <button
-    type="button"
-    class="adm-icon-btn adm-login__theme"
-    [attr.aria-label]="theme.theme() === 'dark' ? 'Activer le thème clair' : 'Activer le thème sombre'"
-    (click)="theme.toggleTheme()"
-  >
-    <ui-icon [name]="theme.theme() === 'dark' ? 'sun' : 'moon'" [size]="18" />
-  </button>
+  <div class="adm-login__controls">
+    <div class="adm-lang" role="group" [attr.aria-label]="t('adm.nav.langAria')">
+      @for (lg of adm.langs; track lg.code) {
+        <button
+          type="button"
+          class="adm-lang__btn"
+          [class.is-active]="adm.lang() === lg.code"
+          [attr.aria-label]="lg.label"
+          [attr.aria-pressed]="adm.lang() === lg.code"
+          (click)="adm.setLang(lg.code)"
+        >
+          <img [src]="lg.flag" [alt]="lg.label" class="adm-lang__flag" />
+          <span>{{ lg.short }}</span>
+        </button>
+      }
+    </div>
+
+    <button
+      type="button"
+      class="adm-icon-btn"
+      [attr.aria-label]="theme.theme() === 'dark' ? t('adm.nav.themeLight') : t('adm.nav.themeDark')"
+      [title]="theme.theme() === 'dark' ? t('adm.nav.themeLightTitle') : t('adm.nav.themeDarkTitle')"
+      (click)="theme.toggleTheme()"
+    >
+      <ui-icon [name]="theme.theme() === 'dark' ? 'sun' : 'moon'" [size]="18" />
+    </button>
+  </div>
 
   <div class="adm-login__card">
     <div class="adm-login__brand">
-      <span class="adm-login__mark" aria-hidden="true">LH</span>
+      @if (logoOk()) {
+        <img
+          src="img/logo.jpg"
+          alt="Lotus Holidays"
+          class="adm-login__logo"
+          data-fallback="skip"
+          (error)="logoOk.set(false)"
+        />
+      } @else {
+        <span class="adm-login__mark" aria-hidden="true">LH</span>
+      }
       <div>
         <h1 class="adm-login__title">Lotus Holidays</h1>
-        <p class="adm-login__subtitle">Connexion au back-office</p>
+        <p class="adm-login__subtitle">{{ t('adm.login.subtitle') }}</p>
       </div>
     </div>
 
     <form class="adm-login__form" (submit)="submit($event)" novalidate>
-      <ui-form-field label="Adresse e-mail" forId="adm-email" [required]="true" [error]="emailError()">
+      <ui-form-field
+        [label]="t('adm.login.emailLabel')"
+        forId="adm-email"
+        [required]="true"
+        [error]="emailErrorKey() ? t(emailErrorKey()) : ''"
+      >
         <input
           id="adm-email"
           type="email"
           class="adm-input"
-          [class.is-invalid]="!!emailError()"
+          [class.is-invalid]="!!emailErrorKey()"
           autocomplete="username"
           placeholder="admin@lotusholidays.com"
           [value]="email()"
-          (input)="email.set($any($event.target).value); emailError.set('')"
+          (input)="email.set($any($event.target).value); emailErrorKey.set('')"
         />
       </ui-form-field>
 
-      <ui-form-field label="Mot de passe" forId="adm-password" [required]="true" [error]="passwordError()">
+      <ui-form-field
+        [label]="t('adm.login.passwordLabel')"
+        forId="adm-password"
+        [required]="true"
+        [error]="passwordErrorKey() ? t(passwordErrorKey()) : ''"
+      >
         <div class="adm-login__pw">
           <input
             id="adm-password"
             [type]="showPassword() ? 'text' : 'password'"
             class="adm-input"
-            [class.is-invalid]="!!passwordError()"
+            [class.is-invalid]="!!passwordErrorKey()"
             autocomplete="current-password"
             placeholder="••••••••"
             [value]="password()"
-            (input)="password.set($any($event.target).value); passwordError.set('')"
+            (input)="password.set($any($event.target).value); passwordErrorKey.set('')"
           />
           <button
             type="button"
             class="adm-icon-btn adm-login__eye"
-            [attr.aria-label]="showPassword() ? 'Masquer le mot de passe' : 'Afficher le mot de passe'"
+            [attr.aria-label]="showPassword() ? t('adm.login.hidePw') : t('adm.login.showPw')"
             (click)="showPassword.set(!showPassword())"
           >
             <ui-icon [name]="showPassword() ? 'eye-off' : 'eye'" [size]="16" />
@@ -54,23 +93,24 @@
         </div>
       </ui-form-field>
 
-      @if (error()) {
+      @if (errorKey() || errorRaw()) {
         <div class="adm-inline-alert" role="alert">
           <ui-icon name="alert-circle" [size]="16" />
-          <span>{{ error() }}</span>
+          <span>{{ errorKey() ? t(errorKey()) : errorRaw() }}</span>
         </div>
       }
 
       <button type="submit" uiButton [fullWidth]="true" [loading]="loading()">
-        {{ loading() ? 'Connexion en cours…' : 'Se connecter' }}
+        {{ loading() ? t('adm.login.submitting') : t('adm.login.submit') }}
       </button>
     </form>
 
     <div class="adm-login__foot">
       <a routerLink="/" class="adm-login__back">
         <ui-icon name="arrow-left" [size]="14" />
-        <span>Retour au site public</span>
+        <span>{{ t('adm.login.back') }}</span>
       </a>
     </div>
   </div>
 </div>
+
