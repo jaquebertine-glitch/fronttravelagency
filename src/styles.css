@@ -16,8 +16,8 @@
   --scroll-bar-color: hsl(var(--hue-color), 12%, 90%);
   --scroll-thumb-color: hsl(var(--hue-color), 12%, 75%);
 
-  --body-font: "Inter", sans-serif;
-  --title-font: "Inter", sans-serif;
+  --body-font: "Jost", sans-serif;
+  --title-font: "Jost", sans-serif;
   --biggest-font-size: 2.5rem;
   --h1-font-size: 1.5rem;
   --h2-font-size: 1.25rem;
