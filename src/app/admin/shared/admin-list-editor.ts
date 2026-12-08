@@ -1,5 +1,6 @@
-import { ChangeDetectionStrategy, Component, input, model } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input, model } from '@angular/core';
 import { LText } from '../../i18n/i18n.service';
+import { AdminI18n } from '../admin-i18n';
 import { AdminBilingual } from './admin-bilingual';
 import { UiButton } from './ui/button/ui-button';
 import { UiIcon } from './ui/icon/ui-icon';
@@ -100,7 +101,7 @@ export type EditorItem = Record<string, LText>;
         <span class="adm-le__title">{{ label() }}</span>
         <button type="button" uiButton variant="secondary" size="sm" (click)="add()">
           <ui-icon name="plus" [size]="14" />
-          {{ addLabel() }}
+          {{ addLabel() || t('adm.common.add') }}
         </button>
       </div>
 
@@ -121,7 +122,7 @@ export type EditorItem = Record<string, LText>;
             <button
               type="button"
               class="adm-icon-btn"
-              aria-label="Monter l'élément"
+              [attr.aria-label]="t('adm.le.moveUp')"
               [disabled]="i === 0"
               (click)="move(i, -1)"
             >
@@ -130,7 +131,7 @@ export type EditorItem = Record<string, LText>;
             <button
               type="button"
               class="adm-icon-btn"
-              aria-label="Descendre l'élément"
+              [attr.aria-label]="t('adm.le.moveDown')"
               [disabled]="i === items().length - 1"
               (click)="move(i, 1)"
             >
@@ -139,7 +140,7 @@ export type EditorItem = Record<string, LText>;
             <button
               type="button"
               class="adm-icon-btn adm-icon-btn--danger"
-              aria-label="Supprimer l'élément"
+              [attr.aria-label]="t('adm.le.remove')"
               (click)="remove(i)"
             >
               <ui-icon name="trash-2" [size]="15" />
@@ -147,15 +148,18 @@ export type EditorItem = Record<string, LText>;
           </div>
         </div>
       } @empty {
-        <p class="adm-le__empty">Aucun élément ajouté pour le moment.</p>
+        <p class="adm-le__empty">{{ t('adm.le.empty') }}</p>
       }
     </div>
   `,
 })
 export class AdminListEditor {
+  protected readonly adm = inject(AdminI18n);
+  protected readonly t = this.adm.t;
+
   readonly label = input.required<string>();
   readonly fields = input.required<EditorField[]>();
-  readonly addLabel = input('Ajouter');
+  readonly addLabel = input('');
   readonly items = model<EditorItem[]>([]);
 
   protected add(): void {

@@ -48,6 +48,16 @@
   min-width: 0;
 }
 
+.adm-brand__logo {
+  width: 32px;
+  height: 32px;
+  object-fit: cover;
+  border: 1px solid var(--adm-sidebar-border);
+  border-radius: 0;
+  display: block;
+  flex-shrink: 0;
+}
+
 .adm-brand__mark {
   width: 32px;
   height: 32px;

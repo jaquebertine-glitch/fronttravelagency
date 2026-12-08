@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/cor
 import { Router, RouterLink } from '@angular/router';
 import { toApiError } from '../../services/api.service';
 import { AdminAuth } from '../admin-auth.service';
+import { AdminI18n } from '../admin-i18n';
 import { AdminThemeService } from '../shared/admin-theme.service';
 import { UiButton } from '../shared/ui/button/ui-button';
 import { UiFormField } from '../shared/ui/form-field/ui-form-field';
@@ -18,14 +19,18 @@ export class AdminLogin {
   private readonly auth = inject(AdminAuth);
   private readonly router = inject(Router);
   protected readonly theme = inject(AdminThemeService);
+  protected readonly adm = inject(AdminI18n);
+  protected readonly t = this.adm.t;
 
+  protected readonly logoOk = signal(true);
   protected readonly email = signal('');
   protected readonly password = signal('');
   protected readonly showPassword = signal(false);
   protected readonly loading = signal(false);
-  protected readonly error = signal('');
-  protected readonly emailError = signal('');
-  protected readonly passwordError = signal('');
+  protected readonly errorKey = signal('');
+  protected readonly errorRaw = signal('');
+  protected readonly emailErrorKey = signal('');
+  protected readonly passwordErrorKey = signal('');
 
   constructor() {
     if (this.auth.isLoggedIn()) void this.router.navigate(['/admin']);
@@ -33,15 +38,16 @@ export class AdminLogin {
 
   protected submit(event: Event): void {
     event.preventDefault();
-    this.emailError.set('');
-    this.passwordError.set('');
-    this.error.set('');
+    this.emailErrorKey.set('');
+    this.passwordErrorKey.set('');
+    this.errorKey.set('');
+    this.errorRaw.set('');
 
     const mail = this.email().trim();
     const pass = this.password();
 
-    if (!mail) this.emailError.set('L’adresse e-mail est requise.');
-    if (!pass) this.passwordError.set('Le mot de passe est requis.');
+    if (!mail) this.emailErrorKey.set('adm.login.errEmail');
+    if (!pass) this.passwordErrorKey.set('adm.login.errPassword');
     if (!mail || !pass) return;
 
     this.loading.set(true);
@@ -54,25 +60,25 @@ export class AdminLogin {
           },
           () => {
             this.loading.set(false);
-            this.error.set('Impossible d’ouvrir le tableau de bord.');
+            this.errorKey.set('adm.login.errDashboard');
           },
         );
       },
       error: (e) => {
         this.loading.set(false);
         if (e instanceof Error && !('status' in e)) {
-          this.error.set(e.message);
+          this.errorRaw.set(e.message);
           return;
         }
         const err = toApiError(e);
-        this.error.set(
+        this.errorKey.set(
           err.network
-            ? 'Impossible de joindre le serveur. Vérifiez votre connexion.'
+            ? 'adm.login.errNetwork'
             : err.status === 429
-              ? 'Trop de tentatives : réessayez dans une minute.'
+              ? 'adm.login.errRateLimit'
               : err.status >= 500
-                ? 'Erreur serveur lors de la connexion. Réessayez plus tard.'
-                : 'Identifiants incorrects.',
+                ? 'adm.login.errServer'
+                : 'adm.login.errCreds',
         );
       },
     });

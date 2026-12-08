@@ -1,4 +1,5 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
+import { AdminI18n } from '../../../admin-i18n';
 
 export interface ConfirmOptions {
   title: string;
@@ -14,6 +15,7 @@ interface PendingConfirm extends ConfirmOptions {
 
 @Injectable({ providedIn: 'root' })
 export class ConfirmModalService {
+  private readonly adm = inject(AdminI18n);
   readonly current = signal<PendingConfirm | null>(null);
 
   ask(options: ConfirmOptions): Promise<boolean> {
@@ -22,8 +24,8 @@ export class ConfirmModalService {
 
     return new Promise<boolean>((resolve) => {
       this.current.set({
-        confirmLabel: 'Confirmer',
-        cancelLabel: 'Annuler',
+        confirmLabel: this.adm.t('adm.common.confirm'),
+        cancelLabel: this.adm.t('adm.common.cancel'),
         tone: 'danger',
         ...options,
         resolve,

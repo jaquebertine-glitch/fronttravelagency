@@ -4,8 +4,9 @@ import { forkJoin, of } from 'rxjs';
 import { LText } from '../../i18n/i18n.service';
 import { toApiError } from '../../services/api.service';
 import { AdminApi } from '../admin-api.service';
+import { AdminI18n } from '../admin-i18n';
 import { AdminActivity, AdminCategory } from '../admin.types';
-import { errorMessages, eur, slugify } from '../admin.util';
+import { errorMessages, slugify } from '../admin.util';
 import { AdminBilingual } from '../shared/admin-bilingual';
 import { AdminListEditor, EditorField, EditorItem } from '../shared/admin-list-editor';
 import { UiBadge } from '../shared/ui/badge/ui-badge';
@@ -119,6 +120,8 @@ export class AdminActivityForm implements OnInit {
   private readonly api = inject(AdminApi);
   private readonly router = inject(Router);
   private readonly toast = inject(ToastService);
+  protected readonly adm = inject(AdminI18n);
+  protected readonly t = this.adm.t;
 
   /** Paramètre de route :id (absent pour une nouvelle activité) */
   readonly id = input<string>();
@@ -143,36 +146,37 @@ export class AdminActivityForm implements OnInit {
   protected readonly isCircuit = computed(() => this.form().type === 'circuit');
 
   protected readonly steps = computed<WizardStep[]>(() => {
+    this.adm.lang();
     const circuit = this.isCircuit();
     return [
       {
         id: 'general',
-        title: 'Identité',
-        subtitle: 'Type d’offre, nom, URL et présentation',
+        title: this.t('adm.actf.step1Title'),
+        subtitle: this.t('adm.actf.step1Sub'),
         icon: 'file-text',
       },
       {
         id: 'pricing',
-        title: circuit ? 'Tarifs & durée' : 'Tarifs & horaires',
-        subtitle: circuit ? 'Tarif public et durée en jours' : 'Prix, formule privée et créneaux de départ',
+        title: circuit ? this.t('adm.actf.step2TitleCir') : this.t('adm.actf.step2TitleExc'),
+        subtitle: circuit ? this.t('adm.actf.step2SubCir') : this.t('adm.actf.step2SubExc'),
         icon: 'euro',
       },
       {
         id: 'media',
-        title: circuit ? 'Médias & galerie' : 'Catégories & photo',
-        subtitle: circuit ? 'Photo principale et galerie du circuit' : 'Classement et visuel principal',
+        title: circuit ? this.t('adm.actf.step3TitleCir') : this.t('adm.actf.step3TitleExc'),
+        subtitle: circuit ? this.t('adm.actf.step3SubCir') : this.t('adm.actf.step3SubExc'),
         icon: 'image',
       },
       {
         id: 'content',
-        title: 'Programme & détails',
-        subtitle: 'Étapes, points forts, inclus et conseils',
+        title: this.t('adm.actf.step4Title'),
+        subtitle: this.t('adm.actf.step4Sub'),
         icon: 'map',
       },
       {
         id: 'publish',
-        title: 'Publication',
-        subtitle: 'Vérification finale et mise en ligne',
+        title: this.t('adm.actf.step5Title'),
+        subtitle: this.t('adm.actf.step5Sub'),
         icon: 'check-circle-2',
       },
     ];
@@ -206,18 +210,27 @@ export class AdminActivityForm implements OnInit {
 
   protected formatPrice(raw: string): string {
     const parsed = num(raw);
-    return parsed === null ? 'Sur demande' : eur(parsed);
+    return parsed === null ? this.t('adm.common.onRequest') : this.adm.eur(parsed);
   }
 
-  protected readonly factFields: EditorField[] = [
-    { key: 'label', label: 'Intitulé' },
-    { key: 'value', label: 'Valeur' },
-  ];
-  protected readonly stopFields: EditorField[] = [
-    { key: 'title', label: 'Titre' },
-    { key: 'text', label: 'Description', multiline: true },
-  ];
-  protected readonly textField: EditorField[] = [{ key: 'text', label: 'Texte' }];
+  protected readonly factFields = computed<EditorField[]>(() => {
+    this.adm.lang();
+    return [
+      { key: 'label', label: this.t('adm.actf.fieldLabel') },
+      { key: 'value', label: this.t('adm.actf.fieldValue') },
+    ];
+  });
+  protected readonly stopFields = computed<EditorField[]>(() => {
+    this.adm.lang();
+    return [
+      { key: 'title', label: this.t('adm.actf.fieldTitle') },
+      { key: 'text', label: this.t('adm.actf.fieldDesc'), multiline: true },
+    ];
+  });
+  protected readonly textField = computed<EditorField[]>(() => {
+    this.adm.lang();
+    return [{ key: 'text', label: this.t('adm.actf.fieldText') }];
+  });
 
   ngOnInit(): void {
     this.loadData();
@@ -292,7 +305,8 @@ export class AdminActivityForm implements OnInit {
   }
 
   protected categoryLabel(slug: string): string {
-    return this.categories().find((c) => c.slug === slug)?.label.fr ?? slug;
+    const cat = this.categories().find((c) => c.slug === slug);
+    return cat ? this.adm.l(cat.label) : slug;
   }
 
   protected patch(partial: Partial<Form>): void {
@@ -364,11 +378,11 @@ export class AdminActivityForm implements OnInit {
       next: (res) => {
         this.patch({ image: res.url });
         this.uploading.set(false);
-        this.toast.success('Photo envoyée.');
+        this.toast.success(this.t('adm.actf.toastPhotoOk'));
       },
       error: () => {
-        this.errors.set(['Envoi de la photo impossible (jpg, png ou webp, 5 Mo maximum).']);
-        this.toast.error('Échec de l’envoi de la photo.');
+        this.errors.set([this.t('adm.actf.errPhoto')]);
+        this.toast.error(this.t('adm.actf.toastPhotoErr'));
         this.uploading.set(false);
       },
     });
@@ -390,7 +404,7 @@ export class AdminActivityForm implements OnInit {
 
     request.subscribe({
       next: () => {
-        this.toast.success(id ? 'Activité mise à jour.' : 'Activité créée.');
+        this.toast.success(id ? this.t('adm.actf.toastUpdated') : this.t('adm.actf.toastCreated'));
         void this.router.navigate(['/admin/activities']);
       },
       error: (e) => {
@@ -399,12 +413,12 @@ export class AdminActivityForm implements OnInit {
         this.errors.set(
           err.status === 422
             ? errorMessages(err.fields)
-            : [err.network ? 'Impossible de joindre le serveur.' : 'Enregistrement impossible.'],
+            : [err.network ? this.t('adm.common.networkError') : this.t('adm.common.saveError')],
         );
         if (err.status === 422) {
           this.jumpToFirstErrorStep(Object.keys(err.fields));
         }
-        this.toast.error('Erreur lors de l’enregistrement.');
+        this.toast.error(this.t('adm.common.saveToastError'));
         window.scrollTo({ top: 0, behavior: 'smooth' });
       },
     });
@@ -416,17 +430,17 @@ export class AdminActivityForm implements OnInit {
     const perField: Record<string, string> = {};
 
     if (!f.name.fr.trim() || !f.name.en.trim()) {
-      const msg = 'Le nom est obligatoire en français et en anglais.';
+      const msg = this.t('adm.actf.valName');
       problems.push(msg);
       perField['name'] = msg;
     }
     if (!f.slug.trim()) {
-      const msg = 'L’identifiant (slug) est obligatoire.';
+      const msg = this.t('adm.actf.valSlug');
       problems.push(msg);
       perField['slug'] = msg;
     }
     if (!f.description.fr.trim() || !f.description.en.trim()) {
-      const msg = 'La description est obligatoire en français et en anglais.';
+      const msg = this.t('adm.actf.valDesc');
       problems.push(msg);
       perField['description'] = msg;
     }

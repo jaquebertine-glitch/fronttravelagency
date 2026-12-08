@@ -1,21 +1,21 @@
 <div class="adm-page-head">
   <div>
-    <h1 class="adm-page-title">Messages de contact</h1>
-    <p class="adm-page-subtitle">Boîte de réception des demandes envoyées depuis le formulaire</p>
+    <h1 class="adm-page-title">{{ t('adm.msg.title') }}</h1>
+    <p class="adm-page-subtitle">{{ t('adm.msg.subtitle') }}</p>
   </div>
   <button type="button" uiButton variant="secondary" size="sm" [loading]="loading()" (click)="load()">
     <ui-icon name="refresh-cw" [size]="14" />
-    Actualiser
+    {{ t('adm.common.refresh') }}
   </button>
 </div>
 
 <div class="adm-toolbar">
   <div class="adm-toolbar-row">
-    <div class="adm-segmented" role="group" aria-label="Filtrer par statut">
-      <button type="button" class="adm-segment" [class.is-active]="status() === ''" (click)="setStatus('')">Tous</button>
+    <div class="adm-segmented" role="group" [attr.aria-label]="t('adm.msg.filterAria')">
+      <button type="button" class="adm-segment" [class.is-active]="status() === ''" (click)="setStatus('')">{{ t('adm.msg.all') }}</button>
       @for (s of statuses; track s) {
         <button type="button" class="adm-segment" [class.is-active]="status() === s" (click)="setStatus(s)">
-          {{ statusLabels[s] }}
+          {{ adm.messageStatusLabel(s) }}
         </button>
       }
     </div>
@@ -25,8 +25,8 @@
       <input
         type="search"
         class="adm-input"
-        placeholder="Rechercher (nom, e-mail, texte)…"
-        aria-label="Rechercher un message"
+        [placeholder]="t('adm.msg.searchPh')"
+        [attr.aria-label]="t('adm.msg.searchAria')"
         [value]="search()"
         (input)="onSearch($event)"
       />
@@ -38,9 +38,9 @@
   <ui-card>
     <ui-empty-state
       tone="error"
-      title="Impossible de charger les messages"
-      description="Le serveur n’a pas répondu correctement."
-      actionLabel="Réessayer"
+      [title]="t('adm.msg.errTitle')"
+      [description]="t('adm.msg.errDesc')"
+      [actionLabel]="t('adm.common.retry')"
       (action)="load()"
     />
   </ui-card>
@@ -52,9 +52,9 @@
       } @else if (items().length === 0) {
         <ui-empty-state
           icon="mail"
-          title="Aucun message trouvé"
-          [description]="hasActiveFilters() ? 'Essayez de modifier ou réinitialiser vos filtres.' : 'Votre boîte de réception est vide.'"
-          [actionLabel]="hasActiveFilters() ? 'Réinitialiser les filtres' : ''"
+          [title]="t('adm.msg.emptyTitle')"
+          [description]="hasActiveFilters() ? t('adm.msg.emptyFiltered') : t('adm.msg.emptyDefault')"
+          [actionLabel]="hasActiveFilters() ? t('adm.common.resetFilters') : ''"
           (action)="resetFilters()"
         />
       } @else {
@@ -74,10 +74,10 @@
                   </span>
                   <div class="adm-msg-item__meta">
                     <span class="adm-tabular">{{ m.created_at | date: 'dd/MM/yyyy HH:mm' }}</span>
-                    <ui-badge [tone]="toneFor(m.status)">{{ statusLabels[m.status] }}</ui-badge>
+                    <ui-badge [tone]="toneFor(m.status)">{{ adm.messageStatusLabel(m.status) }}</ui-badge>
                   </div>
                 </div>
-                <span class="adm-msg-item__subject">{{ subjectLabels[m.subject] }}</span>
+                <span class="adm-msg-item__subject">{{ adm.subjectLabel(m.subject) }}</span>
                 <span class="adm-msg-item__preview">{{ m.message }}</span>
               </button>
             </li>
@@ -88,27 +88,27 @@
     </ui-card>
 
     @if (selected(); as m) {
-      <aside class="adm-drawer" aria-label="Détail du message">
+      <aside class="adm-drawer" [attr.aria-label]="t('adm.msg.drawerAria')">
         <div class="adm-drawer__head">
           <div>
-            <h2 style="font-size: 16px; font-weight: 600">{{ subjectLabels[m.subject] }}</h2>
-            <p style="font-size: 12px; color: var(--adm-text-muted); margin-top: 2px">De {{ m.name }}</p>
+            <h2 style="font-size: 16px; font-weight: 600">{{ adm.subjectLabel(m.subject) }}</h2>
+            <p style="font-size: 12px; color: var(--adm-text-muted); margin-top: 2px">{{ t('adm.msg.from', { name: m.name }) }}</p>
           </div>
           <div style="display: flex; align-items: center; gap: 8px">
-            <ui-badge [tone]="toneFor(m.status)">{{ statusLabels[m.status] }}</ui-badge>
-            <button type="button" class="adm-icon-btn" aria-label="Fermer" (click)="selected.set(null)">
+            <ui-badge [tone]="toneFor(m.status)">{{ adm.messageStatusLabel(m.status) }}</ui-badge>
+            <button type="button" class="adm-icon-btn" [attr.aria-label]="t('adm.common.close')" (click)="selected.set(null)">
               <ui-icon name="x" [size]="16" />
             </button>
           </div>
         </div>
 
         <dl class="adm-dl">
-          <div class="adm-dl__row"><dt>E-mail</dt><dd><a [href]="'mailto:' + m.email" class="adm-link">{{ m.email }}</a></dd></div>
+          <div class="adm-dl__row"><dt>{{ t('adm.msg.email') }}</dt><dd><a [href]="'mailto:' + m.email" class="adm-link">{{ m.email }}</a></dd></div>
           @if (m.phone) {
-            <div class="adm-dl__row"><dt>Téléphone</dt><dd><a [href]="'tel:' + m.phone" class="adm-link adm-tabular">{{ m.phone }}</a></dd></div>
+            <div class="adm-dl__row"><dt>{{ t('adm.msg.phone') }}</dt><dd><a [href]="'tel:' + m.phone" class="adm-link adm-tabular">{{ m.phone }}</a></dd></div>
           }
-          <div class="adm-dl__row"><dt>Reçu le</dt><dd class="adm-tabular">{{ m.created_at | date: 'dd/MM/yyyy à HH:mm' }}</dd></div>
-          <div class="adm-dl__row"><dt>Langue</dt><dd>{{ m.locale === 'en' ? 'Anglais' : 'Français' }}</dd></div>
+          <div class="adm-dl__row"><dt>{{ t('adm.msg.receivedOn') }}</dt><dd class="adm-tabular">{{ m.created_at | date: 'dd/MM/yyyy HH:mm' }}</dd></div>
+          <div class="adm-dl__row"><dt>{{ t('adm.common.language') }}</dt><dd>{{ m.locale === 'en' ? t('adm.common.langEn') : t('adm.common.langFr') }}</dd></div>
         </dl>
 
         <div class="adm-msg-body">{{ m.message }}</div>
@@ -116,20 +116,20 @@
         <div class="adm-msg-actions">
           <a [href]="replyLink(m)" uiButton (click)="mark(m, 'replied')">
             <ui-icon name="send" [size]="14" />
-            Répondre par e-mail
+            {{ t('adm.msg.replyEmail') }}
           </a>
           @if (m.status !== 'replied') {
             <button type="button" uiButton variant="secondary" (click)="mark(m, 'replied')">
               <ui-icon name="check" [size]="14" />
-              Marquer répondu
+              {{ t('adm.msg.markReplied') }}
             </button>
           }
           @if (m.status !== 'new') {
-            <button type="button" uiButton variant="secondary" (click)="mark(m, 'new')">Marquer nouveau</button>
+            <button type="button" uiButton variant="secondary" (click)="mark(m, 'new')">{{ t('adm.msg.markNew') }}</button>
           }
           <button type="button" uiButton variant="danger" (click)="remove(m)">
             <ui-icon name="trash-2" [size]="14" />
-            Supprimer
+            {{ t('adm.common.delete') }}
           </button>
         </div>
       </aside>

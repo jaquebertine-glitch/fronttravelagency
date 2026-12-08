@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { toApiError } from '../../services/api.service';
 import { AdminApi } from '../admin-api.service';
+import { AdminI18n } from '../admin-i18n';
 import { AdminCategory } from '../admin.types';
 import { errorMessages, slugify } from '../admin.util';
 import { UiBadge } from '../shared/ui/badge/ui-badge';
@@ -23,6 +24,8 @@ export class AdminCategories {
   private readonly api = inject(AdminApi);
   private readonly toast = inject(ToastService);
   private readonly confirm = inject(ConfirmModalService);
+  protected readonly adm = inject(AdminI18n);
+  protected readonly t = this.adm.t;
 
   protected readonly items = signal<AdminCategory[]>([]);
   protected readonly loading = signal(true);
@@ -100,7 +103,7 @@ export class AdminCategories {
   protected save(): void {
     if (this.saving()) return;
     if (!this.slug().trim() || !this.fr().trim() || !this.en().trim()) {
-      this.problems.set(['L’identifiant et le nom en français et en anglais sont obligatoires.']);
+      this.problems.set([this.t('adm.cat.valReq')]);
       return;
     }
 
@@ -119,32 +122,32 @@ export class AdminCategories {
       next: () => {
         this.saving.set(false);
         this.editing.set(null);
-        this.toast.success(id ? 'Catégorie mise à jour.' : 'Catégorie créée.');
+        this.toast.success(id ? this.t('adm.cat.toastUpdated') : this.t('adm.cat.toastCreated'));
         this.load();
       },
       error: (e) => {
         this.saving.set(false);
         const err = toApiError(e);
-        this.problems.set(err.status === 422 ? errorMessages(err.fields) : ['Enregistrement impossible.']);
+        this.problems.set(err.status === 422 ? errorMessages(err.fields) : [this.t('adm.common.saveError')]);
       },
     });
   }
 
   protected async remove(c: AdminCategory): Promise<void> {
     const ok = await this.confirm.ask({
-      title: `Supprimer « ${c.label.fr} » ?`,
-      message: 'La catégorie sera supprimée, mais les activités associées ne seront pas supprimées.',
-      confirmLabel: 'Supprimer',
+      title: this.t('adm.cat.confirmDeleteTitle', { name: this.adm.l(c.label) }),
+      message: this.t('adm.cat.confirmDeleteMsg'),
+      confirmLabel: this.t('adm.common.delete'),
       tone: 'danger',
     });
     if (!ok) return;
 
     this.api.deleteCategory(c.id).subscribe({
       next: () => {
-        this.toast.success('Catégorie supprimée.');
+        this.toast.success(this.t('adm.cat.toastDeleted'));
         this.load();
       },
-      error: () => this.toast.error('Suppression impossible.'),
+      error: () => this.toast.error(this.t('adm.common.deleteFailed')),
     });
   }
 }

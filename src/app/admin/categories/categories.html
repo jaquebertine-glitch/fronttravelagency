@@ -1,19 +1,19 @@
 <div class="adm-page-head">
   <div>
-    <h1 class="adm-page-title">Catégories</h1>
-    <p class="adm-page-subtitle">Organisez les thématiques d’excursions et de filtres</p>
+    <h1 class="adm-page-title">{{ t('adm.cat.title') }}</h1>
+    <p class="adm-page-subtitle">{{ t('adm.cat.subtitle') }}</p>
   </div>
   <button type="button" uiButton size="sm" (click)="add()">
     <ui-icon name="plus" [size]="15" />
-    Nouvelle catégorie
+    {{ t('adm.cat.new') }}
   </button>
 </div>
 
 @if (editing() !== null) {
   <div style="margin-bottom: 24px">
     <ui-card
-      [title]="editing() === 0 ? 'Nouvelle catégorie' : 'Modifier la catégorie'"
-      subtitle="Renseignez les libellés bilingues et l’identifiant d’URL"
+      [title]="editing() === 0 ? t('adm.cat.new') : t('adm.cat.edit')"
+      [subtitle]="t('adm.cat.formSub')"
     >
       @if (problems().length) {
         <div class="adm-inline-alert" role="alert" style="margin-bottom: 16px">
@@ -27,28 +27,28 @@
       }
 
       <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px">
-        <ui-form-field label="Nom (français)" forId="c-fr" [required]="true">
+        <ui-form-field [label]="t('adm.cat.nameFr')" forId="c-fr" [required]="true">
           <input id="c-fr" type="text" class="adm-input" [value]="fr()" (input)="onFr($event)" />
         </ui-form-field>
 
-        <ui-form-field label="Nom (anglais)" forId="c-en" [required]="true">
+        <ui-form-field [label]="t('adm.cat.nameEn')" forId="c-en" [required]="true">
           <input id="c-en" type="text" class="adm-input" [value]="en()" (input)="en.set($any($event.target).value)" />
         </ui-form-field>
 
-        <ui-form-field label="Identifiant (slug)" forId="c-slug" [required]="true">
+        <ui-form-field [label]="t('adm.cat.slug')" forId="c-slug" [required]="true">
           <input id="c-slug" type="text" class="adm-input" [value]="slug()" (input)="slug.set($any($event.target).value)" />
         </ui-form-field>
 
-        <ui-form-field label="Ordre d’affichage" forId="c-order">
+        <ui-form-field [label]="t('adm.cat.order')" forId="c-order">
           <input id="c-order" type="number" min="0" class="adm-input adm-tabular" [value]="order()" (input)="order.set($any($event.target).value)" />
         </ui-form-field>
       </div>
 
       <div style="display: flex; gap: 8px; margin-top: 20px">
         <button type="button" uiButton [loading]="saving()" (click)="save()">
-          {{ saving() ? 'Enregistrement…' : 'Enregistrer' }}
+          {{ saving() ? t('adm.common.saving') : t('adm.common.save') }}
         </button>
-        <button type="button" uiButton variant="secondary" (click)="cancel()">Annuler</button>
+        <button type="button" uiButton variant="secondary" (click)="cancel()">{{ t('adm.common.cancel') }}</button>
       </div>
     </ui-card>
   </div>
@@ -61,8 +61,8 @@
       <input
         type="search"
         class="adm-input"
-        placeholder="Filtrer par nom ou slug…"
-        aria-label="Filtrer les catégories"
+        [placeholder]="t('adm.cat.searchPh')"
+        [attr.aria-label]="t('adm.cat.searchAria')"
         [value]="search()"
         (input)="search.set($any($event.target).value)"
       />
@@ -74,9 +74,9 @@
   <ui-card>
     <ui-empty-state
       tone="error"
-      title="Impossible de charger les catégories"
-      description="Le serveur n’a pas répondu correctement."
-      actionLabel="Réessayer"
+      [title]="t('adm.cat.errTitle')"
+      [description]="t('adm.cat.errDesc')"
+      [actionLabel]="t('adm.common.retry')"
       (action)="load()"
     />
   </ui-card>
@@ -87,9 +87,9 @@
     } @else if (filteredItems().length === 0) {
       <ui-empty-state
         icon="tag"
-        title="Aucune catégorie trouvée"
-        [description]="search() ? 'Aucune catégorie ne correspond à votre recherche.' : 'Créez votre première catégorie.'"
-        [actionLabel]="search() ? 'Effacer la recherche' : ''"
+        [title]="t('adm.cat.emptyTitle')"
+        [description]="search() ? t('adm.cat.emptySearch') : t('adm.cat.emptyDefault')"
+        [actionLabel]="search() ? t('adm.common.clearSearch') : ''"
         (action)="search.set('')"
       />
     } @else {
@@ -97,12 +97,12 @@
         <table class="adm-table">
           <thead>
             <tr>
-              <th style="width: 72px">Ordre</th>
-              <th>Français</th>
-              <th>Anglais</th>
-              <th>Identifiant</th>
-              <th>Activités</th>
-              <th style="text-align: right">Actions</th>
+              <th style="width: 72px">{{ t('adm.cat.colOrder') }}</th>
+              <th>{{ t('adm.cat.colFr') }}</th>
+              <th>{{ t('adm.cat.colEn') }}</th>
+              <th>{{ t('adm.cat.colSlug') }}</th>
+              <th>{{ t('adm.cat.colActivities') }}</th>
+              <th style="text-align: right">{{ t('adm.common.actions') }}</th>
             </tr>
           </thead>
           <tbody>
@@ -117,10 +117,10 @@
                 </td>
                 <td style="text-align: right">
                   <div class="adm-row-actions">
-                    <button type="button" class="adm-icon-btn" aria-label="Modifier" title="Modifier" (click)="edit(c)">
+                    <button type="button" class="adm-icon-btn" [attr.aria-label]="t('adm.common.edit')" [title]="t('adm.common.edit')" (click)="edit(c)">
                       <ui-icon name="pencil" [size]="15" />
                     </button>
-                    <button type="button" class="adm-icon-btn adm-icon-btn--danger" aria-label="Supprimer" title="Supprimer" (click)="remove(c)">
+                    <button type="button" class="adm-icon-btn adm-icon-btn--danger" [attr.aria-label]="t('adm.common.delete')" [title]="t('adm.common.delete')" (click)="remove(c)">
                       <ui-icon name="trash-2" [size]="15" />
                     </button>
                   </div>

@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
+import { AdminI18n } from '../../../admin-i18n';
 import { UiIcon } from '../icon/ui-icon';
 
 @Component({
@@ -68,10 +69,8 @@ import { UiIcon } from '../icon/ui-icon';
   `,
   template: `
     @if (lastPage() > 1 || total() > 0) {
-      <nav class="ui-pag" aria-label="Pagination">
-        <span class="ui-pag__meta adm-tabular">
-          Page <strong>{{ page() }}</strong> sur <strong>{{ lastPage() }}</strong> · {{ total() }} résultat{{ total() > 1 ? 's' : '' }}
-        </span>
+      <nav class="ui-pag" [attr.aria-label]="adm.t('adm.pag.aria')">
+        <span class="ui-pag__meta adm-tabular">{{ metaLabel() }}</span>
 
         @if (lastPage() > 1) {
           <div class="ui-pag__controls">
@@ -80,7 +79,7 @@ import { UiIcon } from '../icon/ui-icon';
               class="ui-pag__btn"
               [disabled]="page() <= 1"
               (click)="pageChange.emit(page() - 1)"
-              aria-label="Page précédente"
+              [attr.aria-label]="adm.t('adm.pag.prev')"
             >
               <ui-icon name="chevron-left" [size]="15" />
             </button>
@@ -106,7 +105,7 @@ import { UiIcon } from '../icon/ui-icon';
               class="ui-pag__btn"
               [disabled]="page() >= lastPage()"
               (click)="pageChange.emit(page() + 1)"
-              aria-label="Page suivante"
+              [attr.aria-label]="adm.t('adm.pag.next')"
             >
               <ui-icon name="chevron-right" [size]="15" />
             </button>
@@ -117,10 +116,19 @@ import { UiIcon } from '../icon/ui-icon';
   `,
 })
 export class UiPagination {
+  protected readonly adm = inject(AdminI18n);
   readonly page = input.required<number>();
   readonly lastPage = input.required<number>();
   readonly total = input(0);
   readonly pageChange = output<number>();
+
+  protected readonly metaLabel = computed(() =>
+    this.adm.t(this.total() > 1 ? 'adm.pag.metaMany' : 'adm.pag.metaOne', {
+      page: this.page(),
+      last: this.lastPage(),
+      total: this.total(),
+    }),
+  );
 
   protected readonly pages = computed<(number | '...')[]>(() => {
     const current = this.page();

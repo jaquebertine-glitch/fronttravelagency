@@ -8,10 +8,13 @@
   background-color: var(--adm-bg);
 }
 
-.adm-login__theme {
+.adm-login__controls {
   position: absolute;
   top: 20px;
   right: 20px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .adm-login__card {
@@ -30,9 +33,19 @@
   margin-bottom: 24px;
 }
 
+.adm-login__logo {
+  width: 44px;
+  height: 44px;
+  object-fit: cover;
+  border: 1px solid var(--adm-border);
+  border-radius: 0;
+  display: block;
+  flex-shrink: 0;
+}
+
 .adm-login__mark {
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   border-radius: var(--adm-radius-md);
   background-color: var(--adm-accent);
   color: var(--adm-accent-fg);

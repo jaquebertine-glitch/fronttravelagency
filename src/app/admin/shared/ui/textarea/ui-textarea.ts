@@ -11,6 +11,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { AdminI18n } from '../../../admin-i18n';
 import { UiIcon } from '../icon/ui-icon';
 import { ToastService } from '../toast/toast.service';
 
@@ -397,24 +398,24 @@ type PreviewBlock =
       [class.is-fullscreen]="fullscreen()"
     >
       <!-- Barre d'outils -->
-      <div class="ui-tx__bar" role="toolbar" aria-label="Outils d'édition du texte">
+      <div class="ui-tx__bar" role="toolbar" [attr.aria-label]="t('adm.tx.toolbarAria')">
         <div class="ui-tx__group">
           @if (mode() === 'editorial') {
             <button
               type="button"
               class="ui-tx__tool"
-              title="Gras (Ctrl+B)"
-              aria-label="Mettre en gras"
+              [title]="t('adm.tx.boldTitle')"
+              [attr.aria-label]="t('adm.tx.boldAria')"
               [disabled]="disabled() || previewing()"
-              (click)="wrapSelection('**', '**', 'texte')"
+              (click)="wrapSelection('**', '**', t('adm.tx.boldSample'))"
             >
               <ui-icon name="bold" [size]="14" />
             </button>
             <button
               type="button"
               class="ui-tx__tool"
-              title="Sous-titre"
-              aria-label="Insérer un sous-titre"
+              [title]="t('adm.tx.headingTitle')"
+              [attr.aria-label]="t('adm.tx.headingAria')"
               [disabled]="disabled() || previewing()"
               (click)="prefixLines('### ')"
             >
@@ -423,8 +424,8 @@ type PreviewBlock =
             <button
               type="button"
               class="ui-tx__tool"
-              title="Liste à puces"
-              aria-label="Mettre en liste à puces"
+              [title]="t('adm.tx.ulTitle')"
+              [attr.aria-label]="t('adm.tx.ulAria')"
               [disabled]="disabled() || previewing()"
               (click)="prefixLines('- ')"
             >
@@ -433,8 +434,8 @@ type PreviewBlock =
             <button
               type="button"
               class="ui-tx__tool"
-              title="Liste numérotée"
-              aria-label="Mettre en liste numérotée"
+              [title]="t('adm.tx.olTitle')"
+              [attr.aria-label]="t('adm.tx.olAria')"
               [disabled]="disabled() || previewing()"
               (click)="numberLines()"
             >
@@ -447,20 +448,20 @@ type PreviewBlock =
             <button
               type="button"
               class="ui-tx__tool"
-              title="Supprimer doublons et lignes vides"
+              [title]="t('adm.tx.dedupeTitle')"
               [disabled]="disabled() || !value().trim()"
               (click)="dedupeLines()"
             >
-              <span>Dédoublonner</span>
+              <span>{{ t('adm.tx.dedupe') }}</span>
             </button>
             <button
               type="button"
               class="ui-tx__tool"
-              title="Trier par ordre alphabétique"
+              [title]="t('adm.tx.sortTitle')"
               [disabled]="disabled() || !value().trim()"
               (click)="sortLines()"
             >
-              <span>Trier A–Z</span>
+              <span>{{ t('adm.tx.sort') }}</span>
             </button>
             <span class="ui-tx__sep" aria-hidden="true"></span>
           }
@@ -468,8 +469,8 @@ type PreviewBlock =
           <button
             type="button"
             class="ui-tx__tool"
-            title="Annuler (Ctrl+Z)"
-            aria-label="Annuler la dernière modification"
+            [title]="t('adm.tx.undoTitle')"
+            [attr.aria-label]="t('adm.tx.undoAria')"
             [disabled]="disabled() || !canUndo()"
             (click)="undo()"
           >
@@ -478,8 +479,8 @@ type PreviewBlock =
           <button
             type="button"
             class="ui-tx__tool"
-            title="Rétablir (Ctrl+Y)"
-            aria-label="Rétablir la modification"
+            [title]="t('adm.tx.redoTitle')"
+            [attr.aria-label]="t('adm.tx.redoAria')"
             [disabled]="disabled() || !canRedo()"
             (click)="redo()"
           >
@@ -492,8 +493,8 @@ type PreviewBlock =
             type="button"
             class="ui-tx__tool"
             [class.is-active]="findOpen()"
-            title="Rechercher et remplacer (Ctrl+F)"
-            aria-label="Rechercher et remplacer"
+            [title]="t('adm.tx.findTitle')"
+            [attr.aria-label]="t('adm.tx.findAria')"
             [disabled]="disabled() || previewing()"
             (click)="toggleFind()"
           >
@@ -503,8 +504,8 @@ type PreviewBlock =
           <button
             type="button"
             class="ui-tx__tool"
-            title="Nettoyer les espaces et sauts de ligne superflus"
-            aria-label="Nettoyer le formatage"
+            [title]="t('adm.tx.cleanTitle')"
+            [attr.aria-label]="t('adm.tx.cleanAria')"
             [disabled]="disabled() || previewing() || !value()"
             (click)="cleanWhitespace()"
           >
@@ -514,7 +515,7 @@ type PreviewBlock =
 
         <div class="ui-tx__group">
           @if (mode() === 'editorial' && allowPreview()) {
-            <div class="ui-tx__tabs" role="tablist" aria-label="Mode d'affichage">
+            <div class="ui-tx__tabs" role="tablist" [attr.aria-label]="t('adm.tx.modeAria')">
               <button
                 type="button"
                 role="tab"
@@ -523,7 +524,7 @@ type PreviewBlock =
                 [attr.aria-selected]="!previewing()"
                 (click)="previewing.set(false)"
               >
-                Écrire
+                {{ t('adm.tx.write') }}
               </button>
               <button
                 type="button"
@@ -533,7 +534,7 @@ type PreviewBlock =
                 [attr.aria-selected]="previewing()"
                 (click)="previewing.set(true); findOpen.set(false)"
               >
-                Aperçu
+                {{ t('adm.tx.preview') }}
               </button>
             </div>
             <span class="ui-tx__sep" aria-hidden="true"></span>
@@ -542,8 +543,8 @@ type PreviewBlock =
           <button
             type="button"
             class="ui-tx__tool"
-            [title]="copied() ? 'Copié' : 'Copier le texte'"
-            aria-label="Copier le contenu"
+            [title]="copied() ? t('adm.tx.copied') : t('adm.tx.copyTitle')"
+            [attr.aria-label]="t('adm.tx.copyAria')"
             [disabled]="!value()"
             (click)="copyText()"
           >
@@ -553,8 +554,8 @@ type PreviewBlock =
           <button
             type="button"
             class="ui-tx__tool"
-            title="Tout effacer"
-            aria-label="Effacer tout le contenu"
+            [title]="t('adm.tx.clearTitle')"
+            [attr.aria-label]="t('adm.tx.clearAria')"
             [disabled]="disabled() || !value()"
             (click)="clearAll()"
           >
@@ -565,8 +566,8 @@ type PreviewBlock =
             type="button"
             class="ui-tx__tool"
             [class.is-active]="fullscreen()"
-            [title]="fullscreen() ? 'Quitter le plein écran (Échap)' : 'Agrandir en plein écran'"
-            [attr.aria-label]="fullscreen() ? 'Quitter le plein écran' : 'Plein écran'"
+            [title]="fullscreen() ? t('adm.tx.exitFs') : t('adm.tx.enterFs')"
+            [attr.aria-label]="fullscreen() ? t('adm.tx.exitFsAria') : t('adm.tx.enterFsAria')"
             (click)="toggleFullscreen()"
           >
             <ui-icon [name]="fullscreen() ? 'minimize-2' : 'maximize-2'" [size]="14" />
@@ -577,7 +578,7 @@ type PreviewBlock =
       <!-- Modèles rapides (si configurés) -->
       @if (presets().length > 0 && !previewing()) {
         <div class="ui-tx__subbar">
-          <span class="ui-tx__subbar-label">Modèles :</span>
+          <span class="ui-tx__subbar-label">{{ t('adm.tx.presetsLabel') }}</span>
           @for (p of presets(); track p) {
             <button
               type="button"
@@ -598,21 +599,21 @@ type PreviewBlock =
             #findInput
             type="text"
             class="ui-tx__find-input"
-            placeholder="Rechercher…"
-            aria-label="Texte à rechercher"
+            [placeholder]="t('adm.tx.findPh')"
+            [attr.aria-label]="t('adm.tx.findInputAria')"
             [value]="findQuery()"
             (input)="findQuery.set($any($event.target).value)"
           />
           <input
             type="text"
             class="ui-tx__find-input"
-            placeholder="Remplacer par…"
-            aria-label="Texte de remplacement"
+            [placeholder]="t('adm.tx.replacePh')"
+            [attr.aria-label]="t('adm.tx.replaceInputAria')"
             [value]="replaceQuery()"
             (input)="replaceQuery.set($any($event.target).value)"
           />
           <span class="ui-tx__find-count adm-tabular">
-            {{ matchCount() }} occurrence{{ matchCount() > 1 ? 's' : '' }}
+            {{ matchCountLabel() }}
           </span>
           <button
             type="button"
@@ -620,12 +621,12 @@ type PreviewBlock =
             [disabled]="!findQuery() || matchCount() === 0"
             (click)="replaceAll()"
           >
-            Tout remplacer
+            {{ t('adm.tx.replaceAll') }}
           </button>
           <button
             type="button"
             class="ui-tx__tool"
-            aria-label="Fermer la recherche"
+            [attr.aria-label]="t('adm.tx.closeFindAria')"
             (click)="findOpen.set(false)"
           >
             <ui-icon name="x" [size]="14" />
@@ -638,7 +639,7 @@ type PreviewBlock =
         @if (previewing()) {
           <div class="ui-tx__preview" [style.minHeight.px]="minHeightPx()">
             @if (previewBlocks().length === 0) {
-              <p class="ui-tx__preview-empty">Aucun texte à prévisualiser pour le moment.</p>
+              <p class="ui-tx__preview-empty">{{ t('adm.tx.previewEmpty') }}</p>
             } @else {
               @for (block of previewBlocks(); track $index) {
                 @switch (block.kind) {
@@ -732,33 +733,29 @@ type PreviewBlock =
             [class.ui-tx__metric-warn]="nearLimit()"
             [class.ui-tx__metric-danger]="overLimit()"
           >
-            @if (maxLength()) {
-              {{ charCount() }} / {{ maxLength() }} car.
-            } @else {
-              {{ charCount() }} car.
-            }
+            {{ charsLabel() }}
           </span>
           <span aria-hidden="true">·</span>
           @if (mode() === 'lines') {
-            <span>{{ nonEmptyLineCount() }} ligne{{ nonEmptyLineCount() > 1 ? 's' : '' }} active{{ nonEmptyLineCount() > 1 ? 's' : '' }}</span>
+            <span>{{ activeLinesLabel() }}</span>
           } @else {
-            <span>{{ wordCount() }} mot{{ wordCount() > 1 ? 's' : '' }}</span>
+            <span>{{ wordsLabel() }}</span>
             <span aria-hidden="true">·</span>
-            <span>{{ lineCount() }} ligne{{ lineCount() > 1 ? 's' : '' }}</span>
+            <span>{{ linesLabel() }}</span>
             @if (wordCount() >= 40 && mode() === 'editorial') {
               <span aria-hidden="true">·</span>
-              <span>~{{ readingMinutes() }} min de lecture</span>
+              <span>{{ readTimeLabel() }}</span>
             }
           }
         </div>
 
         <span class="ui-tx__hint">
           @if (fullscreen()) {
-            Échap pour quitter
+            {{ t('adm.tx.hintFs') }}
           } @else if (mode() === 'editorial') {
-            Ctrl+B gras · Ctrl+F rechercher
+            {{ t('adm.tx.hintEditorial') }}
           } @else {
-            Ctrl+F rechercher · Auto-ajustable
+            {{ t('adm.tx.hintNotes') }}
           }
         </span>
       </div>
@@ -767,6 +764,8 @@ type PreviewBlock =
 })
 export class UiTextarea {
   private readonly toast = inject(ToastService);
+  protected readonly adm = inject(AdminI18n);
+  protected readonly t = this.adm.t;
 
   readonly value = model<string>('');
   readonly inputId = input<string>('');
@@ -836,6 +835,36 @@ export class UiTextarea {
     return count;
   });
 
+  protected readonly matchCountLabel = computed(() => {
+    const n = this.matchCount();
+    return this.t(n > 1 ? 'adm.tx.matchMany' : 'adm.tx.matchOne', { n });
+  });
+
+  protected readonly charsLabel = computed(() => {
+    const count = this.charCount();
+    const max = this.maxLength();
+    return max ? this.t('adm.tx.charsLimit', { count, max }) : this.t('adm.tx.chars', { count });
+  });
+
+  protected readonly activeLinesLabel = computed(() => {
+    const n = this.nonEmptyLineCount();
+    return this.t(n > 1 ? 'adm.tx.activeMany' : 'adm.tx.activeOne', { n });
+  });
+
+  protected readonly wordsLabel = computed(() => {
+    const n = this.wordCount();
+    return this.t(n > 1 ? 'adm.tx.wordMany' : 'adm.tx.wordOne', { n });
+  });
+
+  protected readonly linesLabel = computed(() => {
+    const n = this.lineCount();
+    return this.t(n > 1 ? 'adm.tx.lineMany' : 'adm.tx.lineOne', { n });
+  });
+
+  protected readonly readTimeLabel = computed(() =>
+    this.t('adm.tx.readTime', { n: this.readingMinutes() }),
+  );
+
   protected readonly previewBlocks = computed(() => parsePreview(this.value()));
 
   constructor() {
@@ -869,7 +898,7 @@ export class UiTextarea {
     const mod = event.metaKey || event.ctrlKey;
     if (mod && event.key.toLowerCase() === 'b' && this.mode() === 'editorial') {
       event.preventDefault();
-      this.wrapSelection('**', '**', 'texte');
+      this.wrapSelection('**', '**', this.t('adm.tx.boldSample'));
     } else if (mod && event.key.toLowerCase() === 'f') {
       event.preventDefault();
       this.toggleFind();
@@ -941,15 +970,16 @@ export class UiTextarea {
       cleaned.push(line);
     }
     this.commitValue(cleaned.join('\n'));
-    this.toast.info('Lignes nettoyées et dédoublonnées.');
+    this.toast.info(this.t('adm.tx.toastDeduped'));
   }
 
   protected sortLines(): void {
+    const locale = this.adm.lang();
     const lines = this.value()
       .split('\n')
       .map((l) => l.trim())
       .filter(Boolean)
-      .sort((a, b) => a.localeCompare(b, 'fr'));
+      .sort((a, b) => a.localeCompare(b, locale));
     this.commitValue(lines.join('\n'));
   }
 
@@ -996,7 +1026,7 @@ export class UiTextarea {
     const next = this.value().replace(new RegExp(escaped, 'gi'), this.replaceQuery());
     if (next !== this.value()) {
       this.commitValue(next);
-      this.toast.success('Remplacement effectué.');
+      this.toast.success(this.t('adm.tx.toastReplaced'));
     }
   }
 

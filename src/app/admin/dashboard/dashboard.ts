@@ -1,9 +1,9 @@
 import { DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AdminApi } from '../admin-api.service';
-import { AdminDashboard, BookingStatus, STATUS_LABELS } from '../admin.types';
-import { eur } from '../admin.util';
+import { AdminI18n } from '../admin-i18n';
+import { AdminDashboard, BookingStatus } from '../admin.types';
 import { UiBadge, UiBadgeTone } from '../shared/ui/badge/ui-badge';
 import { UiButton } from '../shared/ui/button/ui-button';
 import { UiCard } from '../shared/ui/card/ui-card';
@@ -29,14 +29,16 @@ interface BreakdownRow {
 })
 export class AdminDashboardPage {
   private readonly api = inject(AdminApi);
+  protected readonly adm = inject(AdminI18n);
+  protected readonly t = this.adm.t;
+  protected readonly eur = this.adm.eur;
 
   protected readonly data = signal<AdminDashboard | null>(null);
   protected readonly loading = signal(true);
   protected readonly error = signal(false);
-  protected readonly labels = STATUS_LABELS;
-  protected readonly eur = eur;
 
   protected readonly bookingBreakdown = computed<BreakdownRow[]>(() => {
+    this.adm.lang();
     const d = this.data();
     if (!d) return [];
 
@@ -44,10 +46,10 @@ export class AdminDashboardPage {
     const denom = Math.max(1, total);
 
     const rows: { status: BookingStatus; label: string; count: number; tone: UiBadgeTone; color: string }[] = [
-      { status: 'confirmed', label: 'Confirmées', count: d.bookings.confirmed, tone: 'success', color: 'var(--adm-success)' },
-      { status: 'pending', label: 'En attente', count: d.bookings.pending, tone: 'warning', color: 'var(--adm-warning)' },
-      { status: 'completed', label: 'Terminées', count: d.bookings.completed, tone: 'info', color: 'var(--adm-info)' },
-      { status: 'cancelled', label: 'Annulées', count: d.bookings.cancelled, tone: 'danger', color: 'var(--adm-danger)' },
+      { status: 'confirmed', label: this.t('adm.statusPlural.confirmed'), count: d.bookings.confirmed, tone: 'success', color: 'var(--adm-success)' },
+      { status: 'pending', label: this.t('adm.statusPlural.pending'), count: d.bookings.pending, tone: 'warning', color: 'var(--adm-warning)' },
+      { status: 'completed', label: this.t('adm.statusPlural.completed'), count: d.bookings.completed, tone: 'info', color: 'var(--adm-info)' },
+      { status: 'cancelled', label: this.t('adm.statusPlural.cancelled'), count: d.bookings.cancelled, tone: 'danger', color: 'var(--adm-danger)' },
     ];
 
     return rows.map((row) => ({
@@ -79,7 +81,26 @@ export class AdminDashboardPage {
   });
 
   constructor() {
-    this.load();
+    let initialized = false;
+    effect(() => {
+      this.adm.lang();
+      if (!initialized) {
+        initialized = true;
+        this.load();
+        return;
+      }
+      this.load();
+    });
+  }
+
+  protected revenueMeta(d: AdminDashboard): string {
+    const n = d.bookings.confirmed + d.bookings.completed;
+    return this.t(n > 1 ? 'adm.dash.revenueMetaMany' : 'adm.dash.revenueMetaOne', { n });
+  }
+
+  protected upcomingMeta(d: AdminDashboard): string {
+    const n = d.bookings.total;
+    return this.t(n > 1 ? 'adm.dash.upcomingMetaMany' : 'adm.dash.upcomingMetaOne', { n });
   }
 
   protected load(): void {

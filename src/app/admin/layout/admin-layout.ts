@@ -4,6 +4,7 @@ import { ActivatedRoute, NavigationEnd, Router, RouterLink, RouterLinkActive, Ro
 import { filter } from 'rxjs';
 import { AdminApi } from '../admin-api.service';
 import { AdminAuth } from '../admin-auth.service';
+import { AdminI18n } from '../admin-i18n';
 import { AdminThemeService } from '../shared/admin-theme.service';
 import { BreadcrumbItem, UiBreadcrumb } from '../shared/ui/breadcrumb/ui-breadcrumb';
 import { UiCommandPalette } from '../shared/ui/command-palette/ui-command-palette';
@@ -13,8 +14,13 @@ import { UiToastContainer } from '../shared/ui/toast/ui-toast-container';
 
 interface NavItem {
   path: string;
-  label: string;
+  labelKey: string;
   icon: UiIconName;
+}
+
+interface RouteBreadcrumbData {
+  breadcrumbKey?: string;
+  parent?: { labelKey: string; link: string };
 }
 
 @Component({
@@ -36,10 +42,13 @@ interface NavItem {
 export class AdminLayout {
   protected readonly auth = inject(AdminAuth);
   protected readonly theme = inject(AdminThemeService);
+  protected readonly adm = inject(AdminI18n);
+  protected readonly t = this.adm.t;
   private readonly api = inject(AdminApi);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
 
+  protected readonly logoOk = signal(true);
   protected readonly mobileMenuOpen = signal(false);
   protected readonly commandOpen = signal(false);
   protected readonly notifOpen = signal(false);
@@ -49,10 +58,20 @@ export class AdminLayout {
   protected readonly unreadMessages = signal<number | null>(null);
   protected readonly notifCount = computed(() => (this.pendingBookings() ?? 0) + (this.unreadMessages() ?? 0));
 
-  protected readonly breadcrumbs = signal<BreadcrumbItem[]>([
-    { label: 'Administration', link: '/admin/dashboard' },
-    { label: 'Tableau de bord' },
-  ]);
+  private readonly routeData = signal<RouteBreadcrumbData>({});
+
+  protected readonly breadcrumbs = computed<BreadcrumbItem[]>(() => {
+    this.adm.lang();
+    const data = this.routeData();
+    const items: BreadcrumbItem[] = [{ label: this.t('adm.common.admin'), link: '/admin/dashboard' }];
+    if (data.parent) {
+      items.push({ label: this.t(data.parent.labelKey), link: data.parent.link });
+    }
+    if (data.breadcrumbKey) {
+      items.push({ label: this.t(data.breadcrumbKey) });
+    }
+    return items;
+  });
 
   protected readonly userInitials = computed(() => {
     const u = this.auth.user();
@@ -63,16 +82,16 @@ export class AdminLayout {
   });
 
   protected readonly nav: NavItem[] = [
-    { path: 'dashboard', label: 'Tableau de bord', icon: 'layout-dashboard' },
-    { path: 'bookings', label: 'Réservations', icon: 'calendar-check' },
-    { path: 'activities', label: 'Activités', icon: 'map' },
-    { path: 'categories', label: 'Catégories', icon: 'tag' },
-    { path: 'messages', label: 'Messages', icon: 'mail' },
-    { path: 'subscribers', label: 'Newsletter', icon: 'users' },
+    { path: 'dashboard', labelKey: 'adm.nav.dashboard', icon: 'layout-dashboard' },
+    { path: 'bookings', labelKey: 'adm.nav.bookings', icon: 'calendar-check' },
+    { path: 'activities', labelKey: 'adm.nav.activities', icon: 'map' },
+    { path: 'categories', labelKey: 'adm.nav.categories', icon: 'tag' },
+    { path: 'messages', labelKey: 'adm.nav.messages', icon: 'mail' },
+    { path: 'subscribers', labelKey: 'adm.nav.subscribers', icon: 'users' },
   ];
 
   constructor() {
-    this.updateBreadcrumbs();
+    this.syncRouteData();
     this.loadAlerts();
 
     this.router.events
@@ -84,7 +103,7 @@ export class AdminLayout {
         this.mobileMenuOpen.set(false);
         this.notifOpen.set(false);
         this.profileOpen.set(false);
-        this.updateBreadcrumbs();
+        this.syncRouteData();
       });
   }
 
@@ -122,6 +141,16 @@ export class AdminLayout {
     return 0;
   }
 
+  protected pendingSummary(): string {
+    const n = this.pendingBookings() ?? 0;
+    return this.t(n > 1 ? 'adm.nav.pendingBookingMany' : 'adm.nav.pendingBookingOne', { n });
+  }
+
+  protected unreadSummary(): string {
+    const n = this.unreadMessages() ?? 0;
+    return this.t(n > 1 ? 'adm.nav.unreadMsgMany' : 'adm.nav.unreadMsgOne', { n });
+  }
+
   protected logout(): void {
     this.auth.logout();
   }
@@ -138,19 +167,12 @@ export class AdminLayout {
     });
   }
 
-  private updateBreadcrumbs(): void {
+  private syncRouteData(): void {
     let current = this.route.firstChild;
     while (current?.firstChild) {
       current = current.firstChild;
     }
-    const data = current?.snapshot?.data as { breadcrumb?: string; parent?: { label: string; link: string } } | undefined;
-    const items: BreadcrumbItem[] = [{ label: 'Administration', link: '/admin/dashboard' }];
-    if (data?.parent) {
-      items.push({ label: data.parent.label, link: data.parent.link });
-    }
-    if (data?.breadcrumb) {
-      items.push({ label: data.breadcrumb });
-    }
-    this.breadcrumbs.set(items);
+    const data = (current?.snapshot?.data as RouteBreadcrumbData | undefined) ?? {};
+    this.routeData.set(data);
   }
 }

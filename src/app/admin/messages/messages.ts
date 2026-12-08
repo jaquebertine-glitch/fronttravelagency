@@ -3,7 +3,8 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { AdminApi } from '../admin-api.service';
-import { AdminMessage, MESSAGE_STATUS_LABELS, SUBJECT_LABELS } from '../admin.types';
+import { AdminI18n } from '../admin-i18n';
+import { AdminMessage } from '../admin.types';
 import { UiBadge, UiBadgeTone } from '../shared/ui/badge/ui-badge';
 import { UiButton } from '../shared/ui/button/ui-button';
 import { UiCard } from '../shared/ui/card/ui-card';
@@ -26,10 +27,10 @@ export class AdminMessages {
   private readonly route = inject(ActivatedRoute);
   private readonly toast = inject(ToastService);
   private readonly confirm = inject(ConfirmModalService);
+  protected readonly adm = inject(AdminI18n);
+  protected readonly t = this.adm.t;
 
-  protected readonly statusLabels = MESSAGE_STATUS_LABELS;
-  protected readonly subjectLabels = SUBJECT_LABELS;
-  protected readonly statuses = Object.keys(MESSAGE_STATUS_LABELS) as AdminMessage['status'][];
+  protected readonly statuses: AdminMessage['status'][] = ['new', 'read', 'replied'];
 
   protected readonly items = signal<AdminMessage[]>([]);
   protected readonly page = signal(1);
@@ -109,17 +110,17 @@ export class AdminMessages {
       next: (updated) => {
         this.items.update((list) => list.map((x) => (x.id === updated.id ? updated : x)));
         if (this.selected()?.id === updated.id) this.selected.set(updated);
-        if (announce) this.toast.success('Statut mis à jour.');
+        if (announce) this.toast.success(this.t('adm.msg.toastUpdated'));
       },
-      error: () => this.toast.error('Modification impossible.'),
+      error: () => this.toast.error(this.t('adm.common.updateFailed')),
     });
   }
 
   protected async remove(m: AdminMessage): Promise<void> {
     const ok = await this.confirm.ask({
-      title: 'Supprimer ce message ?',
-      message: `Le message de ${m.name} sera définitivement supprimé.`,
-      confirmLabel: 'Supprimer',
+      title: this.t('adm.msg.confirmDeleteTitle'),
+      message: this.t('adm.msg.confirmDeleteMsg', { name: m.name }),
+      confirmLabel: this.t('adm.common.delete'),
       tone: 'danger',
     });
     if (!ok) return;
@@ -129,14 +130,14 @@ export class AdminMessages {
         this.items.update((list) => list.filter((x) => x.id !== m.id));
         this.total.update((n) => Math.max(0, n - 1));
         this.selected.set(null);
-        this.toast.success('Message supprimé.');
+        this.toast.success(this.t('adm.msg.toastDeleted'));
       },
-      error: () => this.toast.error('Suppression impossible.'),
+      error: () => this.toast.error(this.t('adm.common.deleteFailed')),
     });
   }
 
   protected replyLink(m: AdminMessage): string {
-    const subject = `Re: ${SUBJECT_LABELS[m.subject]}`;
+    const subject = `Re: ${this.adm.subjectLabel(m.subject)}`;
     return `mailto:${m.email}?subject=${encodeURIComponent(subject)}`;
   }
 

@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, ElementRef, HostListener, computed, effect, inject, model, signal, viewChild } from '@angular/core';
 import { Router } from '@angular/router';
+import { AdminI18n } from '../../../admin-i18n';
 import { AdminThemeService } from '../../admin-theme.service';
 import { UiIcon, UiIconName } from '../icon/ui-icon';
 
@@ -128,7 +129,7 @@ interface PaletteAction {
   template: `
     @if (open()) {
       <div class="ui-cmd-backdrop" (click)="onBackdrop($event)">
-        <div class="ui-cmd" role="dialog" aria-modal="true" aria-label="Recherche rapide">
+        <div class="ui-cmd" role="dialog" aria-modal="true" [attr.aria-label]="t('adm.cmd.aria')">
           <div class="ui-cmd__head">
             <span class="ui-cmd__head-icon" aria-hidden="true">
               <ui-icon name="search" [size]="16" />
@@ -137,11 +138,11 @@ interface PaletteAction {
               #inputEl
               type="text"
               class="ui-cmd__input"
-              placeholder="Aller à une page ou rechercher une réservation, activité…"
+              [placeholder]="t('adm.cmd.placeholder')"
               [value]="query()"
               (input)="onInput($event)"
               (keydown)="onKeydown($event)"
-              aria-label="Commande ou recherche"
+              [attr.aria-label]="t('adm.cmd.inputAria')"
             />
             <kbd class="ui-cmd__kbd">ESC</kbd>
           </div>
@@ -164,7 +165,7 @@ interface PaletteAction {
                 <span class="ui-cmd__item-hint">{{ item.hint }}</span>
               </button>
             } @empty {
-              <p class="ui-cmd__empty">Aucune action correspondante.</p>
+              <p class="ui-cmd__empty">{{ t('adm.cmd.empty') }}</p>
             }
           </div>
         </div>
@@ -175,54 +176,61 @@ interface PaletteAction {
 export class UiCommandPalette {
   private readonly router = inject(Router);
   private readonly themeService = inject(AdminThemeService);
+  protected readonly adm = inject(AdminI18n);
+  protected readonly t = this.adm.t;
 
   readonly open = model(false);
   protected readonly query = signal('');
   protected readonly activeIndex = signal(0);
   private readonly inputEl = viewChild<ElementRef<HTMLInputElement>>('inputEl');
 
-  private readonly staticActions: PaletteAction[] = [
-    { id: 'dash', label: 'Tableau de bord', hint: 'Navigation', icon: 'layout-dashboard', run: () => this.go(['/admin/dashboard']) },
-    { id: 'book', label: 'Réservations', hint: 'Navigation', icon: 'calendar-check', run: () => this.go(['/admin/bookings']) },
-    { id: 'book-new', label: 'Nouvelle réservation', hint: 'Action', icon: 'plus', run: () => this.go(['/admin/bookings/new']) },
-    { id: 'book-pending', label: 'Réservations en attente', hint: 'Filtre rapide', icon: 'clock', run: () => this.go(['/admin/bookings'], { status: 'pending' }) },
-    { id: 'act', label: 'Activités', hint: 'Navigation', icon: 'map', run: () => this.go(['/admin/activities']) },
-    { id: 'act-new', label: 'Nouvelle activité', hint: 'Action', icon: 'plus', run: () => this.go(['/admin/activities/new']) },
-    { id: 'cat', label: 'Catégories', hint: 'Navigation', icon: 'tag', run: () => this.go(['/admin/categories']) },
-    { id: 'msg', label: 'Messages de contact', hint: 'Navigation', icon: 'mail', run: () => this.go(['/admin/messages']) },
-    { id: 'sub', label: 'Abonnés newsletter', hint: 'Navigation', icon: 'users', run: () => this.go(['/admin/subscribers']) },
-    { id: 'theme', label: 'Basculer le thème clair / sombre', hint: 'Apparence', icon: 'sun', run: () => this.themeService.toggleTheme() },
-    { id: 'site', label: 'Voir le site public', hint: 'Externe', icon: 'external-link', run: () => this.go(['/']) },
-  ];
+  private readonly staticActions = computed<PaletteAction[]>(() => {
+    this.adm.lang();
+    return [
+      { id: 'dash', label: this.t('adm.nav.dashboard'), hint: this.t('adm.cmd.hintNav'), icon: 'layout-dashboard', run: () => this.go(['/admin/dashboard']) },
+      { id: 'book', label: this.t('adm.nav.bookings'), hint: this.t('adm.cmd.hintNav'), icon: 'calendar-check', run: () => this.go(['/admin/bookings']) },
+      { id: 'book-new', label: this.t('adm.nav.bookingNew'), hint: this.t('adm.cmd.hintAction'), icon: 'plus', run: () => this.go(['/admin/bookings/new']) },
+      { id: 'book-pending', label: this.t('adm.cmd.pendingBookings'), hint: this.t('adm.cmd.hintFilter'), icon: 'clock', run: () => this.go(['/admin/bookings'], { status: 'pending' }) },
+      { id: 'act', label: this.t('adm.nav.activities'), hint: this.t('adm.cmd.hintNav'), icon: 'map', run: () => this.go(['/admin/activities']) },
+      { id: 'act-new', label: this.t('adm.nav.activityNew'), hint: this.t('adm.cmd.hintAction'), icon: 'plus', run: () => this.go(['/admin/activities/new']) },
+      { id: 'cat', label: this.t('adm.nav.categories'), hint: this.t('adm.cmd.hintNav'), icon: 'tag', run: () => this.go(['/admin/categories']) },
+      { id: 'msg', label: this.t('adm.cmd.contactMessages'), hint: this.t('adm.cmd.hintNav'), icon: 'mail', run: () => this.go(['/admin/messages']) },
+      { id: 'sub', label: this.t('adm.cmd.subscribers'), hint: this.t('adm.cmd.hintNav'), icon: 'users', run: () => this.go(['/admin/subscribers']) },
+      { id: 'theme', label: this.t('adm.cmd.toggleTheme'), hint: this.t('adm.cmd.hintLook'), icon: 'sun', run: () => this.themeService.toggleTheme() },
+      { id: 'site', label: this.t('adm.nav.viewPublicSite'), hint: this.t('adm.cmd.hintExternal'), icon: 'external-link', run: () => this.go(['/']) },
+    ];
+  });
 
   protected readonly filtered = computed<PaletteAction[]>(() => {
     const q = this.query().trim().toLowerCase();
-    if (!q) return this.staticActions;
+    const actions = this.staticActions();
+    if (!q) return actions;
 
-    const matched = this.staticActions.filter(
+    const matched = actions.filter(
       (a) => a.label.toLowerCase().includes(q) || a.hint.toLowerCase().includes(q),
     );
+    const raw = this.query().trim();
     const dynamic: PaletteAction[] = [
       {
         id: 'search-bookings',
-        label: `Rechercher « ${this.query().trim()} » dans les réservations`,
-        hint: 'Réservations',
+        label: this.t('adm.cmd.searchBookings', { q: raw }),
+        hint: this.t('adm.nav.bookings'),
         icon: 'search',
-        run: () => this.go(['/admin/bookings'], { search: this.query().trim() }),
+        run: () => this.go(['/admin/bookings'], { search: raw }),
       },
       {
         id: 'search-activities',
-        label: `Rechercher « ${this.query().trim()} » dans les activités`,
-        hint: 'Activités',
+        label: this.t('adm.cmd.searchActivities', { q: raw }),
+        hint: this.t('adm.nav.activities'),
         icon: 'search',
-        run: () => this.go(['/admin/activities'], { search: this.query().trim() }),
+        run: () => this.go(['/admin/activities'], { search: raw }),
       },
       {
         id: 'search-messages',
-        label: `Rechercher « ${this.query().trim()} » dans les messages`,
-        hint: 'Messages',
+        label: this.t('adm.cmd.searchMessages', { q: raw }),
+        hint: this.t('adm.nav.messages'),
         icon: 'search',
-        run: () => this.go(['/admin/messages'], { search: this.query().trim() }),
+        run: () => this.go(['/admin/messages'], { search: raw }),
       },
     ];
     return [...matched, ...dynamic];

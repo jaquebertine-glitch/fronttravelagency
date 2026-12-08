@@ -3,6 +3,8 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
 import { Observable, catchError, map, throwError } from 'rxjs';
 import { environment } from '../../environments/environment';
+import { I18n } from '../i18n/i18n.service';
+import { AdminI18n } from './admin-i18n';
 
 const TOKEN_KEY = 'lh_admin_token';
 const USER_KEY = 'lh_admin_user';
@@ -29,6 +31,7 @@ interface LoginResponsePayload {
 export class AdminAuth {
   private readonly http = inject(HttpClient);
   private readonly router = inject(Router);
+  private readonly adm = inject(AdminI18n);
 
   readonly token = signal<string | null>(read(TOKEN_KEY));
   readonly user = signal<AdminUser | null>(readJson(USER_KEY));
@@ -42,7 +45,7 @@ export class AdminAuth {
           const token = res?.token ?? res?.access_token ?? res?.data?.token ?? res?.data?.access_token;
           const user = res?.user ?? res?.data?.user ?? null;
           if (!token) {
-            throw new Error('Jeton de connexion manquant dans la réponse du serveur.');
+            throw new Error(this.adm.t('adm.login.errToken'));
           }
           this.token.set(token);
           this.user.set(user);
@@ -75,10 +78,10 @@ export const adminAuthInterceptor: HttpInterceptorFn = (req, next) => {
   if (!req.url.startsWith(`${environment.apiUrl}/admin`)) return next(req);
 
   const auth = inject(AdminAuth);
+  const i18n = inject(I18n);
   const token = auth.token();
   const request = req.clone({
-    // Le back-office est en français : les noms d'activités reviennent en français
-    params: req.params.has('lang') ? req.params : req.params.set('lang', 'fr'),
+    params: req.params.has('lang') ? req.params : req.params.set('lang', i18n.lang()),
     setHeaders: { Accept: 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
   });
 

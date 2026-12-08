@@ -1,5 +1,6 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { AdminI18n } from '../../../admin-i18n';
 import { UiIcon } from '../icon/ui-icon';
 
 export interface BreadcrumbItem {
@@ -61,7 +62,7 @@ export interface BreadcrumbItem {
     }
   `,
   template: `
-    <nav class="ui-bc" aria-label="Fil d'Ariane">
+    <nav class="ui-bc" [attr.aria-label]="adm.t('adm.bc.aria')">
       <ol class="ui-bc__list">
         @for (item of items(); track item.label; let last = $last) {
           <li class="ui-bc__item">
@@ -80,5 +81,6 @@ export interface BreadcrumbItem {
   `,
 })
 export class UiBreadcrumb {
+  protected readonly adm = inject(AdminI18n);
   readonly items = input.required<BreadcrumbItem[]>();
 }
