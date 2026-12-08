@@ -124,14 +124,14 @@ export class Home implements AfterViewInit, OnDestroy {
   ];
 
   protected readonly places: Place[] = [
-    { name: T('Excursions terrestres', 'Land excursions'), zone: T('Sud-ouest de l’île', 'South-west of the island'), type: T('Terre', 'Land'), cat: 'terrestres', image: 'https://images.pexels.com/photos/7836851/pexels-photo-7836851.jpeg?auto=compress&cs=tinysrgb&w=700' },
-    { name: T('Excursions en mer', 'Sea excursions'), zone: T('Lagons et îlots', 'Lagoons and islets'), type: T('Mer', 'Sea'), cat: 'en-mer', image: 'https://images.pexels.com/photos/7836849/pexels-photo-7836849.jpeg?auto=compress&cs=tinysrgb&w=700' },
-    { name: T('Activités exclusives', 'Exclusive activities'), zone: T('Sur mesure', 'Tailor-made'), type: T('Exclusif', 'Exclusive'), cat: 'exclusives', image: 'https://images.pexels.com/photos/7450373/pexels-photo-7450373.jpeg?auto=compress&cs=tinysrgb&w=700' },
-    { name: T('Nage avec les dauphins', 'Swimming with dolphins'), zone: T('Tamarin Bay', 'Tamarin Bay'), type: T('Mer', 'Sea'), cat: 'dauphins', image: 'https://images.pexels.com/photos/7450260/pexels-photo-7450260.jpeg?auto=compress&cs=tinysrgb&w=700' },
-    { name: T('Observation des baleines', 'Whale watching'), zone: T('Côte ouest', 'West coast'), type: T('Mer', 'Sea'), cat: 'baleines', image: 'https://images.pexels.com/photos/7450260/pexels-photo-7450260.jpeg?auto=compress&cs=tinysrgb&w=700' },
-    { name: T('Île aux Cerfs', 'Île aux Cerfs'), zone: T('Côte est', 'East coast'), type: T('Mer', 'Sea'), cat: 'ile-aux-cerfs', image: 'https://images.pexels.com/photos/7450373/pexels-photo-7450373.jpeg?auto=compress&cs=tinysrgb&w=700' },
-    { name: T('Tortues géantes', 'Giant turtles'), zone: T('Parcs naturels', 'Nature parks'), type: T('Terre', 'Land'), cat: 'tortues', image: 'https://images.pexels.com/photos/7836850/pexels-photo-7836850.jpeg?auto=compress&cs=tinysrgb&w=700' },
-    { name: T('Randonnée', 'Hiking'), zone: T('Montagnes et forêts', 'Mountains and forests'), type: T('Terre', 'Land'), cat: 'randonnee', image: 'https://images.unsplash.com/flagged/photo-1587843734892-d18f1e98e17b?auto=format&fit=crop&q=70&w=1200' },
+    { name: T('Excursions terrestres', 'Land excursions'), zone: T('Sud-ouest de l’île', 'South-west of the island'), type: T('Terre', 'Land'), cat: 'terrestres', image: 'https://images.pexels.com/photos/7836851/pexels-photo-7836851.jpeg?auto=compress&cs=tinysrgb&w=800' },
+    { name: T('Excursions en mer', 'Sea excursions'), zone: T('Lagons et îlots', 'Lagoons and islets'), type: T('Mer', 'Sea'), cat: 'en-mer', image: 'https://images.pexels.com/photos/7836849/pexels-photo-7836849.jpeg?auto=compress&cs=tinysrgb&w=800' },
+    { name: T('Activités exclusives', 'Exclusive activities'), zone: T('Sur mesure', 'Tailor-made'), type: T('Exclusif', 'Exclusive'), cat: 'exclusives', image: 'https://images.pexels.com/photos/7450373/pexels-photo-7450373.jpeg?auto=compress&cs=tinysrgb&w=800' },
+    { name: T('Nage avec les dauphins', 'Swimming with dolphins'), zone: T('Tamarin Bay', 'Tamarin Bay'), type: T('Mer', 'Sea'), cat: 'dauphins', image: 'https://images.pexels.com/photos/7450260/pexels-photo-7450260.jpeg?auto=compress&cs=tinysrgb&w=800' },
+    { name: T('Observation des baleines', 'Whale watching'), zone: T('Côte ouest', 'West coast'), type: T('Mer', 'Sea'), cat: 'baleines', image: 'https://images.pexels.com/photos/7450260/pexels-photo-7450260.jpeg?auto=compress&cs=tinysrgb&w=800' },
+    { name: T('Île aux Cerfs', 'Île aux Cerfs'), zone: T('Côte est', 'East coast'), type: T('Mer', 'Sea'), cat: 'ile-aux-cerfs', image: 'https://images.pexels.com/photos/7450373/pexels-photo-7450373.jpeg?auto=compress&cs=tinysrgb&w=800' },
+    { name: T('Tortues géantes', 'Giant turtles'), zone: T('Parcs naturels', 'Nature parks'), type: T('Terre', 'Land'), cat: 'tortues', image: 'https://images.pexels.com/photos/7836850/pexels-photo-7836850.jpeg?auto=compress&cs=tinysrgb&w=800' },
+    { name: T('Randonnée', 'Hiking'), zone: T('Montagnes et forêts', 'Mountains and forests'), type: T('Terre', 'Land'), cat: 'randonnee', image: 'https://images.unsplash.com/flagged/photo-1587843734892-d18f1e98e17b?auto=format&fit=crop&q=70&w=800' },
   ];
 
   protected readonly sponsors = ['airbnb', 'amazon', 'shopify', 'paypal', 'slack'];

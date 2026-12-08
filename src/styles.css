@@ -16,8 +16,8 @@
   --scroll-bar-color: hsl(var(--hue-color), 12%, 90%);
   --scroll-thumb-color: hsl(var(--hue-color), 12%, 75%);
 
-  --body-font: "Bricolage Grotesque", sans-serif;
-  --title-font: "Bricolage Grotesque", sans-serif;
+  --body-font: "Inter", sans-serif;
+  --title-font: "Inter", sans-serif;
   --biggest-font-size: 2.5rem;
   --h1-font-size: 1.5rem;
   --h2-font-size: 1.25rem;
@@ -460,14 +460,15 @@ body.page-inner { margin: 0; }
 .circuit__price span { font-family: var(--body-font); font-size: var(--small-font-size); font-weight: 400; color: var(--text-color-light); }
 
 /*=============== EXCURSIONS ===============*/
-.excursions { display: grid; grid-template-columns: 1fr; gap: 1.5rem; }
-.excursion__media { position: relative; overflow: var(--img-hidden); margin-bottom: var(--mb-1); }
-.excursion__img { display: block; width: 100%; height: 200px; object-fit: cover; transition: var(--img-transition); }
+.excursions { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+.excursion { display: flex; flex-direction: column; height: 100%; }
+.excursion__media { position: relative; width: 100%; aspect-ratio: 4 / 3; overflow: var(--img-hidden); margin-bottom: var(--mb-1); }
+.excursion__img { display: block; width: 100%; height: 100%; object-fit: cover; transition: var(--img-transition); }
 .excursion:hover .excursion__img { transform: var(--img-scale); }
 .excursion__badge { position: absolute; top: .75rem; left: .75rem; background-color: var(--white-color); color: var(--first-color); font-size: var(--smaller-font-size); font-weight: var(--font-semi-bold); padding: .4rem .65rem; }
-.excursion__title { font-size: var(--normal-font-size); margin-bottom: var(--mb-0-25); }
-.excursion__place { display: block; font-size: var(--small-font-size); margin-bottom: var(--mb-1); }
-.excursion__footer { display: flex; justify-content: space-between; align-items: center; }
+.excursion__title { font-size: var(--normal-font-size); margin-bottom: var(--mb-0-25); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.8em; }
+.excursion__place { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: var(--small-font-size); margin-bottom: var(--mb-1); min-height: 3.2em; }
+.excursion__footer { display: flex; justify-content: space-between; align-items: center; margin-top: auto; }
 .excursion__price { color: var(--title-color); font-weight: var(--font-semi-bold); }
 .excursion__button { padding: .8rem 1rem; display: flex; }
 
@@ -478,7 +479,7 @@ body.page-inner { margin: 0; }
 .cta__description { margin-bottom: var(--mb-2); }
 
 @media screen and (min-width: 568px) {
-  .excursions { grid-template-columns: repeat(2, 1fr); }
+  .excursions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media screen and (min-width: 768px) {
   .page-hero { padding: 9rem 0 4rem; }
@@ -487,7 +488,7 @@ body.page-inner { margin: 0; }
   .circuit__body { padding: 2rem; }
 }
 @media screen and (min-width: 968px) {
-  .excursions { grid-template-columns: repeat(4, 1fr); }
+  .excursions { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 
 /*=====================================================
@@ -663,15 +664,16 @@ body.dark-theme .bk__error { color: hsl(0, 85%, 72%); }
 /*=============== CARTES D'ACTIVITES (booking) ===============*/
 .bk__cards { display: grid; grid-template-columns: 1fr; gap: .75rem; max-height: 32rem; overflow-y: auto; padding: .25rem; margin-bottom: var(--mb-1-25); }
 .bk__card { display: flex; flex-direction: row; align-items: stretch; width: 100%; text-align: left; background-color: var(--input-color); border: 2px solid transparent; padding: 0; color: var(--text-color); transition: .3s; }
+.bk__cards .bk__card { height: 7.75rem; overflow: hidden; }
 .bk__card:hover { border-color: var(--scroll-thumb-color); }
 .bk__card.selected { border-color: var(--first-color); }
-.bk__card-media { position: relative; display: block; flex: 0 0 7.5rem; overflow: var(--img-hidden); }
-.bk__card-img { display: block; width: 100%; height: 100%; min-height: 7rem; object-fit: cover; transition: var(--img-transition); }
+.bk__card-media { position: relative; display: block; flex: 0 0 7.5rem; height: 100%; overflow: var(--img-hidden); }
+.bk__card-img { display: block; width: 100%; height: 100%; object-fit: cover; transition: var(--img-transition); }
 .bk__card:hover .bk__card-img { transform: var(--img-scale); }
 .bk__card-check { position: absolute; top: .5rem; right: .5rem; width: 1.75rem; height: 1.75rem; display: inline-flex; align-items: center; justify-content: center; background-color: var(--first-color); color: var(--white-color); }
-.bk__card-body { display: flex; flex-direction: column; gap: .25rem; padding: .85rem 1rem 1rem; flex: 1; }
-.bk__card-title { color: var(--title-color); font-family: var(--title-font); font-weight: var(--font-semi-bold); font-size: var(--normal-font-size); line-height: 1.3; }
-.bk__card-place { font-size: var(--smaller-font-size); }
+.bk__card-body { display: flex; flex-direction: column; gap: .25rem; padding: .85rem 1rem 1rem; flex: 1; min-width: 0; }
+.bk__card-title { color: var(--title-color); font-family: var(--title-font); font-weight: var(--font-semi-bold); font-size: var(--normal-font-size); line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.bk__card-place { font-size: var(--smaller-font-size); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .bk__card-price { margin-top: auto; padding-top: .35rem; color: var(--title-color); font-weight: var(--font-semi-bold); font-size: var(--small-font-size); }
 .bk__card-tag { margin-left: .35rem; padding: .15rem .4rem; background-color: var(--first-color); color: var(--white-color); font-size: var(--smaller-font-size); font-weight: var(--font-semi-bold); }
 
@@ -682,6 +684,7 @@ body.dark-theme .bk__error { color: hsl(0, 85%, 72%); }
 .bk__detail .included { margin-bottom: var(--mb-1); }
 
 @media screen and (min-width: 568px) {
+  .bk__cards .bk__card { height: 8.5rem; }
   .bk__card-media { flex-basis: 11rem; }
   .bk__detail-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
@@ -808,7 +811,6 @@ body.dark-theme .bk__card-kicker { color: var(--text-color); }
 .circuit__footer { gap: 1.25rem; }
 .excursions { gap: 3.5rem 2rem; }
 .excursion__media { margin-bottom: 1.5rem; }
-.excursion__img { height: 220px; }
 .excursion__title { margin-bottom: var(--mb-0-5); line-height: 1.4; }
 .excursion__place { margin-bottom: var(--mb-1-5); line-height: 1.6; }
 .excursion__footer { gap: 1rem; }
