@@ -54,10 +54,10 @@ export class AdminAuth {
       );
   }
 
-  logout(): void {
+  logout(redirect = true): void {
     // On prévient le serveur sans attendre sa réponse
     this.http.post(`${environment.apiUrl}/admin/logout`, {}).subscribe({ error: () => undefined });
-    this.clear(true);
+    this.clear(redirect);
   }
 
   /** Efface la session locale (et renvoie vers la page de connexion si besoin). */

@@ -1477,3 +1477,190 @@ body.dark-theme .cookie-banner__icon {
     height: 100%;
   }
 }
+
+/*=============== PROFIL ADMIN DANS LE HEADER PUBLIC ===============*/
+.nav__profile-wrap {
+  position: relative;
+}
+
+.nav__profile-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  height: 2.25rem;
+  padding: 0 0.45rem 0 0.3rem;
+  background-color: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 0;
+  color: var(--white-color);
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.nav__profile-btn:hover {
+  background-color: rgba(255, 255, 255, 0.24);
+}
+
+.scroll-header .nav__profile-btn {
+  background-color: var(--input-color);
+  border-color: var(--scroll-bar-color);
+  color: var(--title-color);
+}
+
+.scroll-header .nav__profile-btn:hover {
+  background-color: var(--scroll-bar-color);
+}
+
+body.dark-theme .scroll-header .nav__profile-btn {
+  border-color: hsl(var(--hue-color), 20%, 26%);
+}
+
+.nav__profile-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.65rem;
+  height: 1.65rem;
+  background-color: var(--white-color);
+  color: var(--first-color);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  flex-shrink: 0;
+}
+
+.scroll-header .nav__profile-avatar {
+  background-color: var(--first-color);
+  color: var(--white-color);
+}
+
+.nav__profile-name {
+  display: none;
+  font-size: var(--small-font-size);
+  font-weight: var(--font-semi-bold);
+  max-width: 7.5rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nav__profile-chevron {
+  font-size: 1rem;
+  line-height: 1;
+}
+
+@media screen and (min-width: 968px) {
+  .nav__profile-name {
+    display: inline-block;
+  }
+}
+
+.nav__profile-menu {
+  position: absolute;
+  top: calc(100% + 0.55rem);
+  right: 0;
+  width: min(270px, calc(100vw - 2rem));
+  background-color: var(--body-color);
+  border: 1px solid var(--scroll-bar-color);
+  border-top: 3px solid var(--first-color);
+  border-radius: 0;
+  box-shadow: none;
+  z-index: 300;
+  animation: searchModalPop 0.16s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+body.dark-theme .nav__profile-menu {
+  border-color: hsl(var(--hue-color), 20%, 25%);
+  border-top-color: hsl(var(--hue-color), 64%, 45%);
+}
+
+.nav__profile-head {
+  padding: 0.9rem 1rem;
+  border-bottom: 1px solid var(--scroll-bar-color);
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+body.dark-theme .nav__profile-head {
+  border-bottom-color: hsl(var(--hue-color), 20%, 24%);
+}
+
+.nav__profile-role {
+  font-size: 0.68rem;
+  font-weight: var(--font-semi-bold);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--first-color);
+}
+
+body.dark-theme .nav__profile-role {
+  color: hsl(var(--hue-color), 64%, 58%);
+}
+
+.nav__profile-full {
+  color: var(--title-color);
+  font-size: var(--normal-font-size);
+  font-weight: var(--font-semi-bold);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nav__profile-email {
+  color: var(--text-color-light);
+  font-size: var(--smaller-font-size);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nav__profile-list {
+  padding: 0.4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.nav__profile-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.65rem 0.75rem;
+  background: transparent;
+  border-radius: 0;
+  color: var(--title-color);
+  font-size: var(--small-font-size);
+  font-weight: var(--font-medium);
+  text-align: left;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.nav__profile-item:hover {
+  background-color: var(--input-color);
+}
+
+.nav__profile-item--primary {
+  background-color: var(--first-color);
+  color: var(--white-color);
+  font-weight: var(--font-semi-bold);
+}
+
+.nav__profile-item--primary:hover {
+  background-color: var(--first-color-alt);
+  color: var(--white-color);
+}
+
+.nav__profile-arrow {
+  margin-left: auto;
+}
+
+.nav__profile-item--danger {
+  color: hsl(0, 65%, 45%);
+}
+
+body.dark-theme .nav__profile-item--danger {
+  color: hsl(0, 82%, 72%);
+}
+

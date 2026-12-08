@@ -25,6 +25,11 @@ export const STRINGS: Record<string, [string, string]> = {
   'header.searchClose': ['Fermer la recherche', 'Close search'],
   'header.searchEmpty': ['Aucune activité trouvée pour « {q} ».', 'No activity found for “{q}”.'],
   'header.searchSuggestions': ['Suggestions d’activités', 'Suggested activities'],
+  'header.adminProfile': ['Profil administrateur', 'Admin profile'],
+  'header.adminRole': ['Administrateur', 'Administrator'],
+  'header.goAdmin': ['Accéder à l’administration', 'Go to admin panel'],
+  'header.adminBookings': ['Gérer les réservations', 'Manage bookings'],
+  'header.adminLogout': ['Se déconnecter', 'Sign out'],
 
   // footer
   'footer.tagline': ['Réservez en toute sérénité et passez des vacances de rêve à l’île Maurice.', 'Book with peace of mind and enjoy a dream holiday in Mauritius.'],
