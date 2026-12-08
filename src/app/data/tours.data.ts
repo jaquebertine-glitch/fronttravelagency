@@ -161,7 +161,7 @@ export const CIRCUITS: Circuit[] = [
 export const EXCURSIONS: Excursion[] = [
   // ───── Terrestres ─────
   {
-    slug: 'tour-prive-nord', category: 'terrestres', kind: 'terre', duration: 'full', image: 'https://images.pexels.com/photos/7836850/pexels-photo-7836850.jpeg?auto=compress&cs=tinysrgb&w=700',
+    slug: 'tour-prive-nord', category: 'terrestres', kind: 'terre', duration: 'full', image: 'https://images.pexels.com/photos/7836850/pexels-photo-7836850.jpeg?auto=compress&cs=tinysrgb&w=800',
     price: 132,
     name: T('Tour privé du Nord', 'Private North Day Tour'),
     place: T('Port-Louis, Pamplemousses, Château de Labourdonnais', 'Port Louis, Pamplemousses, Château de Labourdonnais'),
@@ -197,7 +197,7 @@ export const EXCURSIONS: Excursion[] = [
     bring: [...BRING_LAND],
   },
   {
-    slug: 'tour-prive-sud-ouest', category: 'terrestres', kind: 'terre', duration: 'full', image: 'https://images.pexels.com/photos/7836851/pexels-photo-7836851.jpeg?auto=compress&cs=tinysrgb&w=700',
+    slug: 'tour-prive-sud-ouest', category: 'terrestres', kind: 'terre', duration: 'full', image: 'https://images.pexels.com/photos/7836851/pexels-photo-7836851.jpeg?auto=compress&cs=tinysrgb&w=800',
     price: 132,
     name: T('Tour privé du Sud-Ouest', 'Private South West Day Tour'),
     place: T('Trou aux Cerfs, Grand Bassin, Chamarel', 'Trou aux Cerfs, Grand Bassin, Chamarel'),
@@ -229,7 +229,7 @@ export const EXCURSIONS: Excursion[] = [
     bring: [...BRING_LAND],
   },
   {
-    slug: 'tour-prive-sud', category: 'terrestres', kind: 'terre', duration: 'full', image: 'https://images.unsplash.com/flagged/photo-1587843734892-d18f1e98e17b?auto=format&fit=crop&q=70&w=1200',
+    slug: 'tour-prive-sud', category: 'terrestres', kind: 'terre', duration: 'full', image: 'https://images.unsplash.com/flagged/photo-1587843734892-d18f1e98e17b?auto=format&fit=crop&q=70&w=800',
     price: 132,
     name: T('Tour privé du Sud', 'Private South Day Tour'),
     place: T('Bois Chéri, La Vanille, Gris Gris', 'Bois Chéri, La Vanille, Gris Gris'),
@@ -261,7 +261,7 @@ export const EXCURSIONS: Excursion[] = [
 
   // ───── Dauphins ─────
   {
-    slug: 'dauphins-volcans', category: 'dauphins', kind: 'mer', duration: 'full', image: 'https://images.pexels.com/photos/7450260/pexels-photo-7450260.jpeg?auto=compress&cs=tinysrgb&w=700',
+    slug: 'dauphins-volcans', category: 'dauphins', kind: 'mer', duration: 'full', image: 'https://images.pexels.com/photos/7450260/pexels-photo-7450260.jpeg?auto=compress&cs=tinysrgb&w=800',
     also: ['terrestres'],
     price: 204, private: 549, priceNote: T('Tarif relevé pour le 5 décembre 2026', 'Price shown for 5 December 2026'),
     slots: ['07:30'],
@@ -309,7 +309,7 @@ export const EXCURSIONS: Excursion[] = [
     bring: [...BRING_SEA],
   },
   {
-    slug: 'nage-avec-les-dauphins', category: 'dauphins', kind: 'mer', duration: 'half', image: 'https://images.pexels.com/photos/7450260/pexels-photo-7450260.jpeg?auto=compress&cs=tinysrgb&w=700',
+    slug: 'nage-avec-les-dauphins', category: 'dauphins', kind: 'mer', duration: 'half', image: 'https://images.pexels.com/photos/7450260/pexels-photo-7450260.jpeg?auto=compress&cs=tinysrgb&w=800',
     also: ['en-mer'],
     price: 179, private: 524,
     name: T('Nage avec les dauphins sauvages', 'Swimming with wild dolphins'),
@@ -347,7 +347,7 @@ export const EXCURSIONS: Excursion[] = [
 
   // ───── Baleines ─────
   {
-    slug: 'observation-des-baleines', category: 'baleines', kind: 'mer', duration: 'half', image: 'https://images.pexels.com/photos/7450260/pexels-photo-7450260.jpeg?auto=compress&cs=tinysrgb&w=700',
+    slug: 'observation-des-baleines', category: 'baleines', kind: 'mer', duration: 'half', image: 'https://images.pexels.com/photos/7450260/pexels-photo-7450260.jpeg?auto=compress&cs=tinysrgb&w=800',
     also: ['dauphins', 'en-mer'],
     price: 80, private: 660, slots: ['07:00'],
     priceNote: T('Dès 80 € (137 € avec transport privé en option). Privé : 660 € pour le groupe (6 personnes maximum).', 'From €80 (€137 with optional private transport). Private: €660 for the group (max 6 guests).'),
@@ -383,7 +383,7 @@ export const EXCURSIONS: Excursion[] = [
 
   // ───── Île aux Cerfs ─────
   {
-    slug: 'ile-aux-cerfs-catamaran', category: 'ile-aux-cerfs', kind: 'mer', duration: 'full', image: 'https://images.pexels.com/photos/7450373/pexels-photo-7450373.jpeg?auto=compress&cs=tinysrgb&w=700',
+    slug: 'ile-aux-cerfs-catamaran', category: 'ile-aux-cerfs', kind: 'mer', duration: 'full', image: 'https://images.pexels.com/photos/7450373/pexels-photo-7450373.jpeg?auto=compress&cs=tinysrgb&w=800',
     also: ['en-mer'],
     price: 206, slots: ['09:00'],
     name: T('Île aux Cerfs en catamaran', 'Île aux Cerfs catamaran cruise'),
@@ -420,7 +420,7 @@ export const EXCURSIONS: Excursion[] = [
     ],
   },
   {
-    slug: 'ile-aux-cerfs-speedboat', category: 'ile-aux-cerfs', kind: 'mer', duration: 'full', image: 'https://images.pexels.com/photos/7836849/pexels-photo-7836849.jpeg?auto=compress&cs=tinysrgb&w=700',
+    slug: 'ile-aux-cerfs-speedboat', category: 'ile-aux-cerfs', kind: 'mer', duration: 'full', image: 'https://images.pexels.com/photos/7836849/pexels-photo-7836849.jpeg?auto=compress&cs=tinysrgb&w=800',
     also: ['en-mer'],
     price: 198, private: 555,
     name: T('Île aux Cerfs en speedboat', 'Île aux Cerfs speedboat excursion'),
@@ -454,7 +454,7 @@ export const EXCURSIONS: Excursion[] = [
 
   // ───── En mer ─────
   {
-    slug: 'ile-aux-cerfs-multi-iles', category: 'en-mer', kind: 'mer', duration: 'full', image: 'https://images.pexels.com/photos/7450373/pexels-photo-7450373.jpeg?auto=compress&cs=tinysrgb&w=700',
+    slug: 'ile-aux-cerfs-multi-iles', category: 'en-mer', kind: 'mer', duration: 'full', image: 'https://images.pexels.com/photos/7450373/pexels-photo-7450373.jpeg?auto=compress&cs=tinysrgb&w=800',
     also: ['ile-aux-cerfs', 'snorkeling'],
     price: 232, private: 655,
     name: T('Excursion 5 îles avec Île aux Cerfs', '5 Islands excursion including Île aux Cerfs'),
@@ -488,7 +488,7 @@ export const EXCURSIONS: Excursion[] = [
 
   // ───── Randonnée ─────
   {
-    slug: 'randonnee-le-morne-brabant', category: 'randonnee', kind: 'terre', duration: 'full', image: 'https://images.pexels.com/photos/7836851/pexels-photo-7836851.jpeg?auto=compress&cs=tinysrgb&w=700',
+    slug: 'randonnee-le-morne-brabant', category: 'randonnee', kind: 'terre', duration: 'full', image: 'https://images.pexels.com/photos/7836851/pexels-photo-7836851.jpeg?auto=compress&cs=tinysrgb&w=800',
     price: 207,
     name: T('Randonnée au Morne Brabant', 'Le Morne Brabant hike'),
     place: T('Le Morne, côte sud-ouest', 'Le Morne, south-west coast'),
@@ -517,7 +517,7 @@ export const EXCURSIONS: Excursion[] = [
     ],
   },
   {
-    slug: 'randonnee-tamarind-falls', category: 'randonnee', kind: 'terre', duration: 'half', image: 'https://images.unsplash.com/flagged/photo-1587843734892-d18f1e98e17b?auto=format&fit=crop&q=70&w=1200',
+    slug: 'randonnee-tamarind-falls', category: 'randonnee', kind: 'terre', duration: 'half', image: 'https://images.unsplash.com/flagged/photo-1587843734892-d18f1e98e17b?auto=format&fit=crop&q=70&w=800',
     price: 197,
     name: T('Randonnée aux chutes de Tamarin (7 cascades)', 'Tamarind Falls (7 Cascades) hike'),
     place: T('Tamarind Falls, centre-ouest', 'Tamarind Falls, centre-west'),
@@ -548,7 +548,7 @@ export const EXCURSIONS: Excursion[] = [
 
   // ───── Tout compris / exclusives ─────
   {
-    slug: 'tour-tout-compris-nord', category: 'tout-compris', kind: 'terre', duration: 'full', image: 'https://images.pexels.com/photos/7836850/pexels-photo-7836850.jpeg?auto=compress&cs=tinysrgb&w=700',
+    slug: 'tour-tout-compris-nord', category: 'tout-compris', kind: 'terre', duration: 'full', image: 'https://images.pexels.com/photos/7836850/pexels-photo-7836850.jpeg?auto=compress&cs=tinysrgb&w=800',
     price: 209,
     also: ['terrestres'],
     name: T('Tour du Nord tout compris', 'All-inclusive North tour'),
@@ -578,7 +578,7 @@ export const EXCURSIONS: Excursion[] = [
 
   // ───── À compléter : informations moins détaillées ─────
   {
-    slug: 'tortues-geantes-nord', category: 'tortues', kind: 'mer', duration: 'full', image: 'https://images.pexels.com/photos/7450373/pexels-photo-7450373.jpeg?auto=compress&cs=tinysrgb&w=700',
+    slug: 'tortues-geantes-nord', category: 'tortues', kind: 'mer', duration: 'full', image: 'https://images.pexels.com/photos/7450373/pexels-photo-7450373.jpeg?auto=compress&cs=tinysrgb&w=800',
     also: ['snorkeling'],
     price: 178, private: 329,
     name: T('Snorkeling avec les tortues et le Nord', 'Snorkelling with giant turtles and the North'),
@@ -610,7 +610,7 @@ export const EXCURSIONS: Excursion[] = [
     bring: [...BRING_SEA],
   },
   {
-    slug: 'tortues-4-plages-nord', category: 'tortues', kind: 'mer', duration: 'full', image: 'https://images.pexels.com/photos/7836849/pexels-photo-7836849.jpeg?auto=compress&cs=tinysrgb&w=700',
+    slug: 'tortues-4-plages-nord', category: 'tortues', kind: 'mer', duration: 'full', image: 'https://images.pexels.com/photos/7836849/pexels-photo-7836849.jpeg?auto=compress&cs=tinysrgb&w=800',
     also: ['snorkeling'],
     price: 178,
     name: T('Snorkeling avec les tortues et 4 plages du Nord', 'Snorkelling with giant turtles and 4 northern beaches'),
@@ -635,7 +635,7 @@ export const EXCURSIONS: Excursion[] = [
     bring: [...BRING_SEA],
   },
   {
-    slug: 'sud-blue-bay-snorkeling', category: 'snorkeling', kind: 'mer', duration: 'full', image: 'https://images.pexels.com/photos/7836849/pexels-photo-7836849.jpeg?auto=compress&cs=tinysrgb&w=700',
+    slug: 'sud-blue-bay-snorkeling', category: 'snorkeling', kind: 'mer', duration: 'full', image: 'https://images.pexels.com/photos/7836849/pexels-photo-7836849.jpeg?auto=compress&cs=tinysrgb&w=800',
     also: ['terrestres'],
     price: 169,
     name: T('Tour du Sud : Blue Bay en bateau à fond de verre, snorkeling et rhum', 'South day tour with Blue Bay glass bottom boat, snorkelling and rum tasting'),
@@ -660,7 +660,7 @@ export const EXCURSIONS: Excursion[] = [
     bring: [...BRING_SEA],
   },
   {
-    slug: 'eco-tour-aigrettes', category: 'terrestres', kind: 'terre', duration: 'full', image: 'https://images.unsplash.com/flagged/photo-1587843734892-d18f1e98e17b?auto=format&fit=crop&q=70&w=1200',
+    slug: 'eco-tour-aigrettes', category: 'terrestres', kind: 'terre', duration: 'full', image: 'https://images.unsplash.com/flagged/photo-1587843734892-d18f1e98e17b?auto=format&fit=crop&q=70&w=800',
     price: 192,
     name: T('Éco-tour : Île aux Aigrettes, Blue Bay, La Vanille et Gris Gris', 'Eco tour: Île aux Aigrettes, Blue Bay, La Vanille and Gris Gris'),
     place: T('Sud-est et sud de l’île', 'South-east and south of the island'),
@@ -685,7 +685,7 @@ export const EXCURSIONS: Excursion[] = [
     bring: [...BRING_LAND],
   },
   {
-    slug: 'marche-sous-marine-nord', category: 'marche-sous-marine', kind: 'mer', duration: 'full', image: 'https://images.pexels.com/photos/7450260/pexels-photo-7450260.jpeg?auto=compress&cs=tinysrgb&w=700',
+    slug: 'marche-sous-marine-nord', category: 'marche-sous-marine', kind: 'mer', duration: 'full', image: 'https://images.pexels.com/photos/7450260/pexels-photo-7450260.jpeg?auto=compress&cs=tinysrgb&w=800',
     also: ['en-mer'],
     price: 211,
     name: T('Marche sous-marine et plages du Nord', 'Underwater sea walk and northern beaches'),
@@ -710,7 +710,7 @@ export const EXCURSIONS: Excursion[] = [
     bring: [...BRING_SEA],
   },
   {
-    slug: 'dauphins-ile-aux-benitiers', category: 'dauphins', kind: 'mer', duration: 'full', image: 'https://images.pexels.com/photos/7450260/pexels-photo-7450260.jpeg?auto=compress&cs=tinysrgb&w=700',
+    slug: 'dauphins-ile-aux-benitiers', category: 'dauphins', kind: 'mer', duration: 'full', image: 'https://images.pexels.com/photos/7450260/pexels-photo-7450260.jpeg?auto=compress&cs=tinysrgb&w=800',
     also: ['en-mer'],
     price: 215, private: 559, slots: ['07:30'],
     name: T('Nage avec les dauphins et déjeuner à l’Île aux Bénitiers', 'Swimming with wild dolphins and lunch on Benitiers Island'),
@@ -736,7 +736,7 @@ export const EXCURSIONS: Excursion[] = [
     bring: [...BRING_SEA],
   },
   {
-    slug: 'nature-discovery', category: 'dauphins', kind: 'mer', duration: 'full', image: 'https://images.pexels.com/photos/7450260/pexels-photo-7450260.jpeg?auto=compress&cs=tinysrgb&w=700',
+    slug: 'nature-discovery', category: 'dauphins', kind: 'mer', duration: 'full', image: 'https://images.pexels.com/photos/7450260/pexels-photo-7450260.jpeg?auto=compress&cs=tinysrgb&w=800',
     also: ['terrestres', 'tortues'],
     price: 204,
     name: T('Découverte nature : dauphins, tortues géantes, crocodiles et sud sauvage', 'Nature Discovery: dolphins, giant tortoises, crocodiles and the wild south'),
@@ -758,7 +758,7 @@ export const EXCURSIONS: Excursion[] = [
     bring: [...BRING_SEA],
   },
   {
-    slug: 'dauphins-plages-nord', category: 'dauphins', kind: 'mer', duration: 'full', image: 'https://images.pexels.com/photos/7836851/pexels-photo-7836851.jpeg?auto=compress&cs=tinysrgb&w=700',
+    slug: 'dauphins-plages-nord', category: 'dauphins', kind: 'mer', duration: 'full', image: 'https://images.pexels.com/photos/7836851/pexels-photo-7836851.jpeg?auto=compress&cs=tinysrgb&w=800',
     also: ['terrestres'],
     price: 204,
     name: T('Nage avec les dauphins et 4 plages du Nord', 'Swimming with wild dolphins and 4 northern beaches'),
@@ -779,7 +779,7 @@ export const EXCURSIONS: Excursion[] = [
     bring: [...BRING_SEA],
   },
   {
-    slug: 'tout-compris-tortues-nord', category: 'tout-compris', kind: 'mer', duration: 'full', image: 'https://images.pexels.com/photos/7836850/pexels-photo-7836850.jpeg?auto=compress&cs=tinysrgb&w=700',
+    slug: 'tout-compris-tortues-nord', category: 'tout-compris', kind: 'mer', duration: 'full', image: 'https://images.pexels.com/photos/7836850/pexels-photo-7836850.jpeg?auto=compress&cs=tinysrgb&w=800',
     also: ['tortues', 'snorkeling'],
     price: 208,
     name: T('Tout compris : tortues et Nord, avec déjeuner local et entrées', 'All inclusive: turtles and North day tour with local lunch and entrance fees'),
@@ -803,7 +803,7 @@ export const EXCURSIONS: Excursion[] = [
 
   // ───── Ajouts d'après les pages du site de référence ─────
   {
-    slug: 'tout-compris-sud-ouest', category: 'tout-compris', kind: 'terre', duration: 'full', image: 'https://images.pexels.com/photos/7836851/pexels-photo-7836851.jpeg?auto=compress&cs=tinysrgb&w=700',
+    slug: 'tout-compris-sud-ouest', category: 'tout-compris', kind: 'terre', duration: 'full', image: 'https://images.pexels.com/photos/7836851/pexels-photo-7836851.jpeg?auto=compress&cs=tinysrgb&w=800',
     also: ['terrestres'], price: 187,
     name: T('Sud-Ouest tout compris : déjeuner local et entrées', 'All-inclusive Southwest day tour with local lunch and entrance fees'),
     place: T('Trou aux Cerfs, Grand Bassin, Chamarel', 'Trou aux Cerfs, Grand Bassin, Chamarel'),
@@ -821,7 +821,7 @@ export const EXCURSIONS: Excursion[] = [
     bring: [...BRING_LAND],
   },
   {
-    slug: 'tout-compris-sud-ouest-rhum', category: 'tout-compris', kind: 'terre', duration: 'full', image: 'https://images.pexels.com/photos/7836851/pexels-photo-7836851.jpeg?auto=compress&cs=tinysrgb&w=700',
+    slug: 'tout-compris-sud-ouest-rhum', category: 'tout-compris', kind: 'terre', duration: 'full', image: 'https://images.pexels.com/photos/7836851/pexels-photo-7836851.jpeg?auto=compress&cs=tinysrgb&w=800',
     also: ['terrestres'], price: 205,
     name: T('Sud-Ouest tout compris avec dégustation de rhum', 'All-inclusive Southwest tour with local lunch and rum tasting'),
     place: T('Trou aux Cerfs, Grand Bassin, Chamarel', 'Trou aux Cerfs, Grand Bassin, Chamarel'),
@@ -839,7 +839,7 @@ export const EXCURSIONS: Excursion[] = [
     bring: [...BRING_LAND],
   },
   {
-    slug: 'aventure-vallee-des-couleurs', category: 'terrestres', kind: 'terre', duration: 'full', image: 'https://images.unsplash.com/flagged/photo-1587843734892-d18f1e98e17b?auto=format&fit=crop&q=70&w=1200',
+    slug: 'aventure-vallee-des-couleurs', category: 'terrestres', kind: 'terre', duration: 'full', image: 'https://images.unsplash.com/flagged/photo-1587843734892-d18f1e98e17b?auto=format&fit=crop&q=70&w=800',
     price: 132,
     name: T('Tour aventure : Vallée des Couleurs, La Vanille, Gris Gris', 'Adventure tour: La Vallée des Couleurs, La Vanille, Gris Gris'),
     place: T('Sud de l’île', 'South of the island'),
@@ -856,7 +856,7 @@ export const EXCURSIONS: Excursion[] = [
     notes: [], bring: [...BRING_LAND],
   },
   {
-    slug: 'plages-du-nord', category: 'terrestres', kind: 'terre', duration: 'full', image: 'https://images.pexels.com/photos/7836850/pexels-photo-7836850.jpeg?auto=compress&cs=tinysrgb&w=700',
+    slug: 'plages-du-nord', category: 'terrestres', kind: 'terre', duration: 'full', image: 'https://images.pexels.com/photos/7836850/pexels-photo-7836850.jpeg?auto=compress&cs=tinysrgb&w=800',
     price: 132,
     name: T('Les 4 plages du Nord', 'The 4 northern beaches'),
     place: T('Trou aux Biches, Mont Choisy, La Cuvette, Péreybère', 'Trou aux Biches, Mont Choisy, La Cuvette, Pereybere'),
@@ -871,7 +871,7 @@ export const EXCURSIONS: Excursion[] = [
     bring: [T('Maillot de bain et serviette', 'Swimsuit and towel'), T('Crème solaire et chapeau', 'Sunscreen and a hat')],
   },
   {
-    slug: 'tour-artisanat', category: 'terrestres', kind: 'terre', duration: 'full', image: 'https://images.unsplash.com/flagged/photo-1587843734892-d18f1e98e17b?auto=format&fit=crop&q=70&w=1200',
+    slug: 'tour-artisanat', category: 'terrestres', kind: 'terre', duration: 'full', image: 'https://images.unsplash.com/flagged/photo-1587843734892-d18f1e98e17b?auto=format&fit=crop&q=70&w=800',
     price: 132,
     name: T('Tour artisanat : thé, rhum, maquettes de bateaux et diamants', 'Craft tour: tea, rum, ship models and diamonds'),
     place: T('Bois Chéri, Saint-Aubin, sud de l’île', 'Bois Chéri, St. Aubin, south of the island'),
@@ -886,7 +886,7 @@ export const EXCURSIONS: Excursion[] = [
     included: [PRIVATE_TAXI, HOTEL], excluded: [T('Droits d’entrée, sauf mention contraire', 'Entrance fees unless specified'), T('Déjeuner', 'Lunch')], notes: [], bring: [...BRING_LAND],
   },
   {
-    slug: 'tour-shopping', category: 'terrestres', kind: 'terre', duration: 'full', image: 'https://images.pexels.com/photos/7836850/pexels-photo-7836850.jpeg?auto=compress&cs=tinysrgb&w=700',
+    slug: 'tour-shopping', category: 'terrestres', kind: 'terre', duration: 'full', image: 'https://images.pexels.com/photos/7836850/pexels-photo-7836850.jpeg?auto=compress&cs=tinysrgb&w=800',
     price: 132,
     name: T('Tour shopping : Port-Louis, Caudan, Bagatelle', 'Shopping tour: Port Louis, Caudan Waterfront, Bagatelle Mall'),
     place: T('Port-Louis, Bagatelle', 'Port Louis, Bagatelle'),
@@ -900,7 +900,7 @@ export const EXCURSIONS: Excursion[] = [
     included: [PRIVATE_TAXI, HOTEL], excluded: [T('Déjeuner et achats', 'Lunch and purchases')], notes: [], bring: [T('Chaussures confortables', 'Comfortable shoes'), T('Espèces pour le marché', 'Cash for the market')],
   },
   {
-    slug: 'randonnee-morne-maconde-chamarel', category: 'randonnee', kind: 'terre', duration: 'full', image: 'https://images.pexels.com/photos/7836851/pexels-photo-7836851.jpeg?auto=compress&cs=tinysrgb&w=700',
+    slug: 'randonnee-morne-maconde-chamarel', category: 'randonnee', kind: 'terre', duration: 'full', image: 'https://images.pexels.com/photos/7836851/pexels-photo-7836851.jpeg?auto=compress&cs=tinysrgb&w=800',
     also: ['terrestres'], price: 207,
     name: T('Aventure : Le Morne, Maconde, Terre des Sept Couleurs et cascade', 'Adventure Instagram tour: hike Le Morne, Maconde, 7-Coloured Earth and waterfall'),
     place: T('Le Morne, Maconde, Chamarel', 'Le Morne, Maconde, Chamarel'),
