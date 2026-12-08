@@ -1,8 +1,9 @@
-import { Component, ElementRef, HostListener, OnInit, afterNextRender, inject, signal, viewChild } from '@angular/core';
-import { RouterLink, RouterLinkActive } from '@angular/router';
+import { Component, ElementRef, HostListener, OnDestroy, OnInit, afterNextRender, computed, inject, signal, viewChild } from '@angular/core';
+import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { animate } from 'motion';
-import { I18n, Lang } from '../../i18n/i18n.service';
+import { I18n, LText, Lang } from '../../i18n/i18n.service';
 import { MOTION_DIRECTIVES } from '../../motion/motion.directives';
+import { CatalogService } from '../../services/catalog.service';
 
 interface NavLink {
   key: string;
@@ -11,15 +12,40 @@ interface NavLink {
   exact?: boolean;
 }
 
+export interface HeaderSearchResult {
+  slug: string;
+  kind: 'excursion' | 'circuit';
+  name: LText;
+  place: LText;
+  image: string;
+  price?: number;
+  meta: string;
+  link: string[];
+  searchText: string;
+}
+
+function normalizeText(value: string): string {
+  return value
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .trim();
+}
+
 @Component({
   selector: 'app-header',
   imports: [RouterLink, RouterLinkActive, ...MOTION_DIRECTIVES],
   templateUrl: './header.html',
 })
-export class Header implements OnInit {
+export class Header implements OnInit, OnDestroy {
   protected readonly i18n = inject(I18n);
   protected readonly t = this.i18n.t;
+  protected readonly l = this.i18n.l;
+  private readonly catalog = inject(CatalogService);
+  private readonly router = inject(Router);
+
   private readonly navEl = viewChild<ElementRef<HTMLElement>>('navEl');
+  private readonly modalInput = viewChild<ElementRef<HTMLInputElement>>('modalSearchInput');
 
   protected readonly links: NavLink[] = [
     { key: 'nav.home', path: '/', exact: true },
@@ -39,6 +65,52 @@ export class Header implements OnInit {
   protected readonly menuOpen = signal(false);
   protected readonly scrolled = signal(false);
   protected readonly dark = signal(false);
+
+  protected readonly searchQuery = signal('');
+  protected readonly searchModalOpen = signal(false);
+  protected readonly activeResultIndex = signal(-1);
+
+  private readonly allActivities = computed<HeaderSearchResult[]>(() => {
+    const circuits = this.catalog.circuits().map((c): HeaderSearchResult => {
+      const placeFr = c.route.map((r) => r.fr).join(' → ');
+      const placeEn = c.route.map((r) => r.en).join(' → ');
+      return {
+        slug: c.slug,
+        kind: 'circuit',
+        name: c.name,
+        place: { fr: placeFr, en: placeEn },
+        image: c.image,
+        price: c.price,
+        meta: this.t('circuit.days', { n: c.days }),
+        link: ['/circuits', c.slug],
+        searchText: normalizeText(`${c.name.fr} ${c.name.en} ${placeFr} ${placeEn} ${c.tag.fr} ${c.tag.en} circuit`),
+      };
+    });
+
+    const excursions = this.catalog.excursions().map((e): HeaderSearchResult => ({
+      slug: e.slug,
+      kind: 'excursion',
+      name: e.name,
+      place: e.place,
+      image: e.image,
+      price: e.price,
+      meta: this.t('dur.' + e.duration),
+      link: ['/excursions', e.slug],
+      searchText: normalizeText(`${e.name.fr} ${e.name.en} ${e.place.fr} ${e.place.en} ${e.category} ${(e.also ?? []).join(' ')} excursion`),
+    }));
+
+    return [...excursions, ...circuits];
+  });
+
+  protected readonly searchResults = computed<HeaderSearchResult[]>(() => {
+    const q = normalizeText(this.searchQuery());
+    const all = this.allActivities();
+    if (!q) return all.slice(0, 6);
+    const tokens = q.split(/\s+/).filter(Boolean);
+    return all
+      .filter((item) => tokens.every((tok) => item.searchText.includes(tok)))
+      .slice(0, 10);
+  });
 
   constructor() {
     afterNextRender(() => {
@@ -65,9 +137,26 @@ export class Header implements OnInit {
     }
   }
 
+  ngOnDestroy(): void {
+    document.body.style.overflow = '';
+  }
+
   @HostListener('window:scroll')
   onScroll(): void {
     this.scrolled.set(window.scrollY >= 80);
+  }
+
+  @HostListener('document:keydown', ['$event'])
+  onDocumentKeydown(event: KeyboardEvent): void {
+    if (event.key === 'Escape' && this.searchModalOpen()) {
+      this.closeSearchModal();
+      return;
+    }
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+      event.preventDefault();
+      if (this.searchModalOpen()) this.closeSearchModal();
+      else this.openSearchModal();
+    }
   }
 
   protected toggleMenu(): void {
@@ -87,5 +176,56 @@ export class Header implements OnInit {
     } catch {
       /* ignoré */
     }
+  }
+
+  protected openSearchModal(): void {
+    this.menuOpen.set(false);
+    this.searchModalOpen.set(true);
+    this.activeResultIndex.set(-1);
+    document.body.style.overflow = 'hidden';
+    setTimeout(() => this.modalInput()?.nativeElement.focus());
+  }
+
+  protected closeSearchModal(): void {
+    this.searchModalOpen.set(false);
+    this.activeResultIndex.set(-1);
+    document.body.style.overflow = '';
+  }
+
+  protected onSearchInput(event: Event): void {
+    this.searchQuery.set((event.target as HTMLInputElement).value);
+    this.activeResultIndex.set(-1);
+  }
+
+  protected clearSearch(): void {
+    this.searchQuery.set('');
+    this.activeResultIndex.set(-1);
+    setTimeout(() => this.modalInput()?.nativeElement.focus());
+  }
+
+  protected onSearchKeydown(event: KeyboardEvent): void {
+    const list = this.searchResults();
+    if (event.key === 'ArrowDown') {
+      if (!list.length) return;
+      event.preventDefault();
+      this.activeResultIndex.update((i) => (i + 1) % list.length);
+    } else if (event.key === 'ArrowUp') {
+      if (!list.length) return;
+      event.preventDefault();
+      this.activeResultIndex.update((i) => (i <= 0 ? list.length - 1 : i - 1));
+    } else if (event.key === 'Enter') {
+      const idx = this.activeResultIndex();
+      const chosen = idx >= 0 ? list[idx] : list[0];
+      if (chosen) {
+        event.preventDefault();
+        this.selectResult(chosen);
+      }
+    }
+  }
+
+  protected selectResult(item: HeaderSearchResult): void {
+    this.closeSearchModal();
+    this.searchQuery.set('');
+    void this.router.navigate(item.link);
   }
 }
