@@ -71,6 +71,66 @@
         <i class="ri-search-2-line"></i>
       </button>
 
+      @if (auth.isLoggedIn()) {
+        <div class="nav__profile-wrap">
+          <button
+            type="button"
+            class="nav__profile-btn"
+            [attr.aria-label]="t('header.adminProfile')"
+            [attr.aria-expanded]="profileMenuOpen()"
+            [attr.title]="adminDisplayName()"
+            (click)="toggleProfileMenu($event)"
+          >
+            <span class="nav__profile-avatar" aria-hidden="true">{{ adminInitials() }}</span>
+            <span class="nav__profile-name">{{ adminDisplayName() }}</span>
+            <i class="ri-arrow-down-s-line nav__profile-chevron" aria-hidden="true"></i>
+          </button>
+
+          @if (profileMenuOpen()) {
+            <div class="nav__profile-menu" role="menu" [attr.aria-label]="t('header.adminProfile')">
+              <div class="nav__profile-head">
+                <span class="nav__profile-role">{{ t('header.adminRole') }}</span>
+                <strong class="nav__profile-full">{{ adminDisplayName() }}</strong>
+                @if (auth.user()?.email; as email) {
+                  <span class="nav__profile-email">{{ email }}</span>
+                }
+              </div>
+
+              <div class="nav__profile-list">
+                <a
+                  routerLink="/admin/dashboard"
+                  class="nav__profile-item nav__profile-item--primary"
+                  role="menuitem"
+                  (click)="closeProfileMenu()"
+                >
+                  <i class="ri-dashboard-line" aria-hidden="true"></i>
+                  <span>{{ t('header.goAdmin') }}</span>
+                  <i class="ri-arrow-right-line nav__profile-arrow" aria-hidden="true"></i>
+                </a>
+                <a
+                  routerLink="/admin/bookings"
+                  class="nav__profile-item"
+                  role="menuitem"
+                  (click)="closeProfileMenu()"
+                >
+                  <i class="ri-calendar-check-line" aria-hidden="true"></i>
+                  <span>{{ t('header.adminBookings') }}</span>
+                </a>
+                <button
+                  type="button"
+                  class="nav__profile-item nav__profile-item--danger"
+                  role="menuitem"
+                  (click)="logoutAdmin()"
+                >
+                  <i class="ri-logout-box-r-line" aria-hidden="true"></i>
+                  <span>{{ t('header.adminLogout') }}</span>
+                </button>
+              </div>
+            </div>
+          }
+        </div>
+      }
+
       <button type="button" class="nav__toggle" [attr.aria-label]="t('aria.openMenu')" (click)="toggleMenu()">
         <i class="ri-function-line"></i>
       </button>

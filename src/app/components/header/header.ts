@@ -1,6 +1,7 @@
 import { Component, ElementRef, HostListener, OnDestroy, OnInit, afterNextRender, computed, inject, signal, viewChild } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { animate } from 'motion';
+import { AdminAuth } from '../../admin/admin-auth.service';
 import { I18n, LText, Lang } from '../../i18n/i18n.service';
 import { MOTION_DIRECTIVES } from '../../motion/motion.directives';
 import { CatalogService } from '../../services/catalog.service';
@@ -41,6 +42,7 @@ export class Header implements OnInit, OnDestroy {
   protected readonly i18n = inject(I18n);
   protected readonly t = this.i18n.t;
   protected readonly l = this.i18n.l;
+  protected readonly auth = inject(AdminAuth);
   private readonly catalog = inject(CatalogService);
   private readonly router = inject(Router);
 
@@ -69,6 +71,21 @@ export class Header implements OnInit, OnDestroy {
   protected readonly searchQuery = signal('');
   protected readonly searchModalOpen = signal(false);
   protected readonly activeResultIndex = signal(-1);
+  protected readonly profileMenuOpen = signal(false);
+
+  protected readonly adminDisplayName = computed(() => {
+    const u = this.auth.user();
+    if (!u) return this.t('header.adminRole');
+    return (u.name || u.email || this.t('header.adminRole')).trim();
+  });
+
+  protected readonly adminInitials = computed(() => {
+    const u = this.auth.user();
+    if (!u) return 'AD';
+    const source = (u.name || u.email).trim();
+    const parts = source.split(/[\s@._-]+/).filter(Boolean);
+    return parts.slice(0, 2).map((p) => p[0].toUpperCase()).join('') || 'AD';
+  });
 
   private readonly allActivities = computed<HeaderSearchResult[]>(() => {
     const circuits = this.catalog.circuits().map((c): HeaderSearchResult => {
@@ -148,9 +165,15 @@ export class Header implements OnInit, OnDestroy {
 
   @HostListener('document:keydown', ['$event'])
   onDocumentKeydown(event: KeyboardEvent): void {
-    if (event.key === 'Escape' && this.searchModalOpen()) {
-      this.closeSearchModal();
-      return;
+    if (event.key === 'Escape') {
+      if (this.searchModalOpen()) {
+        this.closeSearchModal();
+        return;
+      }
+      if (this.profileMenuOpen()) {
+        this.closeProfileMenu();
+        return;
+      }
     }
     if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
       event.preventDefault();
@@ -159,12 +182,37 @@ export class Header implements OnInit, OnDestroy {
     }
   }
 
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: MouseEvent): void {
+    if (!this.profileMenuOpen()) return;
+    const target = event.target as HTMLElement | null;
+    if (!target?.closest('.nav__profile-wrap')) {
+      this.profileMenuOpen.set(false);
+    }
+  }
+
   protected toggleMenu(): void {
+    this.profileMenuOpen.set(false);
     this.menuOpen.update((v) => !v);
   }
 
   protected closeMenu(): void {
     this.menuOpen.set(false);
+  }
+
+  protected toggleProfileMenu(event: Event): void {
+    event.stopPropagation();
+    this.menuOpen.set(false);
+    this.profileMenuOpen.update((v) => !v);
+  }
+
+  protected closeProfileMenu(): void {
+    this.profileMenuOpen.set(false);
+  }
+
+  protected logoutAdmin(): void {
+    this.profileMenuOpen.set(false);
+    this.auth.logout(false);
   }
 
   protected toggleTheme(): void {
@@ -180,6 +228,7 @@ export class Header implements OnInit, OnDestroy {
 
   protected openSearchModal(): void {
     this.menuOpen.set(false);
+    this.profileMenuOpen.set(false);
     this.searchModalOpen.set(true);
     this.activeResultIndex.set(-1);
     document.body.style.overflow = 'hidden';
