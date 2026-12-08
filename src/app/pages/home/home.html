@@ -4,10 +4,12 @@
     <div class="swiper-wrapper">
       @for (sl of slides; track sl.image; let i = $index) {
         <div class="swiper-slide home__slide">
-          <img [src]="sl.image" alt="" class="home__img" [attr.fetchpriority]="i === 0 ? 'high' : null">
+          <div class="home__parallax" [motionParallax]="54" motionParallaxPreset="hero">
+            <img [src]="sl.image" alt="" class="home__img" [attr.fetchpriority]="i === 0 ? 'high' : null">
+          </div>
           <div class="home__shade"></div>
           <div class="home__content">
-            <div class="container home__data">
+            <div class="container home__data" [motionParallax]="-24" motionParallaxPreset="hero">
               <span class="home__data-subtitle home__anim home__anim--sub">{{ l(sl.subtitle) }}</span>
               <div class="home__data-title" role="heading" [attr.aria-level]="i === 0 ? 1 : 2">
                 @for (line of sl.lines; track $index) {
@@ -56,10 +58,12 @@
 <!--==================== ABOUT ====================-->
 <section class="about section" id="about">
   <div class="about__container container grid">
-    <div class="about__data" motionInView="fade-right">
-      <h2 class="section__title about__title">{{ t('about.t1') }} <br> {{ t('about.t2') }}</h2>
-      <p class="about__description">{{ t('about.desc') }}</p>
-      <a routerLink="/excursions" class="button" motionInteractive="button">{{ t('about.cta') }}</a>
+    <div [motionParallax]="-16">
+      <div class="about__data" motionInView="fade-right">
+        <h2 class="section__title about__title">{{ t('about.t1') }} <br> {{ t('about.t2') }}</h2>
+        <p class="about__description">{{ t('about.desc') }}</p>
+        <a routerLink="/excursions" class="button" motionInteractive="button">{{ t('about.cta') }}</a>
+      </div>
     </div>
 
     <div class="about__img">
@@ -77,7 +81,9 @@
     <div class="swiper-wrapper">
       @for (d of destinations; track d.name.fr) {
         <div class="discover__card swiper-slide">
-          <img [src]="d.image" [alt]="l(d.name)" class="discover__img">
+          <div class="parallax-media--abs" [motionParallax]="20">
+            <img [src]="d.image" [alt]="l(d.name)" class="discover__img">
+          </div>
           <div class="discover__data">
             <h2 class="discover__title">{{ l(d.name) }}</h2>
             <span class="discover__description">{{ l(d.subtitle) }}</span>
@@ -93,13 +99,15 @@
   <h2 class="section__title" motionInView="fade-up">{{ t('exp.t1') }} <br> {{ t('exp.t2') }}</h2>
 
   <div class="experience__container container grid">
-    <div class="experience__content grid" motionStagger [motionStaggerDelay]="0.09">
-      @for (s of stats; track s.value) {
-        <div class="experience__data">
-          <h2 class="experience__number" [motionCounter]="s.value">{{ s.value }}</h2>
-          <span class="experience__description">{{ l(s.label[0]) }} <br> {{ l(s.label[1]) }}</span>
-        </div>
-      }
+    <div [motionParallax]="-14">
+      <div class="experience__content grid" motionStagger [motionStaggerDelay]="0.09">
+        @for (s of stats; track s.value) {
+          <div class="experience__data">
+            <h2 class="experience__number" [motionCounter]="s.value">{{ s.value }}</h2>
+            <span class="experience__description">{{ l(s.label[0]) }} <br> {{ l(s.label[1]) }}</span>
+          </div>
+        }
+      </div>
     </div>
 
     <div class="experience__img grid">
@@ -117,9 +125,13 @@
     <p class="video__description" motionInView="fade-up" [motionDelay]="0.08">{{ t('video.desc') }}</p>
 
     <div class="video__content" motionInView="zoom" [motionDelay]="0.12">
-      <video #videoFile class="video__file" poster="https://images.pexels.com/photos/7744992/pexels-photo-7744992.jpeg?auto=compress&cs=tinysrgb&w=1400" preload="none" (ended)="playing.set(false)">
-        <source src="video.mp4" type="video/mp4">
-      </video>
+      <div class="video__frame">
+        <div class="parallax-media--abs" [motionParallax]="22">
+          <video #videoFile class="video__file" poster="https://images.pexels.com/photos/7744992/pexels-photo-7744992.jpeg?auto=compress&cs=tinysrgb&w=1400" preload="none" (ended)="playing.set(false)">
+            <source src="video.mp4" type="video/mp4">
+          </video>
+        </div>
+      </div>
 
       <button
         type="button"
@@ -141,7 +153,9 @@
   <div class="place__container container grid" motionStagger [motionStaggerDelay]="0.06">
     @for (p of places; track p.cat) {
       <div class="place__card" motionInteractive="card">
-        <img [src]="p.image" [alt]="l(p.name)" class="place__img">
+        <div class="parallax-media--abs" [motionParallax]="18">
+          <img [src]="p.image" [alt]="l(p.name)" class="place__img">
+        </div>
 
         <div class="place__content">
           <span class="place__rating"><span class="place__rating-number">{{ l(p.type) }}</span></span>
@@ -164,24 +178,27 @@
 <section class="subscribe section">
   <div class="subscribe__bg" motionInView="zoom">
     <div class="subscribe__container container">
-      <h2 class="section__title subscribe__title">{{ t('subscribe.t1') }} <br> {{ t('subscribe.t2') }}</h2>
-      <p class="subscribe__description">{{ t('subscribe.desc') }}</p>
+      <div class="banner-parallax__glow" aria-hidden="true" [motionParallax]="36"></div>
+      <div class="subscribe__inner" [motionParallax]="-12">
+        <h2 class="section__title subscribe__title">{{ t('subscribe.t1') }} <br> {{ t('subscribe.t2') }}</h2>
+        <p class="subscribe__description">{{ t('subscribe.desc') }}</p>
 
-      <form class="subscribe__form" (submit)="subscribe($event)" novalidate>
-        <input
-          type="email"
-          [placeholder]="t('subscribe.placeholder')"
-          class="subscribe__input"
-          [attr.aria-label]="t('subscribe.aria')"
-          [value]="email()"
-          (input)="onEmailInput($event)"
-        >
-        <button type="submit" class="button" motionInteractive="button" [disabled]="sending()">{{ t('subscribe.button') }}</button>
-      </form>
+        <form class="subscribe__form" (submit)="subscribe($event)" novalidate>
+          <input
+            type="email"
+            [placeholder]="t('subscribe.placeholder')"
+            class="subscribe__input"
+            [attr.aria-label]="t('subscribe.aria')"
+            [value]="email()"
+            (input)="onEmailInput($event)"
+          >
+          <button type="submit" class="button" motionInteractive="button" [disabled]="sending()">{{ t('subscribe.button') }}</button>
+        </form>
 
-      @if (status()) {
-        <p class="subscribe__msg" role="status">{{ t('subscribe.' + status()) }}</p>
-      }
+        @if (status()) {
+          <p class="subscribe__msg" role="status">{{ t('subscribe.' + status()) }}</p>
+        }
+      </div>
     </div>
   </div>
 </section>

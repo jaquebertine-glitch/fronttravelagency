@@ -190,16 +190,32 @@ export class MotionParallaxDirective {
   private readonly destroyRef = inject(DestroyRef);
 
   readonly motionParallax = input(32);
+  readonly motionParallaxPreset = input<'center' | 'hero'>('center');
 
   constructor() {
     afterNextRender(() => {
       if (reduceMotionEnabled()) return;
 
       const node = this.el.nativeElement;
-      const offset = Number(this.motionParallax()) || 32;
+      const raw = Number(this.motionParallax());
+      const offset = Number.isFinite(raw) ? raw : 32;
+      if (offset === 0) return;
+
+      const isHero = this.motionParallaxPreset() === 'hero';
+      const target = isHero
+        ? (node.closest<HTMLElement>('.home, .page-hero') ?? node)
+        : node;
+
       const stop = scroll(
-        animate(node, { y: [-offset, offset] }, { ease: 'linear' }),
-        { target: node, offset: ['start end', 'end start'] },
+        animate(
+          node,
+          { y: isHero ? [0, offset] : [-offset, offset] },
+          { ease: 'linear' },
+        ),
+        {
+          target,
+          offset: isHero ? ['start start', 'end start'] : ['start end', 'end start'],
+        },
       );
 
       this.destroyRef.onDestroy(() => stop());

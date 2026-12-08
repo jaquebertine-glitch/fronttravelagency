@@ -1,9 +1,23 @@
 <!--==================== PAGE HERO ====================-->
-<section class="page-hero">
-  <div class="container" motionStagger [motionStaggerDelay]="0.08">
-    <span class="page-hero__breadcrumb"><a routerLink="/">{{ t('nav.home') }}</a> / {{ t('tours.crumb') }}</span>
-    <h1 class="page-hero__title">{{ t('tours.h1a') }} <b>{{ t('tours.h1b') }}</b></h1>
-    <p class="page-hero__description">{{ t('tours.heroDesc') }}</p>
+<section class="page-hero page-hero--photo">
+  <div class="page-hero__bg" aria-hidden="true" [motionParallax]="52" motionParallaxPreset="hero">
+    <img
+      [src]="activeTab() === 'circuits'
+        ? 'https://images.pexels.com/photos/7836851/pexels-photo-7836851.jpeg?auto=compress&cs=tinysrgb&w=1600'
+        : 'https://images.pexels.com/photos/7450373/pexels-photo-7450373.jpeg?auto=compress&cs=tinysrgb&w=1600'"
+      alt=""
+      class="page-hero__img"
+      fetchpriority="high"
+    >
+  </div>
+  <div class="page-hero__shade" aria-hidden="true"></div>
+  <div class="page-hero__glow" aria-hidden="true" [motionParallax]="48" motionParallaxPreset="hero"></div>
+  <div class="page-hero__parallax" [motionParallax]="-18" motionParallaxPreset="hero">
+    <div class="container" motionStagger [motionStaggerDelay]="0.08">
+      <span class="page-hero__breadcrumb"><a routerLink="/">{{ t('nav.home') }}</a> / {{ t('tours.crumb') }}</span>
+      <h1 class="page-hero__title">{{ t('tours.h1a') }} <b>{{ t('tours.h1b') }}</b></h1>
+      <p class="page-hero__description">{{ t('tours.heroDesc') }}</p>
+    </div>
   </div>
 </section>
 
@@ -31,7 +45,11 @@
       <div class="circuits" motionStagger [motionStaggerDelay]="0.07">
         @for (c of circuits(); track c.slug) {
           <article class="circuit" motionInteractive="card">
-            <img [src]="c.image" [alt]="l(c.name)" class="circuit__img">
+            <div class="circuit__media">
+              <div class="parallax-media--abs" [motionParallax]="22">
+                <img [src]="c.image" [alt]="l(c.name)" class="circuit__img">
+              </div>
+            </div>
             <div class="circuit__body">
               <span class="circuit__eyebrow">{{ t('circuit.eyebrow', { n: c.days }) }}</span>
               <h3 class="circuit__title"><a [routerLink]="['/circuits', c.slug]">{{ l(c.name) }}</a></h3>
@@ -71,7 +89,9 @@
         @for (e of filtered(); track e.slug) {
           <article class="excursion" motionInteractive="card">
             <div class="excursion__media">
-              <img [src]="e.image" [alt]="l(e.name)" class="excursion__img">
+              <div class="parallax-media--abs" [motionParallax]="18">
+                <img [src]="e.image" [alt]="l(e.name)" class="excursion__img">
+              </div>
               <span class="excursion__badge">{{ t('dur.' + e.duration) }}</span>
             </div>
             <h3 class="excursion__title"><a [routerLink]="['/excursions', e.slug]">{{ l(e.name) }}</a></h3>
@@ -96,9 +116,12 @@
 <section class="cta section" id="contact">
   <div class="container">
     <div class="cta__box" motionInView="zoom">
-      <h2 class="section__title cta__title">{{ t('cta.t1') }} <br> {{ t('cta.t2') }}</h2>
-      <p class="cta__description">{{ t('cta.desc') }}</p>
-      <a routerLink="/contact" class="button button--light" motionInteractive="button">{{ t('cta.button') }}</a>
+      <div class="banner-parallax__glow" aria-hidden="true" [motionParallax]="36"></div>
+      <div class="cta__inner" [motionParallax]="-12">
+        <h2 class="section__title cta__title">{{ t('cta.t1') }} <br> {{ t('cta.t2') }}</h2>
+        <p class="cta__description">{{ t('cta.desc') }}</p>
+        <a routerLink="/contact" class="button button--light" motionInteractive="button">{{ t('cta.button') }}</a>
+      </div>
     </div>
   </div>
 </section>

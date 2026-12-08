@@ -1,6 +1,18 @@
-<section class="page-hero page-hero--small">
-  <div class="container" motionInView="fade-down">
-    <span class="page-hero__breadcrumb"><a routerLink="/">{{ t('nav.home') }}</a> / {{ t('bk.crumb') }}</span>
+<section class="page-hero page-hero--small page-hero--photo">
+  <div class="page-hero__bg" aria-hidden="true" [motionParallax]="44" motionParallaxPreset="hero">
+    <img
+      src="https://images.pexels.com/photos/7836849/pexels-photo-7836849.jpeg?auto=compress&cs=tinysrgb&w=1600"
+      alt=""
+      class="page-hero__img"
+      fetchpriority="high"
+    >
+  </div>
+  <div class="page-hero__shade" aria-hidden="true"></div>
+  <div class="page-hero__glow" aria-hidden="true" [motionParallax]="40" motionParallaxPreset="hero"></div>
+  <div class="page-hero__parallax" [motionParallax]="-14" motionParallaxPreset="hero">
+    <div class="container" motionInView="fade-down">
+      <span class="page-hero__breadcrumb"><a routerLink="/">{{ t('nav.home') }}</a> / {{ t('bk.crumb') }}</span>
+    </div>
   </div>
 </section>
 

@@ -1,16 +1,21 @@
 @if (excursion(); as e) {
   <section class="page-hero page-hero--small">
-    <div class="container" motionInView="fade-down">
-      <span class="page-hero__breadcrumb">
-        <a routerLink="/">{{ t('nav.home') }}</a> / <a routerLink="/excursions">{{ t('nav.excursions') }}</a> / {{ l(e.name) }}
-      </span>
+    <div class="page-hero__glow" aria-hidden="true" [motionParallax]="40" motionParallaxPreset="hero"></div>
+    <div class="page-hero__parallax" [motionParallax]="-14" motionParallaxPreset="hero">
+      <div class="container" motionInView="fade-down">
+        <span class="page-hero__breadcrumb">
+          <a routerLink="/">{{ t('nav.home') }}</a> / <a routerLink="/excursions">{{ t('nav.excursions') }}</a> / {{ l(e.name) }}
+        </span>
+      </div>
     </div>
   </section>
 
   <section class="section details">
     <div class="container">
       <div class="gallery__main gallery__main--banner" motionInView="zoom">
-        <img [src]="e.image" [alt]="l(e.name)" class="gallery__main-img">
+        <div class="parallax-media--abs" [motionParallax]="26">
+          <img [src]="e.image" [alt]="l(e.name)" class="gallery__main-img">
+        </div>
         <span class="excursion__badge">{{ t('dur.' + e.duration) }}</span>
       </div>
 
@@ -84,7 +89,9 @@
     <div class="related__container container grid" motionStagger [motionStaggerDelay]="0.07">
       @for (o of others(); track o.slug) {
         <a [routerLink]="['/excursions', o.slug]" class="related__card" motionInteractive="card">
-          <img [src]="o.image" [alt]="l(o.name)" class="related__img">
+          <div class="parallax-media--abs" [motionParallax]="18">
+            <img [src]="o.image" [alt]="l(o.name)" class="related__img">
+          </div>
           <div class="related__data">
             <h3 class="related__title">{{ l(o.name) }}</h3>
             <span class="related__subtitle">{{ t('dur.' + o.duration) }} · {{ i18n.price(o.price) }}</span>
