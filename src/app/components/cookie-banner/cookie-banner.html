@@ -1,0 +1,35 @@
+@if (visible()) {
+  <aside
+    class="cookie-banner"
+    role="dialog"
+    aria-live="polite"
+    [attr.aria-label]="t('cookies.aria')"
+  >
+    <div class="cookie-banner__body">
+      <span class="cookie-banner__icon" aria-hidden="true">
+        <i class="ri-shield-check-line"></i>
+      </span>
+      <div class="cookie-banner__text">
+        <strong class="cookie-banner__title">{{ t('cookies.title') }}</strong>
+        <p class="cookie-banner__desc">{{ t('cookies.desc') }}</p>
+      </div>
+    </div>
+
+    <div class="cookie-banner__actions">
+      <button
+        type="button"
+        class="button button--light bk__ghost cookie-banner__btn"
+        (click)="choose('essential')"
+      >
+        {{ t('cookies.decline') }}
+      </button>
+      <button
+        type="button"
+        class="button cookie-banner__btn"
+        (click)="choose('accepted')"
+      >
+        {{ t('cookies.accept') }}
+      </button>
+    </div>
+  </aside>
+}

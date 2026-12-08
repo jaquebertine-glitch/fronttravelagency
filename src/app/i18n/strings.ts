@@ -40,6 +40,16 @@ export const STRINGS: Record<string, [string, string]> = {
   'footer.terms': ['Conditions générales', 'Terms & conditions'],
   'footer.privacy': ['Confidentialité', 'Privacy'],
 
+  // cookies
+  'cookies.aria': ['Confirmation des cookies', 'Cookie consent'],
+  'cookies.title': ['Cookies & confidentialité', 'Cookies & privacy'],
+  'cookies.desc': [
+    'Nous utilisons des cookies pour mémoriser votre langue, votre thème et assurer le bon fonctionnement du site.',
+    'We use cookies to remember your language, theme preference and ensure the site works smoothly.',
+  ],
+  'cookies.decline': ['Essentiels uniquement', 'Essential only'],
+  'cookies.accept': ['Tout accepter', 'Accept all'],
+
   'hero.label': ['Diaporama des offres', 'Offers slideshow'],
   'hero.prev': ['Diapositive précédente', 'Previous slide'],
   'hero.next': ['Diapositive suivante', 'Next slide'],

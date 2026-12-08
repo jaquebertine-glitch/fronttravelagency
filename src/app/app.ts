@@ -6,12 +6,13 @@ import { animate } from 'motion';
 import { filter } from 'rxjs';
 import { Header } from './components/header/header';
 import { Footer } from './components/footer/footer';
+import { CookieBanner } from './components/cookie-banner/cookie-banner';
 import { I18n } from './i18n/i18n.service';
 import { MOTION_DIRECTIVES } from './motion/motion.directives';
 
 @Component({
   selector: 'app-root',
-  imports: [Header, Footer, RouterOutlet, ...MOTION_DIRECTIVES],
+  imports: [Header, Footer, CookieBanner, RouterOutlet, ...MOTION_DIRECTIVES],
   templateUrl: './app.html',
 })
 export class App {
