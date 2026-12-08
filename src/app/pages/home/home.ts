@@ -1,7 +1,7 @@
-import { AfterViewInit, Component, ElementRef, OnDestroy, inject, signal, viewChild } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, OnDestroy, computed, inject, signal, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import Swiper from 'swiper';
-import { Autoplay, EffectCoverflow, EffectFade, Navigation, Pagination } from 'swiper/modules';
+import { Autoplay, EffectFade, Navigation, Pagination } from 'swiper/modules';
 import { I18n, LText, T } from '../../i18n/i18n.service';
 import { MOTION_DIRECTIVES } from '../../motion/motion.directives';
 import { ApiService, toApiError } from '../../services/api.service';
@@ -9,6 +9,7 @@ import { ApiService, toApiError } from '../../services/api.service';
 interface Destination {
   name: LText;
   subtitle: LText;
+  cat: string;
   image: string;
 }
 
@@ -20,8 +21,6 @@ interface Place {
   image: string;
 }
 
-const pexels = (id: number, w = 1920): string => `https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&w=${w}`;
-
 interface Slide {
   image: string;
   subtitle: LText;
@@ -31,6 +30,15 @@ interface Slide {
   query?: Record<string, string>;
   fragment?: string;
 }
+
+const IMG = {
+  heroLagoon: 'assets/images/hero_mauritius_lagoon_1796757584608.jpg',
+  catamaran: 'assets/images/banner_catamaran_parallax_1796757584596.jpg',
+  peaks: 'assets/images/banner_south_west_peaks_1796757585634.jpg',
+  sunset: 'assets/images/banner_sunset_coast_1796757586373.jpg',
+  dolphins: 'assets/images/exp_dolphins_tamarin_1796757585929.jpg',
+  ileAuxCerfs: 'assets/images/exp_ile_aux_cerfs_1796757587055.jpg',
+} as const;
 
 @Component({
   selector: 'app-home',
@@ -43,7 +51,11 @@ export class Home implements AfterViewInit, OnDestroy {
   protected readonly t = this.i18n.t;
   protected readonly l = this.i18n.l;
 
+  protected readonly img = IMG;
+
   private readonly swiperEl = viewChild.required<ElementRef<HTMLElement>>('discoverSwiper');
+  private readonly discoverPrev = viewChild.required<ElementRef<HTMLElement>>('discoverPrev');
+  private readonly discoverNext = viewChild.required<ElementRef<HTMLElement>>('discoverNext');
   private swiper?: Swiper;
 
   private readonly heroEl = viewChild.required<ElementRef<HTMLElement>>('heroSwiper');
@@ -54,28 +66,22 @@ export class Home implements AfterViewInit, OnDestroy {
   private hero?: Swiper;
 
   protected readonly activeIndex = signal(0);
+  protected readonly slideCounter = computed(() => {
+    const cur = String(this.activeIndex() + 1).padStart(2, '0');
+    const total = String(this.slides.length).padStart(2, '0');
+    return `${cur} / ${total}`;
+  });
 
-  protected nextDestination(): void {
-    this.activeIndex.update((i) => (i + 1) % this.destinations.length);
-  }
-  protected prevDestination(): void {
-    this.activeIndex.update((i) => (i - 1 + this.destinations.length) % this.destinations.length);
-  }
-  protected setDestination(index: number): void {
-    this.activeIndex.set(index);
-  }
-
-  /** Diapositives du hero (la ligne en gras est la deuxième) */
   protected readonly slides: Slide[] = [
     {
-      image: pexels(7744992),
+      image: IMG.heroLagoon,
       subtitle: T('Évasion sur mesure à l’île Maurice', 'Tailor-made escapes in Mauritius'),
       lines: [T('Vivez', 'Experience'), T('L’île Maurice', 'Mauritius'), T('d’exception', 'at its finest')],
       cta: T('Découvrir nos offres', 'Explore our tours'),
       link: ['/excursions'],
     },
     {
-      image: pexels(7450260),
+      image: IMG.dolphins,
       subtitle: T('Instant magique à l’aube', 'Magical sunrise encounter'),
       lines: [T('Nagez avec', 'Swim with'), T('les dauphins', 'wild dolphins'), T('en liberté', 'at sunrise')],
       cta: T('Réserver cette sortie', 'Book this trip'),
@@ -83,7 +89,7 @@ export class Home implements AfterViewInit, OnDestroy {
       query: { cat: 'dauphins' },
     },
     {
-      image: pexels(7450373),
+      image: IMG.catamaran,
       subtitle: T('Journée lagon & farniente', 'Lagoon cruise & island bliss'),
       lines: [T('Cap sur', 'Sail to'), T('l’Île aux Cerfs', 'Île aux Cerfs'), T('en catamaran', 'by catamaran')],
       cta: T('Voir les croisières', 'See the cruises'),
@@ -91,12 +97,18 @@ export class Home implements AfterViewInit, OnDestroy {
       query: { cat: 'ile-aux-cerfs' },
     },
     {
-      image: pexels(7836851),
+      image: IMG.peaks,
       subtitle: T('Panoramas & culture créole', 'Scenic peaks & Creole heritage'),
       lines: [T('Explorez', 'Explore'), T('le Sud-Ouest', 'the untamed'), T('authentique', 'South-West')],
       cta: T('Découvrir les circuits', 'Explore tours'),
       link: ['/circuits'],
     },
+  ];
+
+  protected readonly pillars = [
+    { num: '01.', titleKey: 'about.p1.title', descKey: 'about.p1.desc' },
+    { num: '02.', titleKey: 'about.p2.title', descKey: 'about.p2.desc' },
+    { num: '03.', titleKey: 'about.p3.title', descKey: 'about.p3.desc' },
   ];
 
   private readonly videoEl = viewChild.required<ElementRef<HTMLVideoElement>>('videoFile');
@@ -109,11 +121,11 @@ export class Home implements AfterViewInit, OnDestroy {
   ];
 
   protected readonly destinations: Destination[] = [
-    { name: T('Tamarin Bay', 'Tamarin Bay'), subtitle: T('Dauphins au lever du jour', 'Sunrise dolphin swimming'), image: 'https://images.pexels.com/photos/7450260/pexels-photo-7450260.jpeg?auto=compress&cs=tinysrgb&w=700' },
-    { name: T('Île aux Cerfs', 'Île aux Cerfs'), subtitle: T('Catamaran, BBQ & lagon', 'Catamaran, BBQ & lagoon'), image: 'https://images.pexels.com/photos/7450373/pexels-photo-7450373.jpeg?auto=compress&cs=tinysrgb&w=700' },
-    { name: T('Chamarel', 'Chamarel'), subtitle: T('Terres des 7 Couleurs', '7-Coloured Earth'), image: 'https://images.unsplash.com/flagged/photo-1587843734892-d18f1e98e17b?auto=format&fit=crop&q=70&w=1200' },
-    { name: T('Le Morne', 'Le Morne'), subtitle: T('Ascension UNESCO', 'UNESCO summit hike'), image: 'https://images.pexels.com/photos/7836849/pexels-photo-7836849.jpeg?auto=compress&cs=tinysrgb&w=700' },
-    { name: T('Port-Louis', 'Port Louis'), subtitle: T('Saveurs & patrimoine', 'Flavours & heritage'), image: 'https://images.pexels.com/photos/7836850/pexels-photo-7836850.jpeg?auto=compress&cs=tinysrgb&w=700' },
+    { name: T('Tamarin Bay', 'Tamarin Bay'), subtitle: T('Dauphins au lever du jour', 'Sunrise dolphin swimming'), cat: 'dauphins', image: IMG.dolphins },
+    { name: T('Île aux Cerfs', 'Île aux Cerfs'), subtitle: T('Catamaran, BBQ & lagon', 'Catamaran, BBQ & lagoon'), cat: 'ile-aux-cerfs', image: IMG.ileAuxCerfs },
+    { name: T('Chamarel', 'Chamarel'), subtitle: T('Terres des 7 Couleurs & cascades', '7-Coloured Earth & waterfalls'), cat: 'terrestres', image: IMG.peaks },
+    { name: T('Le Morne', 'Le Morne'), subtitle: T('Lagon & sommet UNESCO', 'Lagoon & UNESCO summit'), cat: 'randonnee', image: IMG.heroLagoon },
+    { name: T('Côte Ouest', 'West Coast'), subtitle: T('Croisières & couchers de soleil', 'Cruises & golden sunsets'), cat: 'en-mer', image: IMG.sunset },
   ];
 
   protected readonly stats = [
@@ -123,20 +135,19 @@ export class Home implements AfterViewInit, OnDestroy {
   ];
 
   protected readonly places: Place[] = [
-    { name: T('Excursions terrestres', 'Land excursions'), zone: T('Sud-ouest & sites phares', 'South-West & iconic sites'), type: T('Terre', 'Land'), cat: 'terrestres', image: 'https://images.pexels.com/photos/7836851/pexels-photo-7836851.jpeg?auto=compress&cs=tinysrgb&w=800' },
-    { name: T('Excursions en mer', 'Sea excursions'), zone: T('Lagons & îlots paradisiaques', 'Lagoons & paradise islets'), type: T('Mer', 'Sea'), cat: 'en-mer', image: 'https://images.pexels.com/photos/7836849/pexels-photo-7836849.jpeg?auto=compress&cs=tinysrgb&w=800' },
-    { name: T('Activités exclusives', 'Exclusive activities'), zone: T('Expériences privées sur mesure', 'Private tailor-made trips'), type: T('Exclusif', 'Exclusive'), cat: 'exclusives', image: 'https://images.pexels.com/photos/7450373/pexels-photo-7450373.jpeg?auto=compress&cs=tinysrgb&w=800' },
-    { name: T('Nage avec les dauphins', 'Swimming with dolphins'), zone: T('Tamarin Bay · Sortie matinale', 'Tamarin Bay · Morning trip'), type: T('Mer', 'Sea'), cat: 'dauphins', image: 'https://images.pexels.com/photos/7450260/pexels-photo-7450260.jpeg?auto=compress&cs=tinysrgb&w=800' },
-    { name: T('Observation des baleines', 'Whale watching'), zone: T('Côte ouest · En pleine mer', 'West coast · Open ocean'), type: T('Mer', 'Sea'), cat: 'baleines', image: 'https://images.pexels.com/photos/7450260/pexels-photo-7450260.jpeg?auto=compress&cs=tinysrgb&w=800' },
-    { name: T('Île aux Cerfs', 'Île aux Cerfs'), zone: T('Côte est · Catamaran ou bateau', 'East coast · Catamaran or boat'), type: T('Mer', 'Sea'), cat: 'ile-aux-cerfs', image: 'https://images.pexels.com/photos/7450373/pexels-photo-7450373.jpeg?auto=compress&cs=tinysrgb&w=800' },
-    { name: T('Tortues géantes', 'Giant turtles'), zone: T('Parcs naturels & îlots', 'Nature parks & islets'), type: T('Terre', 'Land'), cat: 'tortues', image: 'https://images.pexels.com/photos/7836850/pexels-photo-7836850.jpeg?auto=compress&cs=tinysrgb&w=800' },
-    { name: T('Randonnée', 'Hiking'), zone: T('Sommets, cascades & forêts', 'Peaks, waterfalls & forests'), type: T('Terre', 'Land'), cat: 'randonnee', image: 'https://images.unsplash.com/flagged/photo-1587843734892-d18f1e98e17b?auto=format&fit=crop&q=70&w=800' },
+    { name: T('Excursions terrestres', 'Land excursions'), zone: T('Sud-ouest & sites phares', 'South-West & iconic sites'), type: T('Terre', 'Land'), cat: 'terrestres', image: IMG.peaks },
+    { name: T('Excursions en mer', 'Sea excursions'), zone: T('Lagons & îlots paradisiaques', 'Lagoons & paradise islets'), type: T('Mer', 'Sea'), cat: 'en-mer', image: IMG.catamaran },
+    { name: T('Activités exclusives', 'Exclusive activities'), zone: T('Expériences privées sur mesure', 'Private tailor-made trips'), type: T('Exclusif', 'Exclusive'), cat: 'exclusives', image: IMG.sunset },
+    { name: T('Nage avec les dauphins', 'Swimming with dolphins'), zone: T('Tamarin Bay · Sortie matinale', 'Tamarin Bay · Morning trip'), type: T('Mer', 'Sea'), cat: 'dauphins', image: IMG.dolphins },
+    { name: T('Observation des baleines', 'Whale watching'), zone: T('Côte ouest · En pleine mer', 'West coast · Open ocean'), type: T('Mer', 'Sea'), cat: 'baleines', image: IMG.heroLagoon },
+    { name: T('Île aux Cerfs', 'Île aux Cerfs'), zone: T('Côte est · Catamaran ou bateau', 'East coast · Catamaran or boat'), type: T('Mer', 'Sea'), cat: 'ile-aux-cerfs', image: IMG.ileAuxCerfs },
+    { name: T('Tortues géantes', 'Giant turtles'), zone: T('Parcs naturels & îlots', 'Nature parks & islets'), type: T('Terre', 'Land'), cat: 'tortues', image: IMG.peaks },
+    { name: T('Randonnée', 'Hiking'), zone: T('Sommets, cascades & forêts', 'Peaks, waterfalls & forests'), type: T('Terre', 'Land'), cat: 'randonnee', image: IMG.heroLagoon },
   ];
 
   protected readonly sponsors = ['airbnb', 'amazon', 'shopify', 'paypal', 'slack'];
 
   protected readonly email = signal('');
-  /** '' | 'ok' | 'err' : le texte affiché dépend de la langue */
   protected readonly status = signal<'' | 'ok' | 'err' | 'fail'>('');
   protected readonly sending = signal(false);
 
@@ -146,13 +157,16 @@ export class Home implements AfterViewInit, OnDestroy {
     this.hero = new Swiper(this.heroEl().nativeElement, {
       modules: [EffectFade, Autoplay, Navigation, Pagination],
       loop: true,
-      speed: 1200,
+      speed: 1100,
       effect: 'fade',
       fadeEffect: { crossFade: true },
       autoplay: reduceMotion ? false : { delay: 6500, disableOnInteraction: false },
       navigation: { prevEl: this.heroPrev().nativeElement, nextEl: this.heroNext().nativeElement },
       pagination: { el: this.heroPag().nativeElement, clickable: true },
       on: {
+        slideChange: (swiper) => {
+          this.activeIndex.set(swiper.realIndex);
+        },
         autoplayTimeLeft: (_swiper, _time, progress) => {
           bar.style.transform = `scaleX(${1 - progress})`;
         },
@@ -160,14 +174,16 @@ export class Home implements AfterViewInit, OnDestroy {
     });
 
     this.swiper = new Swiper(this.swiperEl().nativeElement, {
-      modules: [EffectCoverflow],
-      loop: true,
-      spaceBetween: 32,
+      modules: [Navigation],
+      loop: false,
+      spaceBetween: 24,
       grabCursor: true,
-      centeredSlides: true,
-      slidesPerView: 'auto',
-      effect: 'coverflow',
-      coverflowEffect: { rotate: 0 },
+      slidesPerView: 1.2,
+      navigation: { prevEl: this.discoverPrev().nativeElement, nextEl: this.discoverNext().nativeElement },
+      breakpoints: {
+        568: { slidesPerView: 2.15, spaceBetween: 24 },
+        968: { slidesPerView: 3.15, spaceBetween: 28 },
+      },
     });
   }
 

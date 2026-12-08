@@ -1,22 +1,36 @@
-<!--==================== HOME (slider) ====================-->
-<section class="home" id="home" [attr.aria-label]="t('hero.label')">
-  <div class="home__slider swiper" #heroSwiper>
+<!--==================== HERO PARALLAX SLIDER ====================-->
+<section class="lh-hero home" id="home" [attr.aria-label]="t('hero.label')">
+  <div class="lh-hero__slider swiper" #heroSwiper>
     <div class="swiper-wrapper">
       @for (sl of slides; track sl.image; let i = $index) {
-        <div class="swiper-slide home__slide">
-          <div class="home__parallax" [motionParallax]="54" motionParallaxPreset="hero">
-            <img [src]="sl.image" alt="" class="home__img" [attr.fetchpriority]="i === 0 ? 'high' : null">
+        <div class="swiper-slide lh-hero__slide home__slide">
+          <div class="lh-hero__parallax" [motionParallax]="68" motionParallaxPreset="hero">
+            <img
+              [src]="sl.image"
+              [alt]="l(sl.subtitle)"
+              class="lh-hero__img"
+              referrerPolicy="no-referrer"
+              [attr.fetchpriority]="i === 0 ? 'high' : null"
+            >
           </div>
-          <div class="home__shade"></div>
-          <div class="home__content">
-            <div class="container home__data" [motionParallax]="-24" motionParallaxPreset="hero">
-              <span class="home__data-subtitle home__anim home__anim--sub">{{ l(sl.subtitle) }}</span>
-              <div class="home__data-title" role="heading" [attr.aria-level]="i === 0 ? 1 : 2">
+          <div class="lh-hero__scrim" aria-hidden="true"></div>
+
+          <div class="lh-hero__content">
+            <div class="lh-container lh-hero__data" [motionParallax]="-24" motionParallaxPreset="hero">
+              <p class="lh-hero__kicker home__anim home__anim--sub">{{ l(sl.subtitle) }}</p>
+              <div class="lh-hero__title" role="heading" [attr.aria-level]="i === 0 ? 1 : 2">
                 @for (line of sl.lines; track $index) {
-                  <span class="home__line"><span class="home__line-in" [class.home__bold]="$index === 1" [style.--i]="$index">{{ l(line) }}</span></span>
+                  <span class="home__line">
+                    <span class="home__line-in" [class.lh-hero__accent-word]="$index === 1" [style.--i]="$index">{{ l(line) }}</span>
+                  </span>
                 }
               </div>
-              <a [routerLink]="sl.link" [queryParams]="sl.query" [fragment]="sl.fragment" class="button home__anim home__anim--cta" motionInteractive="button">{{ l(sl.cta) }}</a>
+              <div class="lh-hero__cta-row home__anim home__anim--cta">
+                <a [routerLink]="sl.link" [queryParams]="sl.query" [fragment]="sl.fragment" class="lh-btn lh-btn--primary" motionInteractive="button">
+                  <span>{{ l(sl.cta) }}</span>
+                  <i class="ri-arrow-right-line" aria-hidden="true"></i>
+                </a>
+              </div>
             </div>
           </div>
         </div>
@@ -24,191 +38,293 @@
     </div>
   </div>
 
-  <div class="home__overlay">
-    <button type="button" class="home__arrow home__arrow--prev" #heroPrev [attr.aria-label]="t('hero.prev')"><i class="ri-arrow-left-s-line"></i></button>
-    <button type="button" class="home__arrow home__arrow--next" #heroNext [attr.aria-label]="t('hero.next')"><i class="ri-arrow-right-s-line"></i></button>
-
-    <div class="container home__overlay-inner">
-      <div class="home__social" motionStagger [motionStaggerDelay]="0.08">
+  <div class="lh-hero__chrome">
+    <div class="lh-container lh-hero__bottom">
+      <div class="lh-hero__socials">
         @for (s of socials; track s.label) {
-          <a [href]="s.href" target="_blank" rel="noopener" class="home__social-link" motionInteractive="button" [attr.aria-label]="s.label">
-            <i [class]="s.icon"></i>
+          <a [href]="s.href" target="_blank" rel="noopener" class="lh-hero__social" [attr.aria-label]="s.label">
+            <i [class]="s.icon" aria-hidden="true"></i>
           </a>
         }
       </div>
 
-      <div class="home__info" motionInView="fade-left" [motionDelay]="0.15">
-        <div>
-          <span class="home__info-title">{{ t('home.infoTitle') }}</span>
-          <a href="#place" class="button button--flex button--link home__info-button" motionInteractive="button">
-            {{ t('home.more') }} <i class="ri-arrow-right-line"></i>
+      <div class="lh-hero__controls">
+        <span class="lh-hero__counter">{{ slideCounter() }}</span>
+        <div class="swiper-pagination lh-hero__pagination" #heroPag></div>
+        <div class="lh-hero__arrows">
+          <button type="button" class="lh-hero__arrow" #heroPrev [attr.aria-label]="t('hero.prev')">
+            <i class="ri-arrow-left-line" aria-hidden="true"></i>
+          </button>
+          <button type="button" class="lh-hero__arrow" #heroNext [attr.aria-label]="t('hero.next')">
+            <i class="ri-arrow-right-line" aria-hidden="true"></i>
+          </button>
+        </div>
+      </div>
+
+      <a href="#place" class="lh-hero__quick">
+        <span>{{ t('home.infoTitle') }}</span>
+        <i class="ri-arrow-down-line" aria-hidden="true"></i>
+      </a>
+    </div>
+    <span class="lh-hero__progress" aria-hidden="true"><span class="lh-hero__progress-bar" #heroBar></span></span>
+  </div>
+</section>
+
+<!--==================== ABOUT EDITORIAL SPLIT ====================-->
+<section class="lh-section lh-about" id="about">
+  <div class="lh-container lh-about__grid">
+    <div class="lh-about__copy" motionInView="fade-up">
+      <p class="lh-kicker">{{ t('about.kicker') }}</p>
+      <h2 class="lh-heading">{{ t('about.t1') }} {{ t('about.t2') }}</h2>
+      <p class="lh-lead">{{ t('about.desc') }}</p>
+
+      <div class="lh-pillars">
+        @for (p of pillars; track p.num) {
+          <div class="lh-pillar">
+            <span class="lh-pillar__num">{{ p.num }}</span>
+            <div class="lh-pillar__body">
+              <h3 class="lh-pillar__title">{{ t(p.titleKey) }}</h3>
+              <p class="lh-pillar__desc">{{ t(p.descKey) }}</p>
+            </div>
+          </div>
+        }
+      </div>
+
+      <a routerLink="/excursions" class="lh-btn lh-btn--dark" motionInteractive="button">
+        <span>{{ t('about.cta') }}</span>
+        <i class="ri-arrow-right-line" aria-hidden="true"></i>
+      </a>
+    </div>
+
+    <div class="lh-about__media">
+      <div class="lh-about__frame lh-about__frame--main" [motionParallax]="28">
+        <img [src]="img.ileAuxCerfs" alt="Île aux Cerfs lagoon Mauritius" class="lh-about__img" referrerPolicy="no-referrer">
+      </div>
+      <div class="lh-about__frame lh-about__frame--sub" [motionParallax]="-28">
+        <img [src]="img.dolphins" alt="Wild dolphins in Tamarin Bay" class="lh-about__img" referrerPolicy="no-referrer">
+      </div>
+    </div>
+  </div>
+</section>
+
+<!--==================== PARALLAX BANNER 1 : LAGON & CATAMARAN ====================-->
+<section class="lh-pbanner" aria-labelledby="banner-lagoon-title">
+  <div class="lh-pbanner__media" [motionParallax]="78" aria-hidden="true">
+    <img [src]="img.catamaran" alt="" class="lh-pbanner__img" referrerPolicy="no-referrer">
+  </div>
+  <div class="lh-pbanner__scrim" aria-hidden="true"></div>
+
+  <div class="lh-container lh-pbanner__inner" [motionParallax]="-18">
+    <div class="lh-pbanner__content" motionInView="fade-up">
+      <p class="lh-pbanner__kicker">{{ t('banner1.kicker') }}</p>
+      <h2 id="banner-lagoon-title" class="lh-pbanner__title">{{ t('banner1.title') }}</h2>
+      <p class="lh-pbanner__meta">{{ t('banner1.meta') }}</p>
+      <a routerLink="/excursions" [queryParams]="{ cat: 'en-mer' }" class="lh-btn lh-btn--light" motionInteractive="button">
+        <span>{{ t('banner1.cta') }}</span>
+        <i class="ri-arrow-right-line" aria-hidden="true"></i>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!--==================== ICONIC DESTINATIONS GALLERY ====================-->
+<section class="lh-section lh-discover" id="discover">
+  <div class="lh-container">
+    <div class="lh-section-head">
+      <div class="lh-section-head__copy" motionInView="fade-up">
+        <p class="lh-kicker">{{ t('discover.kicker') }}</p>
+        <h2 class="lh-heading">{{ t('discover.t1') }} {{ t('discover.t2') }}</h2>
+        <p class="lh-sublead">{{ t('discover.sub') }}</p>
+      </div>
+      <div class="lh-section-head__nav">
+        <button type="button" class="lh-icon-btn" #discoverPrev [attr.aria-label]="t('hero.prev')">
+          <i class="ri-arrow-left-line" aria-hidden="true"></i>
+        </button>
+        <button type="button" class="lh-icon-btn" #discoverNext [attr.aria-label]="t('hero.next')">
+          <i class="ri-arrow-right-line" aria-hidden="true"></i>
+        </button>
+      </div>
+    </div>
+
+    <div class="lh-discover__swiper swiper" #discoverSwiper motionInView="fade-up" [motionDelay]="0.08">
+      <div class="swiper-wrapper">
+        @for (d of destinations; track d.name.fr) {
+          <a routerLink="/excursions" [queryParams]="{ cat: d.cat }" class="lh-dest-card swiper-slide">
+            <div class="lh-dest-card__media" [motionParallax]="16">
+              <img [src]="d.image" [alt]="l(d.name)" class="lh-dest-card__img" referrerPolicy="no-referrer">
+            </div>
+            <div class="lh-dest-card__scrim" aria-hidden="true"></div>
+            <div class="lh-dest-card__body">
+              <span class="lh-dest-card__sub">{{ l(d.subtitle) }}</span>
+              <h3 class="lh-dest-card__title">{{ l(d.name) }}</h3>
+            </div>
           </a>
-        </div>
-        <div class="home__info-overlay">
-          <img src="https://images.pexels.com/photos/7836851/pexels-photo-7836851.jpeg?auto=compress&cs=tinysrgb&w=400" alt="" class="home__info-img">
-        </div>
+        }
       </div>
-    </div>
-
-    <div class="swiper-pagination home__pagination" #heroPag></div>
-    <span class="home__progress" aria-hidden="true"><span class="home__progress-bar" #heroBar></span></span>
-  </div>
-</section>
-
-<!--==================== ABOUT ====================-->
-<section class="about section" id="about">
-  <div class="about__container container grid">
-    <div [motionParallax]="-16">
-      <div class="about__data" motionInView="fade-right">
-        <h2 class="section__title about__title">{{ t('about.t1') }} <br> {{ t('about.t2') }}</h2>
-        <p class="about__description">{{ t('about.desc') }}</p>
-        <a routerLink="/excursions" class="button" motionInteractive="button">{{ t('about.cta') }}</a>
-      </div>
-    </div>
-
-    <div class="about__img">
-      <div class="about__img-overlay" [motionParallax]="26"><img src="https://images.pexels.com/photos/7836851/pexels-photo-7836851.jpeg?auto=compress&cs=tinysrgb&w=600" alt="" class="about__img-one"></div>
-      <div class="about__img-overlay" [motionParallax]="-26"><img src="https://images.pexels.com/photos/7836850/pexels-photo-7836850.jpeg?auto=compress&cs=tinysrgb&w=700" alt="" class="about__img-two"></div>
     </div>
   </div>
 </section>
 
-<!--==================== DISCOVER (Swiper) ====================-->
-<section class="discover section" id="discover">
-  <h2 class="section__title" motionInView="fade-up">{{ t('discover.t1') }} <br> {{ t('discover.t2') }}</h2>
+<!--==================== PARALLAX BANNER 2 : SOMMETS & SUD-OUEST ====================-->
+<section class="lh-pbanner lh-pbanner--split" aria-labelledby="banner-peaks-title">
+  <div class="lh-pbanner__media" [motionParallax]="74" aria-hidden="true">
+    <img [src]="img.peaks" alt="" class="lh-pbanner__img" referrerPolicy="no-referrer">
+  </div>
+  <div class="lh-pbanner__scrim lh-pbanner__scrim--deep" aria-hidden="true"></div>
 
-  <div class="discover__container container swiper" #discoverSwiper motionInView="fade-up" [motionDelay]="0.1">
-    <div class="swiper-wrapper">
-      @for (d of destinations; track d.name.fr) {
-        <div class="discover__card swiper-slide">
-          <div class="parallax-media--abs" [motionParallax]="20">
-            <img [src]="d.image" [alt]="l(d.name)" class="discover__img">
-          </div>
-          <div class="discover__data">
-            <h2 class="discover__title">{{ l(d.name) }}</h2>
-            <span class="discover__description">{{ l(d.subtitle) }}</span>
-          </div>
+  <div class="lh-container lh-pbanner__inner" [motionParallax]="-16">
+    <div class="lh-pbanner__split-grid" motionInView="fade-up">
+      <div class="lh-pbanner__split-left">
+        <p class="lh-pbanner__kicker">{{ t('banner2.kicker') }}</p>
+        <h2 id="banner-peaks-title" class="lh-pbanner__title">{{ t('banner2.title') }}</h2>
+      </div>
+      <div class="lh-pbanner__split-right">
+        <p class="lh-pbanner__desc">{{ t('banner2.desc') }}</p>
+        <a routerLink="/circuits" class="lh-btn lh-btn--light" motionInteractive="button">
+          <span>{{ t('banner2.cta') }}</span>
+          <i class="ri-arrow-right-line" aria-hidden="true"></i>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!--==================== EXPERTISE, METRICS & VIDEO ====================-->
+<section class="lh-section lh-craft" id="experience">
+  <div class="lh-container">
+    <div class="lh-craft__top">
+      <div class="lh-craft__intro" motionInView="fade-up">
+        <p class="lh-kicker">{{ t('exp.kicker') }}</p>
+        <h2 class="lh-heading">{{ t('exp.t1') }} {{ t('exp.t2') }}</h2>
+
+        <div class="lh-metrics" motionStagger [motionStaggerDelay]="0.08">
+          @for (s of stats; track s.value) {
+            <div class="lh-metric">
+              <span class="lh-metric__value" [motionCounter]="s.value">{{ s.value }}</span>
+              <span class="lh-metric__label">{{ l(s.label[0]) }} {{ l(s.label[1]) }}</span>
+            </div>
+          }
         </div>
+      </div>
+
+      <div class="lh-craft__mosaic">
+        <div class="lh-craft__frame lh-craft__frame--wide" [motionParallax]="22">
+          <img [src]="img.heroLagoon" alt="Le Morne Brabant Mauritius" class="lh-craft__img" referrerPolicy="no-referrer">
+        </div>
+        <div class="lh-craft__frame lh-craft__frame--inset" [motionParallax]="-22">
+          <img [src]="img.sunset" alt="Mauritius coastal twilight" class="lh-craft__img" referrerPolicy="no-referrer">
+        </div>
+      </div>
+    </div>
+
+    <div class="lh-video" id="video" motionInView="fade-up" [motionDelay]="0.1">
+      <div class="lh-video__head">
+        <h3 class="lh-video__title">{{ t('video.title') }}</h3>
+        <p class="lh-video__desc">{{ t('video.desc') }}</p>
+      </div>
+
+      <div class="lh-video__stage">
+        <div class="lh-video__parallax" [motionParallax]="24">
+          <video #videoFile class="lh-video__file" [poster]="img.catamaran" preload="none" (ended)="playing.set(false)">
+            <source src="video.mp4" type="video/mp4">
+          </video>
+        </div>
+        <div class="lh-video__scrim" aria-hidden="true"></div>
+        <button
+          type="button"
+          class="lh-video__play"
+          motionInteractive="button"
+          [attr.aria-label]="playing() ? t('video.pause') : t('video.play')"
+          (click)="toggleVideo()"
+        >
+          <i [class]="playing() ? 'ri-pause-line' : 'ri-play-fill'" aria-hidden="true"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!--==================== CURATED EXPERIENCES BENTO GRID ====================-->
+<section class="lh-section lh-experiences" id="place">
+  <div class="lh-container">
+    <div class="lh-section-head lh-section-head--stacked" motionInView="fade-up">
+      <p class="lh-kicker">{{ t('place.kicker') }}</p>
+      <h2 class="lh-heading">{{ t('place.title') }}</h2>
+      <p class="lh-sublead">{{ t('place.sub') }}</p>
+    </div>
+
+    <div class="lh-bento" motionStagger [motionStaggerDelay]="0.05">
+      @for (p of places; track p.cat; let idx = $index) {
+        <a
+          routerLink="/excursions"
+          [queryParams]="{ cat: p.cat }"
+          class="lh-exp-card"
+          [class.lh-exp-card--wide]="idx === 0 || idx === 1 || idx === 6 || idx === 7"
+          motionInteractive="card"
+          [attr.aria-label]="t('place.view', { name: l(p.name) })"
+        >
+          <div class="lh-exp-card__media" [motionParallax]="16">
+            <img [src]="p.image" [alt]="l(p.name)" class="lh-exp-card__img" referrerPolicy="no-referrer">
+          </div>
+          <div class="lh-exp-card__scrim" aria-hidden="true"></div>
+
+          <div class="lh-exp-card__body">
+            <div class="lh-exp-card__meta">
+              <span>{{ l(p.type) }}</span>
+              <span aria-hidden="true">·</span>
+              <span>{{ l(p.zone) }}</span>
+            </div>
+            <div class="lh-exp-card__foot">
+              <h3 class="lh-exp-card__title">{{ l(p.name) }}</h3>
+              <span class="lh-exp-card__arrow" aria-hidden="true"><i class="ri-arrow-right-up-line"></i></span>
+            </div>
+          </div>
+        </a>
       }
     </div>
   </div>
 </section>
 
-<!--==================== EXPERIENCE ====================-->
-<section class="experience section" id="experience">
-  <h2 class="section__title" motionInView="fade-up">{{ t('exp.t1') }} <br> {{ t('exp.t2') }}</h2>
-
-  <div class="experience__container container grid">
-    <div [motionParallax]="-14">
-      <div class="experience__content grid" motionStagger [motionStaggerDelay]="0.09">
-        @for (s of stats; track s.value) {
-          <div class="experience__data">
-            <h2 class="experience__number" [motionCounter]="s.value">{{ s.value }}</h2>
-            <span class="experience__description">{{ l(s.label[0]) }} <br> {{ l(s.label[1]) }}</span>
-          </div>
-        }
-      </div>
-    </div>
-
-    <div class="experience__img grid">
-      <div class="experience__overlay" [motionParallax]="22"><img src="https://images.pexels.com/photos/7836849/pexels-photo-7836849.jpeg?auto=compress&cs=tinysrgb&w=900" alt="" class="experience__img-one"></div>
-      <div class="experience__overlay" [motionParallax]="-22"><img src="https://images.pexels.com/photos/7450260/pexels-photo-7450260.jpeg?auto=compress&cs=tinysrgb&w=600" alt="" class="experience__img-two"></div>
-    </div>
+<!--==================== PARALLAX BANNER 3 : NEWSLETTER IMMERSION ====================-->
+<section class="lh-pbanner lh-pbanner--subscribe" aria-labelledby="subscribe-banner-title">
+  <div class="lh-pbanner__media" [motionParallax]="66" aria-hidden="true">
+    <img [src]="img.sunset" alt="" class="lh-pbanner__img" referrerPolicy="no-referrer">
   </div>
-</section>
+  <div class="lh-pbanner__scrim lh-pbanner__scrim--center" aria-hidden="true"></div>
 
-<!--==================== VIDEO ====================-->
-<section class="video section" id="video">
-  <h2 class="section__title" motionInView="fade-up">{{ t('video.title') }}</h2>
+  <div class="lh-container lh-pbanner__inner" [motionParallax]="-14">
+    <div class="lh-subscribe__box" motionInView="fade-up">
+      <p class="lh-pbanner__kicker">{{ t('subscribe.kicker') }}</p>
+      <h2 id="subscribe-banner-title" class="lh-pbanner__title">{{ t('subscribe.t1') }} {{ t('subscribe.t2') }}</h2>
+      <p class="lh-subscribe__desc">{{ t('subscribe.desc') }}</p>
 
-  <div class="video__container container">
-    <p class="video__description" motionInView="fade-up" [motionDelay]="0.08">{{ t('video.desc') }}</p>
+      <form class="lh-subscribe__form" (submit)="subscribe($event)" novalidate>
+        <input
+          type="email"
+          [placeholder]="t('subscribe.placeholder')"
+          class="lh-subscribe__input"
+          [attr.aria-label]="t('subscribe.aria')"
+          [value]="email()"
+          (input)="onEmailInput($event)"
+        >
+        <button type="submit" class="lh-btn lh-btn--primary" motionInteractive="button" [disabled]="sending()">
+          {{ t('subscribe.button') }}
+        </button>
+      </form>
 
-    <div class="video__content" motionInView="zoom" [motionDelay]="0.12">
-      <div class="video__frame">
-        <div class="parallax-media--abs" [motionParallax]="22">
-          <video #videoFile class="video__file" poster="https://images.pexels.com/photos/7744992/pexels-photo-7744992.jpeg?auto=compress&cs=tinysrgb&w=1400" preload="none" (ended)="playing.set(false)">
-            <source src="video.mp4" type="video/mp4">
-          </video>
-        </div>
-      </div>
-
-      <button
-        type="button"
-        class="button button--flex video__button"
-        motionInteractive="button"
-        [attr.aria-label]="playing() ? t('video.pause') : t('video.play')"
-        (click)="toggleVideo()"
-      >
-        <i [class]="(playing() ? 'ri-pause-line' : 'ri-play-fill') + ' video__button-icon'"></i>
-      </button>
-    </div>
-  </div>
-</section>
-
-<!--==================== PLACES ====================-->
-<section class="place section" id="place">
-  <h2 class="section__title" motionInView="fade-up">{{ t('place.title') }}</h2>
-
-  <div class="place__container container grid" motionStagger [motionStaggerDelay]="0.06">
-    @for (p of places; track p.cat) {
-      <div class="place__card" motionInteractive="card">
-        <div class="parallax-media--abs" [motionParallax]="18">
-          <img [src]="p.image" [alt]="l(p.name)" class="place__img">
-        </div>
-
-        <div class="place__content">
-          <span class="place__rating"><span class="place__rating-number">{{ l(p.type) }}</span></span>
-
-          <div class="place__data">
-            <h3 class="place__title">{{ l(p.name) }}</h3>
-            <span class="place__subtitle">{{ l(p.zone) }}</span>
-          </div>
-        </div>
-
-        <a routerLink="/excursions" [queryParams]="{ cat: p.cat }" class="button button--flex place__button" motionInteractive="button" [attr.aria-label]="t('place.view', { name: l(p.name) })">
-          <i class="ri-arrow-right-line"></i>
-        </a>
-      </div>
-    }
-  </div>
-</section>
-
-<!--==================== SUBSCRIBE ====================-->
-<section class="subscribe section">
-  <div class="subscribe__bg" motionInView="zoom">
-    <div class="subscribe__container container">
-      <div class="banner-parallax__glow" aria-hidden="true" [motionParallax]="36"></div>
-      <div class="subscribe__inner" [motionParallax]="-12">
-        <h2 class="section__title subscribe__title">{{ t('subscribe.t1') }} <br> {{ t('subscribe.t2') }}</h2>
-        <p class="subscribe__description">{{ t('subscribe.desc') }}</p>
-
-        <form class="subscribe__form" (submit)="subscribe($event)" novalidate>
-          <input
-            type="email"
-            [placeholder]="t('subscribe.placeholder')"
-            class="subscribe__input"
-            [attr.aria-label]="t('subscribe.aria')"
-            [value]="email()"
-            (input)="onEmailInput($event)"
-          >
-          <button type="submit" class="button" motionInteractive="button" [disabled]="sending()">{{ t('subscribe.button') }}</button>
-        </form>
-
-        @if (status()) {
-          <p class="subscribe__msg" role="status">{{ t('subscribe.' + status()) }}</p>
-        }
-      </div>
+      @if (status()) {
+        <p class="lh-subscribe__msg" role="status">{{ t('subscribe.' + status()) }}</p>
+      }
     </div>
   </div>
 </section>
 
 <!--==================== SPONSORS ====================-->
-<section class="sponsor section">
-  <div class="sponsor__container container grid" motionStagger [motionStaggerDelay]="0.06">
+<section class="lh-sponsors">
+  <div class="lh-container lh-sponsors__row" motionStagger [motionStaggerDelay]="0.05">
     @for (s of sponsors; track s) {
-      <div class="sponsor__content" motionInteractive="lift">
-        <img [src]="'img/sponsors/' + s + '.svg'" [alt]="s" class="sponsor__img">
+      <div class="lh-sponsors__item" motionInteractive="lift">
+        <img [src]="'img/sponsors/' + s + '.svg'" [alt]="s" class="lh-sponsors__img">
       </div>
     }
   </div>
