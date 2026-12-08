@@ -42,7 +42,7 @@ type PreviewBlock =
       position: fixed;
       inset: 0;
       z-index: 1240;
-      background-color: rgba(15, 23, 42, 0.56);
+      background-color: rgba(11, 25, 29, 0.58);
     }
 
     .ui-tx {

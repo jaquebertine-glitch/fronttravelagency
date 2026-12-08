@@ -19,55 +19,57 @@
   --adm-space-10: 40px;
   --adm-space-12: 48px;
 
-  /* Rayons géométriques nets (Flat sans arrondi) */
+  /* Rayons géométriques nets (Éditorial architectural sans arrondi) */
   --adm-radius-sm: 0;
   --adm-radius-md: 0;
   --adm-radius-lg: 0;
   --adm-radius-full: 0;
 
-  /* Accent unique (Teal franc - identité Lotus Holidays) */
-  --adm-accent: #0f766e;
-  --adm-accent-hover: #0d5d57;
-  --adm-accent-soft: #e6f4f1;
-  --adm-accent-border: #99d5cc;
-  --adm-accent-text: #0f766e;
+  /* Palette Lagon & Sable Doré (unifiée avec le site public) */
+  --adm-accent: #14535e;
+  --adm-accent-hover: #0d3b44;
+  --adm-accent-soft: rgba(20, 83, 94, 0.08);
+  --adm-accent-border: rgba(20, 83, 94, 0.28);
+  --adm-accent-text: #14535e;
   --adm-accent-fg: #ffffff;
+  --adm-gold: #c99754;
+  --adm-gold-ink: #0b1b1e;
 
-  /* Surfaces & Neutres plats (Thème Clair) */
-  --adm-bg: #f3f5f7;
+  /* Surfaces & Neutres éditoriaux (Thème Clair) */
+  --adm-bg: #fafcfc;
   --adm-surface: #ffffff;
-  --adm-surface-subtle: #edf1f5;
-  --adm-surface-hover: #e5ebf1;
-  --adm-border: #dde3ea;
-  --adm-border-strong: #c2ccd6;
+  --adm-surface-subtle: #f1f6f7;
+  --adm-surface-hover: #e6eff1;
+  --adm-border: rgba(14, 55, 63, 0.12);
+  --adm-border-strong: rgba(14, 55, 63, 0.24);
 
-  /* Sidebar plate */
-  --adm-sidebar-bg: #111827;
-  --adm-sidebar-border: #1f2937;
-  --adm-sidebar-text: #d1d5db;
-  --adm-sidebar-text-muted: #9ca3af;
-  --adm-sidebar-hover: #1f2937;
-  --adm-sidebar-active-bg: #0f766e;
-  --adm-sidebar-active-fg: #ffffff;
+  /* Sidebar Lagon Profond */
+  --adm-sidebar-bg: #0b191d;
+  --adm-sidebar-border: rgba(255, 255, 255, 0.09);
+  --adm-sidebar-text: rgba(240, 246, 247, 0.78);
+  --adm-sidebar-text-muted: rgba(240, 246, 247, 0.52);
+  --adm-sidebar-hover: rgba(255, 255, 255, 0.06);
+  --adm-sidebar-active-bg: #c99754;
+  --adm-sidebar-active-fg: #0b1b1e;
 
   /* Texte (contraste WCAG AA) */
-  --adm-text: #0f172a;
-  --adm-text-muted: #475569;
-  --adm-text-subtle: #64748b;
+  --adm-text: #0f2f36;
+  --adm-text-muted: #4b656b;
+  --adm-text-subtle: #6b8287;
 
-  /* États plats */
+  /* États */
   --adm-success: #15803d;
-  --adm-success-bg: #dcfce7;
-  --adm-success-border: #bbf7d0;
-  --adm-warning: #b45309;
-  --adm-warning-bg: #fef3c7;
-  --adm-warning-border: #fde68a;
-  --adm-danger: #b91c1c;
-  --adm-danger-bg: #fee2e2;
-  --adm-danger-border: #fecaca;
-  --adm-info: #0369a1;
-  --adm-info-bg: #e0f2fe;
-  --adm-info-border: #bae6fd;
+  --adm-success-bg: #e7f6ec;
+  --adm-success-border: #b8e3c7;
+  --adm-warning: #a16207;
+  --adm-warning-bg: #fcf4df;
+  --adm-warning-border: #eed79c;
+  --adm-danger: #b83a2d;
+  --adm-danger-bg: #fcebe9;
+  --adm-danger-border: #f3c2bd;
+  --adm-info: #14535e;
+  --adm-info-bg: rgba(20, 83, 94, 0.09);
+  --adm-info-border: rgba(20, 83, 94, 0.24);
 
   /* Flat design : aucune ombre portée */
   --adm-shadow-xs: none;
@@ -88,44 +90,46 @@
 }
 
 .adm-theme[data-adm-theme='dark'] {
-  --adm-accent: #14b8a6;
-  --adm-accent-hover: #2dd4bf;
-  --adm-accent-soft: #102a27;
-  --adm-accent-border: #1d4d47;
-  --adm-accent-text: #2dd4bf;
-  --adm-accent-fg: #042f2e;
+  --adm-accent: #2298a7;
+  --adm-accent-hover: #2bb0c1;
+  --adm-accent-soft: rgba(34, 152, 167, 0.14);
+  --adm-accent-border: rgba(34, 152, 167, 0.36);
+  --adm-accent-text: #4dd0e1;
+  --adm-accent-fg: #06171a;
+  --adm-gold: #d9aa66;
+  --adm-gold-ink: #0b1b1e;
 
-  --adm-bg: #0c0e12;
-  --adm-surface: #14171e;
-  --adm-surface-subtle: #1c2029;
-  --adm-surface-hover: #242936;
-  --adm-border: #262c38;
-  --adm-border-strong: #394254;
+  --adm-bg: #0b191d;
+  --adm-surface: #12262c;
+  --adm-surface-subtle: #162f37;
+  --adm-surface-hover: #1c3a43;
+  --adm-border: rgba(255, 255, 255, 0.11);
+  --adm-border-strong: rgba(255, 255, 255, 0.22);
 
-  --adm-sidebar-bg: #0f1218;
-  --adm-sidebar-border: #262c38;
-  --adm-sidebar-text: #d1d5db;
-  --adm-sidebar-text-muted: #9ca3af;
-  --adm-sidebar-hover: #1c2029;
-  --adm-sidebar-active-bg: #14b8a6;
-  --adm-sidebar-active-fg: #042f2e;
+  --adm-sidebar-bg: #081316;
+  --adm-sidebar-border: rgba(255, 255, 255, 0.08);
+  --adm-sidebar-text: rgba(240, 246, 247, 0.8);
+  --adm-sidebar-text-muted: rgba(240, 246, 247, 0.5);
+  --adm-sidebar-hover: rgba(255, 255, 255, 0.06);
+  --adm-sidebar-active-bg: #d9aa66;
+  --adm-sidebar-active-fg: #0b1b1e;
 
-  --adm-text: #f3f4f6;
-  --adm-text-muted: #9ca3af;
-  --adm-text-subtle: #6b7280;
+  --adm-text: #f0f6f7;
+  --adm-text-muted: #9eb5ba;
+  --adm-text-subtle: #789399;
 
   --adm-success: #4ade80;
-  --adm-success-bg: #132a1c;
-  --adm-success-border: #1e462d;
+  --adm-success-bg: rgba(74, 222, 128, 0.12);
+  --adm-success-border: rgba(74, 222, 128, 0.28);
   --adm-warning: #fbbf24;
-  --adm-warning-bg: #2c210e;
-  --adm-warning-border: #4b3816;
-  --adm-danger: #f87171;
-  --adm-danger-bg: #2e1518;
-  --adm-danger-border: #522328;
-  --adm-info: #38bdf8;
-  --adm-info-bg: #102433;
-  --adm-info-border: #1b3f59;
+  --adm-warning-bg: rgba(251, 191, 36, 0.12);
+  --adm-warning-border: rgba(251, 191, 36, 0.28);
+  --adm-danger: #f28b82;
+  --adm-danger-bg: rgba(242, 139, 130, 0.12);
+  --adm-danger-border: rgba(242, 139, 130, 0.3);
+  --adm-info: #4dd0e1;
+  --adm-info-bg: rgba(34, 152, 167, 0.14);
+  --adm-info-border: rgba(34, 152, 167, 0.32);
 
   --adm-shadow-xs: none;
   --adm-shadow-sm: none;
@@ -153,7 +157,7 @@
   font-optical-sizing: auto;
   color: var(--adm-text);
   font-weight: 600;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.02em;
   margin: 0;
 }
 
@@ -185,7 +189,7 @@
 .adm-page-head {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-end;
   justify-content: space-between;
   gap: var(--adm-space-4);
   padding-bottom: var(--adm-space-5);
@@ -194,10 +198,10 @@
 }
 
 .adm-page-title {
-  font-size: 22px;
-  line-height: 1.25;
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  font-size: clamp(22px, 2.2vw, 28px);
+  line-height: 1.18;
+  font-weight: 600;
+  letter-spacing: -0.025em;
   text-wrap: balance;
 }
 
@@ -243,7 +247,8 @@
   font-size: 13px;
   font-weight: 500;
   white-space: nowrap;
-  transition: background-color 0.15s ease, color 0.15s ease;
+  flex-shrink: 0;
+  transition: background-color 0.15s cubic-bezier(0.16, 1, 0.3, 1), color 0.15s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .adm-segment:hover:not(:disabled) {
@@ -276,7 +281,7 @@
   color: var(--adm-text);
   border: 1px solid var(--adm-border);
   border-radius: var(--adm-radius-sm);
-  padding: 8px 12px;
+  padding: 9px 12px;
   font-size: 14px;
   line-height: 1.45;
   transition: border-color 0.15s ease, background-color 0.15s ease;
@@ -352,7 +357,7 @@
   flex-shrink: 0;
 }
 
-/*=============== TABLEAUX PLATS ===============*/
+/*=============== TABLEAUX ÉDITORIAUX ===============*/
 .adm-table-wrap {
   width: 100%;
   overflow-x: auto;
@@ -367,8 +372,10 @@
 .adm-table thead th {
   text-align: left;
   padding: 11px 16px;
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   color: var(--adm-text-muted);
   background-color: var(--adm-surface-subtle);
   border-bottom: 1px solid var(--adm-border);
@@ -411,6 +418,8 @@
   color: inherit;
   font-size: inherit;
   font-weight: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
   white-space: nowrap;
 }
 
@@ -563,8 +572,8 @@
 
   .adm-drawer {
     position: sticky;
-    top: 80px;
-    max-height: calc(100vh - 104px);
+    top: 84px;
+    max-height: calc(100vh - 108px);
     overflow-y: auto;
   }
 }
@@ -645,5 +654,16 @@
   display: block;
   border-radius: 0;
   flex-shrink: 0;
+}
+
+.adm-inline-sep {
+  margin-inline: 6px;
+  color: var(--adm-text-subtle);
+}
+
+.adm-inline-tag {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--adm-accent-text);
 }
 

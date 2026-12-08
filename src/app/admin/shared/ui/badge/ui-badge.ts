@@ -14,11 +14,13 @@ export type UiBadgeTone = 'neutral' | 'accent' | 'success' | 'warning' | 'danger
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 2px 8px;
+      padding: 3px 8px;
       border-radius: var(--adm-radius-sm);
-      font-size: 12px;
-      font-weight: 500;
-      line-height: 1.35;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      line-height: 1.3;
       white-space: nowrap;
       border: 1px solid transparent;
     }

@@ -28,15 +28,15 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 
     .ui-skel-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-      gap: 16px;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1px;
+      background-color: var(--adm-border);
+      border: 1px solid var(--adm-border);
     }
 
     .ui-skel-kpi {
       background-color: var(--adm-surface);
-      border: 1px solid var(--adm-border);
-      border-radius: var(--adm-radius-lg);
-      padding: 20px;
+      padding: 22px 24px;
       display: flex;
       flex-direction: column;
       gap: 12px;

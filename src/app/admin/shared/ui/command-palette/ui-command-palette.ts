@@ -21,7 +21,7 @@ interface PaletteAction {
       position: fixed;
       inset: 0;
       z-index: 1250;
-      background-color: rgba(15, 23, 42, 0.56);
+      background-color: rgba(11, 25, 29, 0.58);
       display: flex;
       align-items: flex-start;
       justify-content: center;

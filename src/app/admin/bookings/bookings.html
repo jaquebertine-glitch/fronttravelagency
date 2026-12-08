@@ -136,7 +136,8 @@
                   <td>
                     <span>{{ b.activity.name }}</span>
                     @if (b.formula === 'private') {
-                      <ui-badge tone="accent" [dot]="false">{{ t('adm.common.private') }}</ui-badge>
+                      <span class="adm-inline-sep" aria-hidden="true">·</span>
+                      <span class="adm-inline-tag">{{ t('adm.common.private') }}</span>
                     }
                   </td>
                   <td>

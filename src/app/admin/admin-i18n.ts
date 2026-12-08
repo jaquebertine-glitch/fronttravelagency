@@ -138,6 +138,9 @@ export const ADMIN_STRINGS: Record<string, [string, string]> = {
   'adm.cmd.searchMessages': ['Rechercher « {q} » dans les messages', 'Search "{q}" in messages'],
 
   // Login
+  'adm.login.kicker': ['Île Maurice · Console d’administration', 'Mauritius · Administration Console'],
+  'adm.login.heroTitle': ['Pilotez vos circuits, excursions et réservations.', 'Manage your tours, excursions and guest bookings.'],
+  'adm.login.heroDesc': ['Espace dédié à l’équipe Lotus Holidays pour suivre les demandes clients et mettre à jour le catalogue en temps réel.', 'Dedicated Lotus Holidays workspace to review guest inquiries and keep the catalog updated in real time.'],
   'adm.login.subtitle': ['Connexion au back-office', 'Back-office sign in'],
   'adm.login.emailLabel': ['Adresse e-mail', 'Email address'],
   'adm.login.passwordLabel': ['Mot de passe', 'Password'],
