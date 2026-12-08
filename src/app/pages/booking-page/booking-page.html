@@ -82,7 +82,31 @@
               }
 
               @if (choosing()) {
-                <input type="search" class="booking__field bk__search" [placeholder]="t('bk.search')" [attr.aria-label]="t('bk.search')" [value]="query()" (input)="onQuery($event)">
+                <div class="search-bar bk__search-bar">
+                  <i class="ri-search-2-line search-bar__icon" aria-hidden="true"></i>
+                  <input
+                    type="search"
+                    class="search-bar__input"
+                    [placeholder]="t('bk.search')"
+                    [attr.aria-label]="t('bk.search')"
+                    [value]="query()"
+                    (input)="onQuery($event)"
+                  >
+                  @if (query()) {
+                    <div class="search-bar__actions">
+                      <span class="search-bar__count" [attr.aria-label]="visibleItems().length + ' résultats'">{{ visibleItems().length }}</span>
+                      <button
+                        type="button"
+                        class="search-bar__clear"
+                        [attr.aria-label]="t('aria.clearSearch')"
+                        (click)="query.set('')"
+                      >
+                        <i class="ri-close-line"></i>
+                      </button>
+                    </div>
+                  }
+                </div>
+
                 <div class="tours__chips">
                   @for (c of chips(); track c.slug) {
                     <button type="button" class="tours__chip" motionInteractive="button" [class.active-chip]="filter() === c.slug" (click)="filter.set(c.slug)">{{ c.label ? l(c.label) : t(c.key) }}</button>
@@ -108,7 +132,11 @@
                       </span>
                     </button>
                   } @empty {
-                    <p class="bk__sum-empty">{{ t('exc.empty') }}</p>
+                    <div class="tours__empty">
+                      <i class="ri-search-line tours__empty-icon" aria-hidden="true"></i>
+                      <p class="tours__empty-text">{{ t('search.noResult') }}</p>
+                      <button type="button" class="button button--light bk__ghost" (click)="query.set(''); filter.set('all')">{{ t('search.reset') }}</button>
+                    </div>
                   }
                 </div>
               }

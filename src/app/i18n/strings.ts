@@ -109,6 +109,11 @@ export const STRINGS: Record<string, [string, string]> = {
   'cta.t2': ['sur mesure ?', 'tour?'],
   'cta.desc': ['Dites-nous ce que vous aimez, nous construirons votre séjour.', 'Tell us what you like and we will build your trip.'],
   'cta.button': ['Contactez-nous', 'Contact us'],
+  'tours.searchCircuit': ['Rechercher un circuit (ex. Sud-Ouest, 3 jours…)', 'Search a tour (e.g. South-West, 3 days…)'],
+  'tours.searchExcursion': ['Rechercher une excursion (ex. Dauphins, Catamaran…)', 'Search an excursion (e.g. Dolphins, Catamaran…)'],
+  'search.noResult': ['Aucune activité trouvée pour cette recherche.', 'No activity found matching your search.'],
+  'search.reset': ['Réinitialiser la recherche', 'Reset search'],
+  'aria.clearSearch': ['Effacer la recherche', 'Clear search'],
 
 
   // page de réservation

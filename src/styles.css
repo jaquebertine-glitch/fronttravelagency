@@ -846,3 +846,182 @@ body.dark-theme .bk__alert { background-color: hsl(0, 30%, 20%); color: hsl(0, 8
   .motion-scroll-bar { display: none; }
 }
 
+
+/*=============== CHAMP DE RECHERCHE D'ACTIVITÉS ===============*/
+.search-bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  background-color: var(--body-color);
+  border: 1.5px solid var(--scroll-bar-color);
+  border-radius: 9999px;
+  box-shadow: 0 2px 8px -2px rgba(0, 0, 0, 0.04);
+  transition: border-color .25s ease, box-shadow .25s ease, background-color .25s ease;
+}
+
+body.dark-theme .search-bar {
+  background-color: var(--input-color);
+  border-color: hsl(var(--hue-color), 20%, 25%);
+  box-shadow: 0 2px 8px -2px rgba(0, 0, 0, 0.25);
+}
+
+.search-bar:hover {
+  border-color: var(--scroll-thumb-color);
+}
+
+body.dark-theme .search-bar:hover {
+  border-color: hsl(var(--hue-color), 20%, 35%);
+}
+
+.search-bar:focus-within {
+  border-color: var(--first-color);
+  box-shadow: 0 0 0 4px hsla(var(--hue-color), 64%, 22%, 0.12), 0 4px 14px -2px rgba(0, 0, 0, 0.08);
+}
+
+body.dark-theme .search-bar:focus-within {
+  border-color: hsl(var(--hue-color), 64%, 55%);
+  box-shadow: 0 0 0 4px hsla(var(--hue-color), 64%, 40%, 0.25), 0 4px 14px -2px rgba(0, 0, 0, 0.4);
+}
+
+.search-bar__icon {
+  position: absolute;
+  left: 1.15rem;
+  font-size: 1.25rem;
+  color: var(--text-color-light);
+  pointer-events: none;
+  transition: color .2s ease;
+}
+
+.search-bar:focus-within .search-bar__icon {
+  color: var(--first-color);
+}
+
+body.dark-theme .search-bar:focus-within .search-bar__icon {
+  color: hsl(var(--hue-color), 64%, 55%);
+}
+
+.search-bar__input {
+  width: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  padding: 0.95rem 4.5rem 0.95rem 3.25rem;
+  font-family: var(--body-font);
+  font-size: var(--normal-font-size);
+  color: var(--title-color);
+  font-weight: 400;
+}
+
+.search-bar__input::placeholder {
+  color: var(--text-color-light);
+  font-size: var(--small-font-size);
+  opacity: 0.85;
+}
+
+.search-bar__input::-webkit-search-cancel-button,
+.search-bar__input::-webkit-search-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+  display: none;
+}
+
+.search-bar__actions {
+  position: absolute;
+  right: 0.75rem;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.search-bar__count {
+  font-size: var(--smaller-font-size);
+  font-weight: var(--font-semi-bold);
+  color: var(--first-color);
+  background-color: var(--input-color);
+  border: 1px solid var(--scroll-bar-color);
+  padding: 0.15rem 0.55rem;
+  border-radius: 9999px;
+  line-height: 1.2;
+}
+
+body.dark-theme .search-bar__count {
+  color: var(--white-color);
+  background-color: hsl(var(--hue-color), 29%, 22%);
+  border-color: hsl(var(--hue-color), 20%, 32%);
+}
+
+.search-bar__clear {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.85rem;
+  height: 1.85rem;
+  border-radius: 50%;
+  background-color: var(--input-color);
+  color: var(--text-color);
+  border: none;
+  cursor: pointer;
+  font-size: 1.05rem;
+  transition: background-color .2s ease, color .2s ease, transform .15s ease;
+}
+
+body.dark-theme .search-bar__clear {
+  background-color: hsl(var(--hue-color), 29%, 22%);
+  color: var(--text-color);
+}
+
+.search-bar__clear:hover {
+  background-color: var(--first-color);
+  color: var(--white-color);
+  transform: scale(1.08);
+}
+
+body.dark-theme .search-bar__clear:hover {
+  background-color: hsl(var(--hue-color), 64%, 55%);
+  color: var(--white-color);
+}
+
+.search-bar__clear:active {
+  transform: scale(0.95);
+}
+
+/* Positionnement sur la page circuits/excursions */
+.tours__toolbar {
+  margin-bottom: 2.25rem;
+}
+
+.tours__search-bar {
+  max-width: 520px;
+}
+
+.bk__search-bar {
+  margin-bottom: 1.25rem;
+}
+
+/* État vide stylisé */
+.tours__empty {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 3.5rem 1.5rem;
+  background-color: var(--input-color);
+  border-radius: 0.5rem;
+  margin-top: 1rem;
+}
+
+.tours__empty-icon {
+  font-size: 2.5rem;
+  color: var(--first-color);
+  display: block;
+  margin-bottom: var(--mb-0-75);
+}
+
+body.dark-theme .tours__empty-icon {
+  color: hsl(var(--hue-color), 64%, 55%);
+}
+
+.tours__empty-text {
+  font-size: var(--normal-font-size);
+  color: var(--text-color);
+  margin-bottom: var(--mb-1-5);
+}
