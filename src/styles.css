@@ -327,15 +327,28 @@ body.dark-theme .lh-header.is-scrolled {
 }
 
 .lh-header__lang-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
   min-width: 2.2rem;
   height: 2.15rem;
-  padding: 0 0.45rem;
+  padding: 0 0.55rem;
   background: transparent;
   color: rgba(255, 255, 255, 0.76);
   font-size: 0.72rem;
   font-weight: 600;
   letter-spacing: 0.08em;
   transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+.lh-header__lang-flag {
+  width: 1rem;
+  height: 0.7rem;
+  object-fit: cover;
+  display: block;
+  flex-shrink: 0;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.18);
 }
 
 .lh-header__lang-btn:hover {
@@ -5091,4 +5104,5 @@ body.dark-theme .lh-alert-err {
     border-bottom: none;
   }
 }
+
 

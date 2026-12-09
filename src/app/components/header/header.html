@@ -57,7 +57,8 @@
               [attr.aria-pressed]="i18n.lang() === lg.code"
               (click)="i18n.setLang(lg.code)"
             >
-              {{ lg.code.toUpperCase() }}
+              <img [src]="lg.flag" alt="" class="lh-header__lang-flag" aria-hidden="true" data-fallback="skip">
+              <span>{{ lg.code.toUpperCase() }}</span>
             </button>
           }
         </div>
@@ -85,7 +86,8 @@
             [attr.aria-pressed]="i18n.lang() === lg.code"
             (click)="i18n.setLang(lg.code)"
           >
-            {{ lg.code.toUpperCase() }}
+            <img [src]="lg.flag" alt="" class="lh-header__lang-flag" aria-hidden="true" data-fallback="skip">
+            <span>{{ lg.code.toUpperCase() }}</span>
           </button>
         }
       </div>
