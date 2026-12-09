@@ -2,10 +2,10 @@ import { Component, computed, inject, input, linkedSignal, signal } from '@angul
 import { RouterLink } from '@angular/router';
 import { Circuit, Excursion, Fact, inCategory } from '../../data/tours.data';
 import { I18n, LText } from '../../i18n/i18n.service';
+import { MOTION_DIRECTIVES } from '../../motion/motion.directives';
 import { ApiService, toApiError } from '../../services/api.service';
 import { BookingPayload, BookingResponse } from '../../services/api.types';
 import { CatalogService } from '../../services/catalog.service';
-import { MOTION_DIRECTIVES } from '../../motion/motion.directives';
 
 interface BookItem {
   slug: string;
@@ -39,36 +39,36 @@ interface Details {
 /** Excursions et circuits du catalogue (API ou données statiques) sous une même forme. */
 function buildItems(excursions: Excursion[], circuits: Circuit[]): BookItem[] {
   return [
-  ...excursions.map((e): BookItem => ({
-    slug: e.slug,
-    kind: 'excursion',
-    name: e.name,
-    description: e.description,
-    image: e.image,
-    place: e.place,
-    badge: { key: 'dur.' + e.duration },
-    facts: e.facts,
-    highlights: e.highlights,
-    notes: e.notes,
-    exc: e,
-    price: e.price,
-    privatePrice: e.private,
-    slots: e.slots ?? (e.duration === 'full' ? ['08:30'] : ['09:00', '14:00']),
-  })),
-  ...circuits.map((c): BookItem => ({
-    slug: c.slug,
-    kind: 'circuit',
-    name: c.name,
-    description: c.description,
-    image: c.image,
-    place: { fr: c.route.map((r) => r.fr).join(' → '), en: c.route.map((r) => r.en).join(' → ') },
-    badge: { key: 'circuit.days', n: c.days },
-    facts: c.facts,
-    highlights: c.highlights,
-    notes: c.notes,
-    price: c.price,
-    slots: [],
-  })),
+    ...excursions.map((e): BookItem => ({
+      slug: e.slug,
+      kind: 'excursion',
+      name: e.name,
+      description: e.description,
+      image: e.image,
+      place: e.place,
+      badge: { key: 'dur.' + e.duration },
+      facts: e.facts,
+      highlights: e.highlights,
+      notes: e.notes,
+      exc: e,
+      price: e.price,
+      privatePrice: e.private,
+      slots: e.slots ?? (e.duration === 'full' ? ['08:30'] : ['09:00', '14:00']),
+    })),
+    ...circuits.map((c): BookItem => ({
+      slug: c.slug,
+      kind: 'circuit',
+      name: c.name,
+      description: c.description,
+      image: c.image,
+      place: { fr: c.route.map((r) => r.fr).join(' → '), en: c.route.map((r) => r.en).join(' → ') },
+      badge: { key: 'circuit.days', n: c.days },
+      facts: c.facts,
+      highlights: c.highlights,
+      notes: c.notes,
+      price: c.price,
+      slots: [],
+    })),
   ];
 }
 
@@ -112,11 +112,11 @@ export class BookingPage {
     return list;
   });
   protected readonly today = new Date().toISOString().slice(0, 10);
-  protected readonly guestOptions = Array.from({ length: 12 }, (_, i) => i + 1);
 
   protected readonly step = signal<1 | 2 | 3>(1);
   protected readonly done = signal(false);
   protected readonly reference = signal('');
+  protected readonly copiedRef = signal(false);
   protected readonly result = signal<BookingResponse | null>(null);
   protected readonly submitting = signal(false);
   /** '' | 'network' | 'server' | 'validation' */
@@ -139,6 +139,20 @@ export class BookingPage {
   protected readonly item = computed(() => this.items().find((i) => i.slug === this.itemSlug()));
   protected readonly hasPrivate = computed(() => this.item()?.privatePrice !== undefined);
   protected readonly usePrivate = computed(() => this.isPrivate() && this.hasPrivate());
+
+  /** Date formatée selon la langue active */
+  protected readonly formattedDate = computed(() => {
+    const raw = this.dateValue();
+    if (!raw) return '';
+    const parsed = new Date(`${raw}T12:00:00`);
+    if (Number.isNaN(parsed.getTime())) return raw;
+    return new Intl.DateTimeFormat(this.i18n.lang() === 'fr' ? 'fr-FR' : 'en-GB', {
+      weekday: 'short',
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+    }).format(parsed);
+  });
 
   /** Prix unitaire affiché et total estimé */
   protected readonly unitPrice = computed(() => (this.usePrivate() ? this.item()?.privatePrice : this.item()?.price));
@@ -173,7 +187,6 @@ export class BookingPage {
     this.filter.set('all');
     this.query.set('');
     this.choosing.set(true);
-    // fait apparaître l'activité actuelle dans la liste
     setTimeout(() => document.getElementById('bk-card-' + this.itemSlug())?.scrollIntoView({ block: 'nearest' }));
   }
 
@@ -194,6 +207,40 @@ export class BookingPage {
     this.details.update((d) => ({ ...d, [key]: value }));
   }
 
+  private scrollToWorkspace(): void {
+    const el = document.getElementById('bk-workspace');
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    else window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  protected goToStep(target: 1 | 2 | 3): void {
+    const current = this.step();
+    if (target === current) return;
+    if (target < current) {
+      this.step.set(target);
+      this.scrollToWorkspace();
+      return;
+    }
+    this.tried.update((t) => ({ ...t, 1: true }));
+    const e1 = this.errors1();
+    if (e1.activity || e1.date) {
+      this.step.set(1);
+      return;
+    }
+    if (target === 2) {
+      this.step.set(2);
+      this.scrollToWorkspace();
+      return;
+    }
+    this.tried.update((t) => ({ ...t, 2: true }));
+    if (Object.values(this.errors2()).some(Boolean)) {
+      this.step.set(2);
+      return;
+    }
+    this.step.set(3);
+    this.scrollToWorkspace();
+  }
+
   protected next(): void {
     const from = this.step();
     this.tried.update((t) => ({ ...t, [from]: true }));
@@ -205,12 +252,12 @@ export class BookingPage {
       if (Object.values(this.errors2()).some(Boolean)) return;
       this.step.set(3);
     }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    this.scrollToWorkspace();
   }
 
   protected back(): void {
     this.step.update((s) => (s > 1 ? ((s - 1) as 1 | 2) : s));
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    this.scrollToWorkspace();
   }
 
   protected confirm(): void {
@@ -244,7 +291,7 @@ export class BookingPage {
         this.result.set(booking);
         this.submitting.set(false);
         this.done.set(true);
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        this.scrollToWorkspace();
       },
       error: (error) => {
         const err = toApiError(error);
@@ -252,10 +299,9 @@ export class BookingPage {
 
         if (err.status === 422) {
           this.submitError.set('validation');
-          // Retour à l'étape qui contient le champ refusé
           const step1 = ['activity', 'formula', 'travel_date', 'slot', 'travellers'];
           this.step.set(Object.keys(err.fields).some((f) => step1.includes(f)) ? 1 : 2);
-          window.scrollTo({ top: 0, behavior: 'smooth' });
+          this.scrollToWorkspace();
         } else {
           this.submitError.set(err.network ? 'network' : 'server');
         }
@@ -263,15 +309,26 @@ export class BookingPage {
     });
   }
 
+  protected copyReference(): void {
+    const ref = this.reference();
+    if (!ref || !navigator.clipboard) return;
+    void navigator.clipboard.writeText(ref).then(() => {
+      this.copiedRef.set(true);
+      setTimeout(() => this.copiedRef.set(false), 2000);
+    });
+  }
+
   protected restart(): void {
     this.done.set(false);
     this.step.set(1);
     this.accepted.set(false);
+    this.copiedRef.set(false);
     this.result.set(null);
     this.reference.set('');
     this.submitError.set('');
     this.tried.set({ 1: false, 2: false, 3: false });
     this.details.set({ first: '', last: '', email: '', phone: '', hotel: '', notes: '' });
+    this.scrollToWorkspace();
   }
 
   protected readonly breakdown = computed(() => {

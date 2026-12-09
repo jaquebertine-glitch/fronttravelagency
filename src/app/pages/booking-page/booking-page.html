@@ -1,292 +1,509 @@
-<!--==================== PARALLAX HERO ====================-->
-<section class="lh-page-hero page-hero">
-  <div class="lh-page-hero__bg" aria-hidden="true" [motionParallax]="54" motionParallaxPreset="hero">
-    <img src="assets/images/banner_catamaran_parallax_1796757584596.jpg" alt="" class="lh-page-hero__img" referrerPolicy="no-referrer" fetchpriority="high">
+<!--==================== HERO CONCIERGERIE RÉSERVATION ====================-->
+<section class="lh-bk-hero">
+  <div class="lh-bk-hero__bg" aria-hidden="true" [motionParallax]="46" motionParallaxPreset="hero">
+    <img src="assets/images/banner_catamaran_parallax_1796757584596.jpg" alt="" class="lh-bk-hero__img" referrerPolicy="no-referrer" fetchpriority="high">
   </div>
-  <div class="lh-page-hero__scrim" aria-hidden="true"></div>
+  <div class="lh-bk-hero__scrim" aria-hidden="true"></div>
 
-  <div class="lh-page-hero__inner" [motionParallax]="-16" motionParallaxPreset="hero">
-    <div class="lh-container" motionStagger [motionStaggerDelay]="0.07">
-      <div class="lh-page-hero__crumb">
-        <a routerLink="/">{{ t('nav.home') }}</a>
-        <span aria-hidden="true">/</span>
-        <span>{{ t('bk.crumb') }}</span>
+  <div class="lh-bk-hero__inner" [motionParallax]="-14" motionParallaxPreset="hero">
+    <div class="lh-container lh-bk-hero__grid" motionStagger [motionStaggerDelay]="0.06">
+      <div class="lh-bk-hero__copy">
+        <div class="lh-page-hero__crumb">
+          <a routerLink="/">{{ t('nav.home') }}</a>
+          <span aria-hidden="true">/</span>
+          <span>{{ t('bk.crumb') }}</span>
+        </div>
+        <p class="lh-bk-hero__kicker">{{ t('bk.hero.kicker') }}</p>
+        <h1 class="lh-bk-hero__title">{{ t('bk.title') }}</h1>
+        <p class="lh-bk-hero__desc">{{ t('bk.subtitle') }}</p>
       </div>
-      <h1 class="lh-page-hero__title">{{ t('bk.title') }}</h1>
-      <p class="lh-page-hero__desc">{{ t('bk.subtitle') }}</p>
+
+      <ol class="lh-bk-trust" [attr.aria-label]="t('bk.hero.kicker')">
+        <li class="lh-bk-trust__item">
+          <span class="lh-bk-trust__num">01</span>
+          <div>
+            <strong class="lh-bk-trust__title">{{ t('bk.trust1.title') }}</strong>
+            <span class="lh-bk-trust__sub">{{ t('bk.trust1.sub') }}</span>
+          </div>
+        </li>
+        <li class="lh-bk-trust__item">
+          <span class="lh-bk-trust__num">02</span>
+          <div>
+            <strong class="lh-bk-trust__title">{{ t('bk.trust2.title') }}</strong>
+            <span class="lh-bk-trust__sub">{{ t('bk.trust2.sub') }}</span>
+          </div>
+        </li>
+        <li class="lh-bk-trust__item">
+          <span class="lh-bk-trust__num">03</span>
+          <div>
+            <strong class="lh-bk-trust__title">{{ t('bk.trust3.title') }}</strong>
+            <span class="lh-bk-trust__sub">{{ t('bk.trust3.sub') }}</span>
+          </div>
+        </li>
+      </ol>
     </div>
   </div>
 </section>
 
-<!--==================== BOOKING FLOW ====================-->
-<section class="lh-section lh-booking-page">
+<!--==================== ESPACE RÉSERVATION ====================-->
+<section id="bk-workspace" class="lh-section lh-bk-workspace">
   <div class="lh-container">
     @if (done()) {
-      <!--==================== CONFIRMATION ====================-->
-      <div class="lh-done-card" motionInView="zoom">
-        <span class="lh-done-card__icon" aria-hidden="true"><i class="ri-checkbox-circle-line"></i></span>
-        <h2 class="lh-detail__heading">{{ t('bk.done.title') }}</h2>
-        <p class="lh-done-card__text">{{ t('bk.done.text') }} <strong class="lh-done-card__ref">{{ reference() }}</strong></p>
-        @if (result(); as r) {
-          @if (r.total !== null) {
-            <p class="lh-done-card__total">{{ t('bk.done.total') }} : <strong>{{ priceText(r.total) }}</strong></p>
-          }
+      <!--==================== DOSSIER CONFIRMÉ ====================-->
+      <div class="lh-bk-confirmed" motionInView="zoom">
+        <div class="lh-bk-confirmed__head">
+          <span class="lh-bk-confirmed__icon" aria-hidden="true"><i class="ri-checkbox-circle-line"></i></span>
+          <div>
+            <p class="lh-kicker">{{ t('bk.hero.kicker') }}</p>
+            <h2 class="lh-detail__heading">{{ t('bk.done.title') }}</h2>
+          </div>
+        </div>
+
+        <p class="lh-bk-confirmed__lead">{{ t('bk.done.text') }}</p>
+
+        <div class="lh-bk-refbar">
+          <span class="lh-bk-refbar__code">{{ reference() }}</span>
+          <button type="button" class="lh-btn lh-btn--outline lh-btn--sm" (click)="copyReference()">
+            <i [class]="copiedRef() ? 'ri-check-line' : 'ri-file-copy-line'" aria-hidden="true"></i>
+            <span>{{ copiedRef() ? t('bk.done.copied') : t('bk.done.copy') }}</span>
+          </button>
+        </div>
+
+        @if (item(); as it) {
+          <div class="lh-bk-confirmed__dossier">
+            <div class="lh-bk-confirmed__item">
+              <img [src]="it.image" [alt]="l(it.name)" class="lh-bk-confirmed__thumb" referrerPolicy="no-referrer">
+              <div>
+                <p class="lh-card-meta">
+                  <span>{{ t(it.badge.key, { n: it.badge.n ?? 0 }) }}</span>
+                  @if (hasPrivate()) {
+                    <span aria-hidden="true">·</span>
+                    <span>{{ usePrivate() ? t('book.private') : t('book.shared') }}</span>
+                  }
+                </p>
+                <h3 class="lh-bk-confirmed__name">{{ l(it.name) }}</h3>
+                <p class="lh-bk-confirmed__place">{{ l(it.place) }}</p>
+              </div>
+            </div>
+
+            <dl class="lh-bk-dl">
+              <div class="lh-bk-dl__row">
+                <dt>{{ t('bk.date') }}</dt>
+                <dd>{{ formattedDate() || dateValue() }}</dd>
+              </div>
+              @if (slotValue()) {
+                <div class="lh-bk-dl__row">
+                  <dt>{{ t('bk.time') }}</dt>
+                  <dd>{{ slotValue() }}</dd>
+                </div>
+              }
+              <div class="lh-bk-dl__row">
+                <dt>{{ t('bk.travellers') }}</dt>
+                <dd>{{ t('bk.travellersCount', { n: travellers() }) }}</dd>
+              </div>
+              <div class="lh-bk-dl__row">
+                <dt>{{ t('bk.mail.pickup') }}</dt>
+                <dd>{{ details().hotel }}</dd>
+              </div>
+              @if ((result()?.total ?? total()) !== undefined && (result()?.total ?? total()) !== null) {
+                <div class="lh-bk-dl__row lh-bk-dl__row--total">
+                  <dt>{{ t('bk.done.total') }}</dt>
+                  <dd>{{ priceText(result()?.total ?? total()) }}</dd>
+                </div>
+              }
+            </dl>
+          </div>
         }
-        <div class="lh-done-card__actions">
-          <button type="button" class="lh-btn lh-btn--dark" (click)="restart()">{{ t('bk.done.new') }}</button>
+
+        <div class="lh-bk-confirmed__actions">
+          <button type="button" class="lh-btn lh-btn--dark" motionInteractive="button" (click)="restart()">
+            {{ t('bk.done.new') }}
+          </button>
+          <a [href]="mailto()" class="lh-btn lh-btn--outline">
+            <i class="ri-mail-send-line" aria-hidden="true"></i>
+            <span>{{ t('bk.done.send') }}</span>
+          </a>
+          <a routerLink="/excursions" class="lh-inline-link">{{ t('bk.done.explore') }}</a>
         </div>
       </div>
     } @else {
-      <ol class="lh-steps">
+      <!--==================== BARRE DE PROGRESSION ====================-->
+      <nav class="lh-bk-rail" [attr.aria-label]="t('bk.title')">
         @for (n of [1, 2, 3]; track n) {
-          <li class="lh-step" [class.is-active]="step() === n" [class.is-past]="step() > n">
-            <span class="lh-step__num">0{{ n }}</span>
-            <span class="lh-step__label">{{ t('bk.step' + n) }}</span>
-          </li>
+          <button
+            type="button"
+            class="lh-bk-rail__step"
+            [class.is-active]="step() === n"
+            [class.is-past]="step() > n"
+            [attr.aria-current]="step() === n ? 'step' : null"
+            (click)="goToStep(n === 1 ? 1 : n === 2 ? 2 : 3)"
+          >
+            <span class="lh-bk-rail__num">
+              @if (step() > n) {
+                <i class="ri-check-line" aria-hidden="true"></i>
+              } @else {
+                0{{ n }}
+              }
+            </span>
+            <span class="lh-bk-rail__label">{{ t('bk.step' + n) }}</span>
+          </button>
         }
-      </ol>
+      </nav>
 
-      <div class="lh-detail__layout">
-        <div class="lh-bk-main">
+      <!--==================== GRILLE PRINCIPALE ====================-->
+      <div class="lh-bk-grid">
+        <div class="lh-bk-desk">
           @switch (step()) {
             @case (1) {
-              <!--==================== ETAPE 1 ====================-->
-              <span class="lh-field-label">{{ t('bk.activity') }}</span>
+              <!--==================== ÉTAPE 1 : EXPÉRIENCE & CRÉNEAU ====================-->
+              <header class="lh-bk-stage__head">
+                <h2 class="lh-bk-stage__title">{{ t('bk.activity') }}</h2>
+                <p class="lh-bk-stage__sub">{{ t('bk.stage1.sub') }}</p>
+              </header>
 
               @if (item(); as it) {
                 @if (!choosing()) {
-                  <article class="lh-chosen">
-                    <div class="lh-chosen__head">
-                      <div class="lh-chosen__media">
-                        <img [src]="it.image" [alt]="l(it.name)" class="lh-chosen__img" referrerPolicy="no-referrer">
+                  <article class="lh-bk-spotlight">
+                    <div class="lh-bk-spotlight__top">
+                      <div class="lh-bk-spotlight__media">
+                        <img [src]="it.image" [alt]="l(it.name)" class="lh-bk-spotlight__img" referrerPolicy="no-referrer">
                       </div>
-                      <div class="lh-chosen__body">
+                      <div class="lh-bk-spotlight__body">
                         <div class="lh-card-meta">
                           <span>{{ t('bk.chosen') }}</span>
                           <span aria-hidden="true">·</span>
                           <span>{{ t(it.badge.key, { n: it.badge.n ?? 0 }) }}</span>
                           @if (it.privatePrice !== undefined) {
                             <span aria-hidden="true">·</span>
-                            <span>{{ t('book.private') }}</span>
+                            <span>{{ t('tours.privateAvail') }}</span>
                           }
                         </div>
-                        <h2 class="lh-chosen__title">{{ l(it.name) }}</h2>
-                        <p class="lh-chosen__place">{{ l(it.place) }}</p>
-                        <div class="lh-chosen__price">
-                          @if (it.price !== undefined) { <span class="lh-price-block__prefix">{{ t('price.from') }}</span> }
-                          <span class="lh-price-block__val">{{ priceText(it.price) }}</span>
+                        <h3 class="lh-bk-spotlight__title">{{ l(it.name) }}</h3>
+                        <p class="lh-bk-spotlight__place">{{ l(it.place) }}</p>
+                        <p class="lh-bk-spotlight__desc">{{ l(it.description) }}</p>
+
+                        <div class="lh-bk-spotlight__foot">
+                          <div class="lh-price-block">
+                            @if (it.price !== undefined) { <span class="lh-price-block__prefix">{{ t('price.from') }}</span> }
+                            <span class="lh-price-block__val">{{ priceText(it.price) }}</span>
+                          </div>
+                          <div class="lh-bk-spotlight__links">
+                            <button type="button" class="lh-btn lh-btn--outline lh-btn--sm" (click)="changeItem()">
+                              {{ t('bk.change') }}
+                            </button>
+                            <a [routerLink]="[it.kind === 'circuit' ? '/circuits' : '/excursions', it.slug]" class="lh-inline-link">
+                              {{ t('bk.view') }}
+                            </a>
+                          </div>
                         </div>
                       </div>
                     </div>
 
-                    <div class="lh-chosen__detail">
-                      <p class="lh-chosen__desc">{{ l(it.description) }}</p>
-                      @if (it.facts.length) {
-                        <div class="lh-facts-grid lh-facts-grid--compact">
-                          @for (f of it.facts.slice(0, 4); track $index) {
-                            <div class="lh-fact">
-                              <span class="lh-fact__label">{{ l(f.label) }}</span>
-                              <span class="lh-fact__value">{{ l(f.value) }}</span>
-                            </div>
-                          }
-                        </div>
-                      }
-                      @if (it.highlights.length) {
-                        <ul class="lh-checklist lh-checklist--compact">
-                          @for (h of it.highlights.slice(0, 3); track $index) {
-                            <li class="lh-checklist__item">
-                              <i class="ri-check-line" aria-hidden="true"></i>
-                              <span>{{ l(h) }}</span>
-                            </li>
-                          }
-                        </ul>
-                      }
-                      @if (it.notes.length) {
-                        <p class="lh-chosen__note"><i class="ri-information-line" aria-hidden="true"></i> {{ l(it.notes[0]) }}</p>
-                      }
-                      <div class="lh-chosen__actions">
-                        <button type="button" class="lh-btn lh-btn--outline lh-btn--sm" (click)="changeItem()">{{ t('bk.change') }}</button>
-                        <a [routerLink]="[it.kind === 'circuit' ? '/circuits' : '/excursions', it.slug]" class="lh-inline-link">{{ t('bk.view') }}</a>
+                    @if (it.facts.length || it.highlights.length || it.notes.length) {
+                      <div class="lh-bk-spotlight__extras">
+                        @if (it.facts.length) {
+                          <div class="lh-facts-grid">
+                            @for (f of it.facts.slice(0, 3); track $index) {
+                              <div class="lh-fact">
+                                <span class="lh-fact__label">{{ l(f.label) }}</span>
+                                <span class="lh-fact__value">{{ l(f.value) }}</span>
+                              </div>
+                            }
+                          </div>
+                        }
+                        @if (it.highlights.length) {
+                          <ul class="lh-checklist lh-checklist--compact">
+                            @for (h of it.highlights.slice(0, 3); track $index) {
+                              <li class="lh-checklist__item">
+                                <i class="ri-check-line" aria-hidden="true"></i>
+                                <span>{{ l(h) }}</span>
+                              </li>
+                            }
+                          </ul>
+                        }
+                        @if (it.notes.length) {
+                          <p class="lh-bk-spotlight__note">
+                            <i class="ri-information-line" aria-hidden="true"></i>
+                            <span>{{ l(it.notes[0]) }}</span>
+                          </p>
+                        }
                       </div>
-                    </div>
+                    }
                   </article>
                 }
               }
 
               @if (choosing()) {
-                <div class="lh-search lh-search--full">
-                  <i class="ri-search-2-line lh-search__icon" aria-hidden="true"></i>
-                  <input
-                    type="search"
-                    class="lh-search__input"
-                    [placeholder]="t('bk.search')"
-                    [attr.aria-label]="t('bk.search')"
-                    [value]="query()"
-                    (input)="onQuery($event)"
-                  >
-                  @if (query()) {
-                    <button type="button" class="lh-search__clear" [attr.aria-label]="t('aria.clearSearch')" (click)="query.set('')">
-                      <i class="ri-close-line" aria-hidden="true"></i>
-                    </button>
-                  }
-                </div>
-
-                <div class="lh-filters__cats lh-bk-chips">
-                  @for (c of chips(); track c.slug) {
-                    <button type="button" class="lh-filter-btn" [class.is-active]="filter() === c.slug" (click)="filter.set(c.slug)">
-                      {{ c.label ? l(c.label) : t(c.key) }}
-                    </button>
-                  }
-                </div>
-
-                <div class="lh-bk-cards" role="radiogroup" [attr.aria-label]="t('bk.activity')" motionStagger [motionStaggerDelay]="0.04">
-                  @for (i of visibleItems(); track i.slug) {
-                    <button
-                      type="button"
-                      class="lh-bk-card"
-                      role="radio"
-                      [id]="'bk-card-' + i.slug"
-                      [class.is-selected]="i.slug === itemSlug()"
-                      [attr.aria-checked]="i.slug === itemSlug()"
-                      (click)="pickItem(i.slug)"
-                    >
-                      <span class="lh-bk-card__media">
-                        <img [src]="i.image" [alt]="l(i.name)" class="lh-bk-card__img" referrerPolicy="no-referrer">
-                      </span>
-                      <span class="lh-bk-card__body">
-                        <span class="lh-card-meta">
-                          <span>{{ t(i.badge.key, { n: i.badge.n ?? 0 }) }}</span>
-                          @if (i.privatePrice !== undefined) {
-                            <span aria-hidden="true">·</span>
-                            <span>{{ t('tours.privateAvail') }}</span>
-                          }
-                        </span>
-                        <span class="lh-bk-card__title">{{ l(i.name) }}</span>
-                        <span class="lh-bk-card__place">{{ l(i.place) }}</span>
-                        <span class="lh-bk-card__price">
-                          @if (i.price !== undefined) { <span class="lh-price-block__prefix">{{ t('price.from') }}</span> }
-                          <span class="lh-price-block__val">{{ priceText(i.price) }}</span>
-                        </span>
-                      </span>
-                      @if (i.slug === itemSlug()) {
-                        <span class="lh-bk-card__check" [attr.aria-label]="t('bk.selected')"><i class="ri-check-line" aria-hidden="true"></i></span>
+                <div class="lh-bk-picker">
+                  <div class="lh-bk-picker__toolbar">
+                    <div class="lh-search lh-search--full">
+                      <i class="ri-search-2-line lh-search__icon" aria-hidden="true"></i>
+                      <input
+                        type="search"
+                        class="lh-search__input"
+                        [placeholder]="t('bk.search')"
+                        [attr.aria-label]="t('bk.search')"
+                        [value]="query()"
+                        (input)="onQuery($event)"
+                      >
+                      @if (query()) {
+                        <button type="button" class="lh-search__clear" [attr.aria-label]="t('aria.clearSearch')" (click)="query.set('')">
+                          <i class="ri-close-line" aria-hidden="true"></i>
+                        </button>
                       }
-                    </button>
-                  } @empty {
-                    <div class="lh-empty">
-                      <i class="ri-search-line lh-empty__icon" aria-hidden="true"></i>
-                      <p class="lh-empty__text">{{ t('search.noResult') }}</p>
-                      <button type="button" class="lh-btn lh-btn--dark" (click)="query.set(''); filter.set('all')">{{ t('search.reset') }}</button>
                     </div>
-                  }
+                    <span class="lh-results-count">{{ t('bk.countAvail', { n: visibleItems().length }) }}</span>
+                  </div>
+
+                  <div class="lh-filters__cats lh-bk-chips">
+                    @for (c of chips(); track c.slug) {
+                      <button type="button" class="lh-filter-btn" [class.is-active]="filter() === c.slug" (click)="filter.set(c.slug)">
+                        {{ c.label ? l(c.label) : t(c.key) }}
+                      </button>
+                    }
+                  </div>
+
+                  <div class="lh-bk-picker-grid" role="radiogroup" [attr.aria-label]="t('bk.activity')">
+                    @for (i of visibleItems(); track i.slug) {
+                      <button
+                        type="button"
+                        class="lh-bk-pick"
+                        role="radio"
+                        [id]="'bk-card-' + i.slug"
+                        [class.is-selected]="i.slug === itemSlug()"
+                        [attr.aria-checked]="i.slug === itemSlug()"
+                        (click)="pickItem(i.slug)"
+                      >
+                        <span class="lh-bk-pick__media">
+                          <img [src]="i.image" [alt]="l(i.name)" class="lh-bk-pick__img" referrerPolicy="no-referrer">
+                        </span>
+                        <span class="lh-bk-pick__body">
+                          <span class="lh-card-meta">
+                            <span>{{ t(i.badge.key, { n: i.badge.n ?? 0 }) }}</span>
+                            @if (i.privatePrice !== undefined) {
+                              <span aria-hidden="true">·</span>
+                              <span>{{ t('tours.privateAvail') }}</span>
+                            }
+                          </span>
+                          <span class="lh-bk-pick__title">{{ l(i.name) }}</span>
+                          <span class="lh-bk-pick__place">{{ l(i.place) }}</span>
+                          <span class="lh-bk-pick__foot">
+                            <span class="lh-bk-pick__price">
+                              @if (i.price !== undefined) { <span class="lh-price-block__prefix">{{ t('price.from') }}</span> }
+                              <span class="lh-price-block__val">{{ priceText(i.price) }}</span>
+                            </span>
+                            @if (i.slug === itemSlug()) {
+                              <span class="lh-bk-pick__selected">
+                                <i class="ri-check-line" aria-hidden="true"></i>
+                                <span>{{ t('bk.selected') }}</span>
+                              </span>
+                            }
+                          </span>
+                        </span>
+                      </button>
+                    } @empty {
+                      <div class="lh-empty">
+                        <i class="ri-search-line lh-empty__icon" aria-hidden="true"></i>
+                        <p class="lh-empty__text">{{ t('search.noResult') }}</p>
+                        <button type="button" class="lh-btn lh-btn--dark" (click)="query.set(''); filter.set('all')">{{ t('search.reset') }}</button>
+                      </div>
+                    }
+                  </div>
                 </div>
               }
-              @if (tried()[1] && errors1().activity) { <p class="lh-field-err">{{ t('bk.err.activity') }}</p> }
-
-              @if (hasPrivate()) {
-                <span class="lh-field-label">{{ t('bk.formula') }}</span>
-                <div class="lh-choice-grid">
-                  <button type="button" class="lh-choice-btn" [class.is-active]="!isPrivate()" (click)="isPrivate.set(false)">
-                    {{ t('book.shared') }} · {{ priceText(item()?.price) }}
-                  </button>
-                  <button type="button" class="lh-choice-btn" [class.is-active]="isPrivate()" (click)="isPrivate.set(true)">
-                    {{ t('book.private') }} · {{ priceText(item()?.privatePrice) }}
-                  </button>
-                </div>
+              @if (tried()[1] && errors1().activity) {
+                <p class="lh-field-err" role="alert">{{ t('bk.err.activity') }}</p>
               }
 
-              <div class="lh-form-row">
-                <div>
-                  <label class="lh-field-label" for="bk-date">{{ t('bk.date') }}</label>
-                  <input id="bk-date" type="date" class="lh-input" [min]="today" [value]="dateValue()" (input)="setDate($event)">
-                  @if (tried()[1] && errors1().date) { <p class="lh-field-err">{{ t('bk.err.date') }}</p> }
+              <!--==================== FORMULE & PARAMÈTRES ====================-->
+              <div class="lh-bk-config">
+                @if (hasPrivate()) {
+                  <div class="lh-bk-block">
+                    <span class="lh-field-label">{{ t('bk.formula') }}</span>
+                    <div class="lh-bk-formula-grid">
+                      <button
+                        type="button"
+                        class="lh-bk-formula"
+                        [class.is-active]="!isPrivate()"
+                        [attr.aria-pressed]="!isPrivate()"
+                        (click)="isPrivate.set(false)"
+                      >
+                        <div class="lh-bk-formula__head">
+                          <span class="lh-bk-formula__name">{{ t('book.shared') }}</span>
+                          <span class="lh-bk-formula__price">{{ priceText(item()?.price) }}</span>
+                        </div>
+                        <p class="lh-bk-formula__desc">{{ t('bk.formula.sharedDesc') }}</p>
+                      </button>
+
+                      <button
+                        type="button"
+                        class="lh-bk-formula"
+                        [class.is-active]="isPrivate()"
+                        [attr.aria-pressed]="isPrivate()"
+                        (click)="isPrivate.set(true)"
+                      >
+                        <div class="lh-bk-formula__head">
+                          <span class="lh-bk-formula__name">{{ t('book.private') }}</span>
+                          <span class="lh-bk-formula__price">{{ priceText(item()?.privatePrice) }}</span>
+                        </div>
+                        <p class="lh-bk-formula__desc">{{ t('bk.formula.privateDesc') }}</p>
+                      </button>
+                    </div>
+                  </div>
+                }
+
+                <div class="lh-bk-schedule">
+                  <div>
+                    <label class="lh-field-label" for="bk-date">{{ t('bk.date') }}</label>
+                    <input id="bk-date" type="date" class="lh-input" [min]="today" [value]="dateValue()" (input)="setDate($event)">
+                    @if (formattedDate()) {
+                      <p class="lh-bk-hint">{{ formattedDate() }}</p>
+                    }
+                    @if (tried()[1] && errors1().date) {
+                      <p class="lh-field-err" role="alert">{{ t('bk.err.date') }}</p>
+                    }
+                  </div>
+
+                  <div>
+                    <span class="lh-field-label">{{ t('bk.travellers') }}</span>
+                    <div class="lh-bk-stepper">
+                      <button
+                        type="button"
+                        class="lh-bk-stepper__btn"
+                        [attr.aria-label]="t('bk.less')"
+                        [disabled]="travellers() <= 1"
+                        (click)="setTravellers(-1)"
+                      >
+                        <i class="ri-subtract-line" aria-hidden="true"></i>
+                      </button>
+                      <span class="lh-bk-stepper__val" aria-live="polite">
+                        {{ t('bk.travellersCount', { n: travellers() }) }}
+                      </span>
+                      <button
+                        type="button"
+                        class="lh-bk-stepper__btn"
+                        [attr.aria-label]="t('bk.more')"
+                        [disabled]="travellers() >= 12"
+                        (click)="setTravellers(1)"
+                      >
+                        <i class="ri-add-line" aria-hidden="true"></i>
+                      </button>
+                    </div>
+                  </div>
                 </div>
 
-                <div>
-                  <span class="lh-field-label">{{ t('bk.travellers') }}</span>
-                  <div class="lh-counter">
-                    <button type="button" class="lh-counter__btn" [attr.aria-label]="t('bk.less')" [disabled]="travellers() <= 1" (click)="setTravellers(-1)">
-                      <i class="ri-subtract-line" aria-hidden="true"></i>
-                    </button>
-                    <span class="lh-counter__val" aria-live="polite">{{ travellers() }}</span>
-                    <button type="button" class="lh-counter__btn" [attr.aria-label]="t('bk.more')" [disabled]="travellers() >= 12" (click)="setTravellers(1)">
-                      <i class="ri-add-line" aria-hidden="true"></i>
-                    </button>
+                @if (item()?.slots?.length) {
+                  <div class="lh-bk-block">
+                    <span class="lh-field-label">{{ t('bk.time') }}</span>
+                    <div class="lh-bk-slots">
+                      @for (s of item()?.slots; track s) {
+                        <button
+                          type="button"
+                          class="lh-choice-btn"
+                          [class.is-active]="slotValue() === s"
+                          [attr.aria-pressed]="slotValue() === s"
+                          (click)="slotValue.set(s)"
+                        >
+                          {{ s }}
+                        </button>
+                      }
+                    </div>
+                  </div>
+                }
+              </div>
+            }
+
+            @case (2) {
+              <!--==================== ÉTAPE 2 : COORDONNÉES & LOGISTIQUE ====================-->
+              <header class="lh-bk-stage__head">
+                <h2 class="lh-bk-stage__title">{{ t('bk.stage2.title') }}</h2>
+                <p class="lh-bk-stage__sub">{{ t('bk.stage2.sub') }}</p>
+              </header>
+
+              <div class="lh-bk-subsec">
+                <h3 class="lh-bk-subsec__title">{{ t('bk.stage2.identity') }}</h3>
+                <div class="lh-form-row">
+                  <div>
+                    <label class="lh-field-label" for="bk-first">{{ t('bk.first') }}</label>
+                    <input id="bk-first" type="text" class="lh-input" autocomplete="given-name" [value]="details().first" (input)="setField('first', $event)">
+                    @if (tried()[2] && errors2().first) { <p class="lh-field-err" role="alert">{{ t('bk.err.required') }}</p> }
+                  </div>
+                  <div>
+                    <label class="lh-field-label" for="bk-last">{{ t('bk.last') }}</label>
+                    <input id="bk-last" type="text" class="lh-input" autocomplete="family-name" [value]="details().last" (input)="setField('last', $event)">
+                    @if (tried()[2] && errors2().last) { <p class="lh-field-err" role="alert">{{ t('bk.err.required') }}</p> }
+                  </div>
+                </div>
+
+                <div class="lh-form-row">
+                  <div>
+                    <label class="lh-field-label" for="bk-email">{{ t('bk.email') }}</label>
+                    <input id="bk-email" type="email" class="lh-input" autocomplete="email" placeholder="camille@exemple.com" [value]="details().email" (input)="setField('email', $event)">
+                    @if (tried()[2] && errors2().email) { <p class="lh-field-err" role="alert">{{ t('bk.err.email') }}</p> }
+                  </div>
+                  <div>
+                    <label class="lh-field-label" for="bk-phone">{{ t('bk.phone') }}</label>
+                    <input id="bk-phone" type="tel" class="lh-input" autocomplete="tel" placeholder="+230 5919 1420" [value]="details().phone" (input)="setField('phone', $event)">
+                    @if (tried()[2] && errors2().phone) { <p class="lh-field-err" role="alert">{{ t('bk.err.phone') }}</p> }
                   </div>
                 </div>
               </div>
 
-              @if (item()?.slots?.length) {
-                <span class="lh-field-label">{{ t('bk.time') }}</span>
-                <div class="lh-choice-grid">
-                  @for (s of item()?.slots; track s) {
-                    <button type="button" class="lh-choice-btn" [class.is-active]="slotValue() === s" (click)="slotValue.set(s)">{{ s }}</button>
-                  }
-                </div>
-              }
-            }
+              <div class="lh-bk-subsec">
+                <h3 class="lh-bk-subsec__title">{{ t('bk.stage2.pickup') }}</h3>
+                <label class="lh-field-label" for="bk-hotel">{{ t('bk.hotel') }}</label>
+                <input id="bk-hotel" type="text" class="lh-input" [value]="details().hotel" (input)="setField('hotel', $event)">
+                @if (tried()[2] && errors2().hotel) { <p class="lh-field-err" role="alert">{{ t('bk.err.required') }}</p> }
 
-            @case (2) {
-              <!--==================== ETAPE 2 ====================-->
-              <div class="lh-form-row">
-                <div>
-                  <label class="lh-field-label" for="bk-first">{{ t('bk.first') }}</label>
-                  <input id="bk-first" type="text" class="lh-input" autocomplete="given-name" [value]="details().first" (input)="setField('first', $event)">
-                  @if (tried()[2] && errors2().first) { <p class="lh-field-err">{{ t('bk.err.required') }}</p> }
-                </div>
-                <div>
-                  <label class="lh-field-label" for="bk-last">{{ t('bk.last') }}</label>
-                  <input id="bk-last" type="text" class="lh-input" autocomplete="family-name" [value]="details().last" (input)="setField('last', $event)">
-                  @if (tried()[2] && errors2().last) { <p class="lh-field-err">{{ t('bk.err.required') }}</p> }
-                </div>
+                <label class="lh-field-label" for="bk-notes">{{ t('bk.notes') }}</label>
+                <textarea id="bk-notes" class="lh-input lh-textarea" rows="4" [value]="details().notes" (input)="setField('notes', $event)"></textarea>
               </div>
-
-              <div class="lh-form-row">
-                <div>
-                  <label class="lh-field-label" for="bk-email">{{ t('bk.email') }}</label>
-                  <input id="bk-email" type="email" class="lh-input" autocomplete="email" [value]="details().email" (input)="setField('email', $event)">
-                  @if (tried()[2] && errors2().email) { <p class="lh-field-err">{{ t('bk.err.email') }}</p> }
-                </div>
-                <div>
-                  <label class="lh-field-label" for="bk-phone">{{ t('bk.phone') }}</label>
-                  <input id="bk-phone" type="tel" class="lh-input" autocomplete="tel" [value]="details().phone" (input)="setField('phone', $event)">
-                  @if (tried()[2] && errors2().phone) { <p class="lh-field-err">{{ t('bk.err.phone') }}</p> }
-                </div>
-              </div>
-
-              <label class="lh-field-label" for="bk-hotel">{{ t('bk.hotel') }}</label>
-              <input id="bk-hotel" type="text" class="lh-input" [value]="details().hotel" (input)="setField('hotel', $event)">
-              @if (tried()[2] && errors2().hotel) { <p class="lh-field-err">{{ t('bk.err.required') }}</p> }
-
-              <label class="lh-field-label" for="bk-notes">{{ t('bk.notes') }}</label>
-              <textarea id="bk-notes" class="lh-input lh-textarea" rows="4" [value]="details().notes" (input)="setField('notes', $event)"></textarea>
             }
 
             @case (3) {
-              <!--==================== ETAPE 3 ====================-->
-              <h2 class="lh-detail__heading">{{ t('bk.review') }}</h2>
-              <dl class="lh-review-list">
-                <div class="lh-review-list__row"><dt>{{ t('bk.activity') }}</dt><dd>{{ item() ? l(item()!.name) : '' }}</dd></div>
-                @if (hasPrivate()) {
-                  <div class="lh-review-list__row"><dt>{{ t('bk.formula') }}</dt><dd>{{ usePrivate() ? t('book.private') : t('book.shared') }}</dd></div>
-                }
-                <div class="lh-review-list__row"><dt>{{ t('bk.date') }}</dt><dd>{{ dateValue() }}</dd></div>
-                @if (slotValue()) {
-                  <div class="lh-review-list__row"><dt>{{ t('bk.time') }}</dt><dd>{{ slotValue() }}</dd></div>
-                }
-                <div class="lh-review-list__row"><dt>{{ t('bk.travellers') }}</dt><dd>{{ travellers() }}</dd></div>
-                <div class="lh-review-list__row"><dt>{{ t('bk.mail.contact') }}</dt><dd>{{ details().first }} {{ details().last }} · {{ details().email }} · {{ details().phone }}</dd></div>
-                <div class="lh-review-list__row"><dt>{{ t('bk.mail.pickup') }}</dt><dd>{{ details().hotel }}</dd></div>
-                @if (details().notes.trim()) {
-                  <div class="lh-review-list__row"><dt>{{ t('bk.mail.notes') }}</dt><dd>{{ details().notes }}</dd></div>
-                }
-              </dl>
+              <!--==================== ÉTAPE 3 : RELECTURE & VALIDATION ====================-->
+              <header class="lh-bk-stage__head">
+                <h2 class="lh-bk-stage__title">{{ t('bk.review') }}</h2>
+                <p class="lh-bk-stage__sub">{{ t('bk.stage3.sub') }}</p>
+              </header>
+
+              <div class="lh-bk-review-group">
+                <div class="lh-bk-review-group__head">
+                  <h3 class="lh-bk-subsec__title">{{ t('bk.review.part1') }}</h3>
+                  <button type="button" class="lh-inline-link" (click)="goToStep(1)">{{ t('bk.edit') }}</button>
+                </div>
+                <dl class="lh-bk-dl">
+                  <div class="lh-bk-dl__row"><dt>{{ t('bk.activity') }}</dt><dd>{{ item() ? l(item()!.name) : '' }}</dd></div>
+                  @if (hasPrivate()) {
+                    <div class="lh-bk-dl__row"><dt>{{ t('bk.formula') }}</dt><dd>{{ usePrivate() ? t('book.private') : t('book.shared') }}</dd></div>
+                  }
+                  <div class="lh-bk-dl__row"><dt>{{ t('bk.date') }}</dt><dd>{{ formattedDate() || dateValue() }}</dd></div>
+                  @if (slotValue()) {
+                    <div class="lh-bk-dl__row"><dt>{{ t('bk.time') }}</dt><dd>{{ slotValue() }}</dd></div>
+                  }
+                  <div class="lh-bk-dl__row"><dt>{{ t('bk.travellers') }}</dt><dd>{{ t('bk.travellersCount', { n: travellers() }) }}</dd></div>
+                </dl>
+              </div>
+
+              <div class="lh-bk-review-group">
+                <div class="lh-bk-review-group__head">
+                  <h3 class="lh-bk-subsec__title">{{ t('bk.review.part2') }}</h3>
+                  <button type="button" class="lh-inline-link" (click)="goToStep(2)">{{ t('bk.edit') }}</button>
+                </div>
+                <dl class="lh-bk-dl">
+                  <div class="lh-bk-dl__row"><dt>{{ t('bk.mail.contact') }}</dt><dd>{{ details().first }} {{ details().last }} · {{ details().email }} · {{ details().phone }}</dd></div>
+                  <div class="lh-bk-dl__row"><dt>{{ t('bk.mail.pickup') }}</dt><dd>{{ details().hotel }}</dd></div>
+                  @if (details().notes.trim()) {
+                    <div class="lh-bk-dl__row"><dt>{{ t('bk.mail.notes') }}</dt><dd>{{ details().notes }}</dd></div>
+                  }
+                </dl>
+              </div>
 
               <label class="lh-check-row">
                 <input type="checkbox" [checked]="accepted()" (change)="accepted.set(!accepted())">
                 <span>{{ t('bk.terms') }}</span>
               </label>
-              @if (tried()[3] && !accepted()) { <p class="lh-field-err">{{ t('bk.err.terms') }}</p> }
+              @if (tried()[3] && !accepted()) { <p class="lh-field-err" role="alert">{{ t('bk.err.terms') }}</p> }
             }
           }
 
@@ -301,54 +518,99 @@
 
           <div class="lh-bk-nav">
             @if (step() > 1) {
-              <button type="button" class="lh-btn lh-btn--outline" motionInteractive="button" (click)="back()">{{ t('bk.back') }}</button>
+              <button type="button" class="lh-btn lh-btn--outline" motionInteractive="button" (click)="back()">
+                <i class="ri-arrow-left-line" aria-hidden="true"></i>
+                <span>{{ t('bk.back') }}</span>
+              </button>
             }
             @if (step() < 3) {
-              <button type="button" class="lh-btn lh-btn--dark" motionInteractive="button" (click)="next()">{{ t('bk.next') }}</button>
+              <button type="button" class="lh-btn lh-btn--dark lh-bk-nav__next" motionInteractive="button" (click)="next()">
+                <span>{{ t('bk.next') }}</span>
+                <i class="ri-arrow-right-line" aria-hidden="true"></i>
+              </button>
             } @else {
-              <button type="button" class="lh-btn lh-btn--dark" motionInteractive="button" [disabled]="submitting()" (click)="confirm()">
-                {{ submitting() ? t('bk.sending') : t('bk.confirm') }}
+              <button type="button" class="lh-btn lh-btn--primary lh-bk-nav__next" motionInteractive="button" [disabled]="submitting()" (click)="confirm()">
+                <span>{{ submitting() ? t('bk.sending') : t('bk.confirm') }}</span>
+                <i class="ri-check-line" aria-hidden="true"></i>
               </button>
             }
           </div>
         </div>
 
-        <!--==================== RESUME ====================-->
-        <aside class="lh-aside" motionInView="fade-up" [motionDelay]="0.08">
-          <span class="lh-aside__kicker">{{ t('bk.sum.title') }}</span>
+        <!--==================== DOSSIER RÉCAPITULATIF LATÉRAL ====================-->
+        <aside class="lh-bk-summary" motionInView="fade-up" [motionDelay]="0.06">
           @if (item(); as it) {
-            <h2 class="lh-aside__title">{{ l(it.name) }}</h2>
-            <div class="lh-aside__row">
-              <span>{{ t('bk.sum.price') }}</span>
-              <span class="lh-aside__row-val">{{ priceText(unitPrice()) }}</span>
-            </div>
-            @if (breakdown()) {
-              <div class="lh-aside__row lh-aside__row--sub">
-                <span></span>
-                <span>{{ breakdown() }}</span>
+            <div class="lh-bk-summary__visual">
+              <img [src]="it.image" [alt]="l(it.name)" class="lh-bk-summary__img" referrerPolicy="no-referrer">
+              <div class="lh-bk-summary__scrim" aria-hidden="true"></div>
+              <div class="lh-bk-summary__overlay">
+                <span class="lh-bk-summary__kicker">{{ t('bk.sum.dossier') }}</span>
+                <h2 class="lh-bk-summary__title">{{ l(it.name) }}</h2>
+                <p class="lh-bk-summary__place">{{ l(it.place) }}</p>
               </div>
-            }
-            <div class="lh-aside__row">
-              <span>{{ t('bk.sum.travellers') }}</span>
-              <span class="lh-aside__row-val">{{ travellers() }}</span>
             </div>
-            @if (dateValue()) {
+          } @else {
+            <div class="lh-bk-summary__head">
+              <span class="lh-aside__kicker">{{ t('bk.sum.dossier') }}</span>
+              <h2 class="lh-aside__title">{{ t('bk.sum.title') }}</h2>
+            </div>
+          }
+
+          <div class="lh-bk-summary__body">
+            @if (item(); as it) {
               <div class="lh-aside__row">
                 <span>{{ t('bk.date') }}</span>
-                <span class="lh-aside__row-val">{{ dateValue() }}</span>
+                <span class="lh-aside__row-val">{{ formattedDate() || t('bk.sum.tbd') }}</span>
               </div>
+              @if (slotValue()) {
+                <div class="lh-aside__row">
+                  <span>{{ t('bk.time') }}</span>
+                  <span class="lh-aside__row-val">{{ slotValue() }}</span>
+                </div>
+              }
+              @if (hasPrivate()) {
+                <div class="lh-aside__row">
+                  <span>{{ t('bk.formula') }}</span>
+                  <span class="lh-aside__row-val">{{ usePrivate() ? t('book.private') : t('book.shared') }}</span>
+                </div>
+              }
+              <div class="lh-aside__row">
+                <span>{{ t('bk.sum.travellers') }}</span>
+                <span class="lh-aside__row-val">{{ travellers() }}</span>
+              </div>
+              <div class="lh-aside__row">
+                <span>{{ t('bk.sum.price') }}</span>
+                <span class="lh-aside__row-val">{{ priceText(unitPrice()) }}</span>
+              </div>
+              @if (breakdown()) {
+                <div class="lh-aside__row lh-aside__row--sub">
+                  <span></span>
+                  <span>{{ breakdown() }}</span>
+                </div>
+              }
+
+              <div class="lh-aside__total">
+                <span>{{ t('book.total') }}</span>
+                <span class="lh-aside__total-val">{{ priceText(total()) }}</span>
+              </div>
+
+              @if (usePrivate() || unitPrice() === undefined) {
+                <p class="lh-aside__footnote">{{ usePrivate() ? t('bk.sum.privateNote') : t('bk.sum.onRequest') }}</p>
+              }
+            } @else {
+              <p class="lh-aside__empty">{{ t('bk.sum.empty') }}</p>
             }
-            <div class="lh-aside__total">
-              <span>{{ t('book.total') }}</span>
-              <span class="lh-aside__total-val">{{ priceText(total()) }}</span>
+
+            <p class="lh-aside__footnote">{{ t('bk.sum.note') }}</p>
+
+            <div class="lh-bk-summary__help">
+              <p class="lh-bk-summary__help-label">{{ t('bk.sum.help') }}</p>
+              <div class="lh-bk-summary__help-links">
+                <a href="tel:+23059191420" class="lh-bk-summary__tel">+230 5919 1420</a>
+                <a routerLink="/contact" class="lh-inline-link">{{ t('bk.sum.contactLink') }}</a>
+              </div>
             </div>
-            @if (usePrivate() || unitPrice() === undefined) {
-              <p class="lh-aside__footnote">{{ usePrivate() ? t('bk.sum.privateNote') : t('bk.sum.onRequest') }}</p>
-            }
-          } @else {
-            <p class="lh-aside__empty">{{ t('bk.sum.empty') }}</p>
-          }
-          <p class="lh-aside__footnote">{{ t('bk.sum.note') }}</p>
+          </div>
         </aside>
       </div>
     }
