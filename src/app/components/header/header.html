@@ -140,20 +140,20 @@
 
 <!--==================== MODAL RECHERCHE INSTANTANEE ====================-->
 @if (searchModalOpen()) {
-  <div class="search-modal-backdrop" (click)="closeSearchModal()">
+  <div class="lh-smodal-backdrop" (click)="closeSearchModal()">
     <div
-      class="search-modal"
+      class="lh-smodal"
       role="dialog"
       aria-modal="true"
       [attr.aria-label]="t('header.searchAria')"
       (click)="$event.stopPropagation()"
     >
-      <div class="search-modal__head">
-        <i class="ri-search-2-line search-modal__icon" aria-hidden="true"></i>
+      <div class="lh-smodal__head">
+        <i class="ri-search-2-line lh-smodal__icon" aria-hidden="true"></i>
         <input
           #modalSearchInput
           type="search"
-          class="search-modal__input"
+          class="lh-smodal__input"
           [placeholder]="t('header.searchPlaceholder')"
           [attr.aria-label]="t('header.searchAria')"
           [value]="searchQuery()"
@@ -163,7 +163,7 @@
         @if (searchQuery()) {
           <button
             type="button"
-            class="search-modal__clear"
+            class="lh-smodal__iconbtn"
             [attr.aria-label]="t('aria.clearSearch')"
             (click)="clearSearch()"
           >
@@ -172,44 +172,114 @@
         }
         <button
           type="button"
-          class="search-modal__close"
+          class="lh-smodal__close"
           [attr.aria-label]="t('header.searchClose')"
           (click)="closeSearchModal()"
         >
-          <i class="ri-close-line"></i>
+          <span class="lh-smodal__esc">ESC</span>
+          <i class="ri-close-line" aria-hidden="true"></i>
         </button>
       </div>
 
-      <div class="search-modal__body" role="listbox" [attr.aria-label]="t('header.searchAria')">
-        @if (!searchQuery().trim()) {
-          <div class="search-modal__section-label">{{ t('header.searchSuggestions') }}</div>
-        }
+      <div class="lh-smodal__bar">
+        <div class="lh-smodal__tabs" role="group" [attr.aria-label]="t('header.searchAria')">
+          <button
+            type="button"
+            class="lh-smodal__tab"
+            [class.is-active]="searchKind() === 'all'"
+            [attr.aria-pressed]="searchKind() === 'all'"
+            (click)="setSearchKind('all')"
+          >
+            {{ t('header.searchKindAll') }}
+          </button>
+          <button
+            type="button"
+            class="lh-smodal__tab"
+            [class.is-active]="searchKind() === 'excursion'"
+            [attr.aria-pressed]="searchKind() === 'excursion'"
+            (click)="setSearchKind('excursion')"
+          >
+            {{ t('nav.excursions') }}
+          </button>
+          <button
+            type="button"
+            class="lh-smodal__tab"
+            [class.is-active]="searchKind() === 'circuit'"
+            [attr.aria-pressed]="searchKind() === 'circuit'"
+            (click)="setSearchKind('circuit')"
+          >
+            {{ t('nav.circuits') }}
+          </button>
+        </div>
 
+        <span class="lh-smodal__count">
+          @if (searchQuery().trim()) {
+            {{ t('header.searchResults', { n: searchResults().length }) }}
+          } @else {
+            {{ t('header.searchSuggestions') }}
+          }
+        </span>
+      </div>
+
+      <div class="lh-smodal__body" role="listbox" [attr.aria-label]="t('header.searchAria')">
         @for (item of searchResults(); track item.slug; let idx = $index) {
           <button
             type="button"
-            class="nav__search-item"
+            class="lh-smodal__item"
             role="option"
             [class.is-active]="idx === activeResultIndex()"
             [attr.aria-selected]="idx === activeResultIndex()"
             (click)="selectResult(item)"
           >
-            <img [src]="item.image" [alt]="l(item.name)" class="nav__search-thumb">
-            <span class="nav__search-info">
-              <span class="nav__search-title">{{ l(item.name) }}</span>
-              <span class="nav__search-meta">
-                <span class="nav__search-badge">{{ t(item.kind === 'circuit' ? 'det.circuit' : 'det.excursion') }}</span>
-                <span>{{ l(item.place) }}</span>
+            <img [src]="item.image" [alt]="l(item.name)" class="lh-smodal__thumb" referrerPolicy="no-referrer">
+            <span class="lh-smodal__info">
+              <span class="lh-smodal__title">{{ l(item.name) }}</span>
+              <span class="lh-smodal__meta">
+                <span class="lh-smodal__kind">{{ t(item.kind === 'circuit' ? 'det.circuit' : 'det.excursion') }}</span>
+                <span aria-hidden="true">·</span>
+                <span>{{ item.meta }}</span>
+                <span aria-hidden="true">·</span>
+                <span class="lh-smodal__place">{{ l(item.place) }}</span>
               </span>
             </span>
-            <span class="nav__search-price">{{ i18n.price(item.price) }}</span>
+            <span class="lh-smodal__right">
+              <span class="lh-smodal__price">{{ i18n.price(item.price) }}</span>
+              <i class="ri-arrow-right-line lh-smodal__arrow" aria-hidden="true"></i>
+            </span>
           </button>
         } @empty {
-          <div class="nav__search-empty">
-            <i class="ri-search-line" aria-hidden="true"></i>
-            <span>{{ t('header.searchEmpty', { q: searchQuery().trim() }) }}</span>
+          <div class="lh-smodal__empty">
+            <i class="ri-compass-3-line" aria-hidden="true"></i>
+            <p class="lh-smodal__empty-text">
+              @if (searchQuery().trim()) {
+                {{ t('header.searchEmpty', { q: searchQuery().trim() }) }}
+              } @else {
+                {{ t('search.noResult') }}
+              }
+            </p>
+            @if (searchQuery().trim() || searchKind() !== 'all') {
+              <button type="button" class="lh-btn lh-btn--outline lh-btn--sm" (click)="resetModalSearch()">
+                {{ t('search.reset') }}
+              </button>
+            }
           </div>
         }
+      </div>
+
+      <div class="lh-smodal__foot">
+        <div class="lh-smodal__hints" aria-hidden="true">
+          <span class="lh-smodal__hint"><kbd>↑</kbd><kbd>↓</kbd> {{ t('header.searchHintNav') }}</span>
+          <span class="lh-smodal__hint"><kbd>↵</kbd> {{ t('header.searchHintOpen') }}</span>
+          <span class="lh-smodal__hint"><kbd>ESC</kbd> {{ t('header.searchHintClose') }}</span>
+        </div>
+        <a
+          [routerLink]="searchKind() === 'circuit' ? '/circuits' : '/excursions'"
+          class="lh-smodal__explore"
+          (click)="closeSearchModal()"
+        >
+          <span>{{ t('header.searchExplore') }}</span>
+          <i class="ri-arrow-right-line" aria-hidden="true"></i>
+        </a>
       </div>
     </div>
   </div>

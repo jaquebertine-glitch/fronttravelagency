@@ -66,12 +66,27 @@ export class App {
         this.firstNav = false;
       });
 
-    // Titre de l'onglet selon la page et la langue
+    // Titre de l'onglet, balises sociales et URL canonique selon la page et la langue
     effect(() => {
       const p = this.path();
-      this.meta.updateTag({ name: 'robots', content: p.startsWith('/admin') ? 'noindex, nofollow' : 'index, follow' });
-      if (p.startsWith('/admin')) {
-        this.title.setTitle('Administration | Lotus Holidays');
+      const isAdm = p.startsWith('/admin');
+      this.meta.updateTag({ name: 'robots', content: isAdm ? 'noindex, nofollow' : 'index, follow' });
+
+      const canonicalUrl = `${window.location.origin}${p === '/' ? '/' : p}`;
+      let canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+      if (!canonical) {
+        canonical = document.createElement('link');
+        canonical.rel = 'canonical';
+        document.head.appendChild(canonical);
+      }
+      canonical.href = canonicalUrl;
+      this.meta.updateTag({ property: 'og:url', content: canonicalUrl });
+
+      if (isAdm) {
+        const admTitle = 'Administration | Lotus Holidays';
+        this.title.setTitle(admTitle);
+        this.meta.updateTag({ property: 'og:title', content: admTitle });
+        this.meta.updateTag({ name: 'twitter:title', content: admTitle });
         return;
       }
       const key =
@@ -86,7 +101,10 @@ export class App {
               : p.startsWith('/excursions/')
               ? 'title.excursion'
               : 'title.tours';
-      this.title.setTitle(this.t(key));
+      const pageTitle = this.t(key);
+      this.title.setTitle(pageTitle);
+      this.meta.updateTag({ property: 'og:title', content: pageTitle });
+      this.meta.updateTag({ name: 'twitter:title', content: pageTitle });
     });
   }
 

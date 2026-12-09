@@ -69,6 +69,7 @@ export class Header implements OnInit, OnDestroy {
   protected readonly dark = signal(false);
 
   protected readonly searchQuery = signal('');
+  protected readonly searchKind = signal<'all' | 'excursion' | 'circuit'>('all');
   protected readonly searchModalOpen = signal(false);
   protected readonly activeResultIndex = signal(-1);
   protected readonly profileMenuOpen = signal(false);
@@ -121,12 +122,16 @@ export class Header implements OnInit, OnDestroy {
 
   protected readonly searchResults = computed<HeaderSearchResult[]>(() => {
     const q = normalizeText(this.searchQuery());
-    const all = this.allActivities();
-    if (!q) return all.slice(0, 6);
+    const kind = this.searchKind();
+    const byKind = kind === 'all'
+      ? this.allActivities()
+      : this.allActivities().filter((item) => item.kind === kind);
+
+    if (!q) return byKind.slice(0, 6);
     const tokens = q.split(/\s+/).filter(Boolean);
-    return all
+    return byKind
       .filter((item) => tokens.every((tok) => item.searchText.includes(tok)))
-      .slice(0, 10);
+      .slice(0, 12);
   });
 
   constructor() {
@@ -229,6 +234,7 @@ export class Header implements OnInit, OnDestroy {
   protected openSearchModal(): void {
     this.menuOpen.set(false);
     this.profileMenuOpen.set(false);
+    this.searchKind.set('all');
     this.searchModalOpen.set(true);
     this.activeResultIndex.set(-1);
     document.body.style.overflow = 'hidden';
@@ -241,6 +247,12 @@ export class Header implements OnInit, OnDestroy {
     document.body.style.overflow = '';
   }
 
+  protected setSearchKind(kind: 'all' | 'excursion' | 'circuit'): void {
+    this.searchKind.set(kind);
+    this.activeResultIndex.set(-1);
+    setTimeout(() => this.modalInput()?.nativeElement.focus());
+  }
+
   protected onSearchInput(event: Event): void {
     this.searchQuery.set((event.target as HTMLInputElement).value);
     this.activeResultIndex.set(-1);
@@ -248,6 +260,13 @@ export class Header implements OnInit, OnDestroy {
 
   protected clearSearch(): void {
     this.searchQuery.set('');
+    this.activeResultIndex.set(-1);
+    setTimeout(() => this.modalInput()?.nativeElement.focus());
+  }
+
+  protected resetModalSearch(): void {
+    this.searchQuery.set('');
+    this.searchKind.set('all');
     this.activeResultIndex.set(-1);
     setTimeout(() => this.modalInput()?.nativeElement.focus());
   }
