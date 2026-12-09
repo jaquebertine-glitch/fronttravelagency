@@ -1,5 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { CONTACT } from '../../data/contact.data';
 import { CatalogService } from '../../services/catalog.service';
 import { I18n } from '../../i18n/i18n.service';
 import { MOTION_DIRECTIVES } from '../../motion/motion.directives';
@@ -28,6 +29,7 @@ export class Footer {
   private readonly catalog = inject(CatalogService);
   protected readonly logoOk = signal(true);
   protected readonly year = new Date().getFullYear();
+  protected readonly contact = CONTACT;
 
   protected readonly columns = computed<FooterColumn[]>(() => [
     {

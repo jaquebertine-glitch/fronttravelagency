@@ -1,22 +1,43 @@
-<header class="header" [class.scroll-header]="scrolled()">
-  <nav class="nav container" #navEl>
-    <a routerLink="/" class="nav__logo" aria-label="Lotus Holidays">
+<header class="lh-header" [class.is-scrolled]="scrolled()">
+  <nav class="lh-header__inner" #navEl>
+    <a routerLink="/" class="lh-header__brand" aria-label="Lotus Holidays" (click)="closeMenu()">
       @if (logoOk()) {
-        <img src="img/logo.jpg" alt="Lotus Holidays" class="nav__logo-img" data-fallback="skip" (error)="logoOk.set(false)">
-      } @else {
-        Lotus Holidays
+        <img
+          src="img/logo.jpg"
+          alt=""
+          class="lh-header__logo"
+          data-fallback="skip"
+          (error)="logoOk.set(false)"
+        >
       }
+      <span class="lh-header__wordmark">Lotus Holidays</span>
     </a>
 
-    <div class="nav__menu" [class.show-menu]="menuOpen()">
-      <ul class="nav__list">
+    @if (menuOpen()) {
+      <div class="lh-header__backdrop" (click)="closeMenu()" aria-hidden="true"></div>
+    }
+
+    <div class="lh-header__menu" [class.is-open]="menuOpen()">
+      <div class="lh-header__drawer-head">
+        <span class="lh-header__drawer-brand">Lotus Holidays</span>
+        <button
+          type="button"
+          class="lh-header__drawer-close"
+          [attr.aria-label]="t('aria.closeMenu')"
+          (click)="closeMenu()"
+        >
+          <i class="ri-close-line" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <ul class="lh-header__nav">
         @for (link of links; track link.key) {
-          <li class="nav__item">
+          <li class="lh-header__nav-item">
             <a
               [routerLink]="link.path"
               [fragment]="link.fragment"
-              class="nav__link"
-              [routerLinkActive]="link.fragment ? '' : 'active-link'"
+              class="lh-header__link"
+              [routerLinkActive]="link.fragment ? '' : 'is-active'"
               [routerLinkActiveOptions]="{ exact: !!link.exact }"
               (click)="closeMenu()"
               >{{ t(link.key) }}</a
@@ -25,91 +46,111 @@
         }
       </ul>
 
-      <div class="nav__dark">
-        <div class="nav__lang" role="group" [attr.aria-label]="t('aria.language')">
+      <div class="lh-header__drawer-foot">
+        <div class="lh-header__lang" role="group" [attr.aria-label]="t('aria.language')">
           @for (lg of langs; track lg.code) {
             <button
               type="button"
-              class="nav__lang-btn"
-              motionInteractive="button"
-              [class.active-lang]="i18n.lang() === lg.code"
+              class="lh-header__lang-btn"
+              [class.is-active]="i18n.lang() === lg.code"
               [attr.aria-label]="lg.label"
               [attr.aria-pressed]="i18n.lang() === lg.code"
               (click)="i18n.setLang(lg.code)"
             >
-              <img [src]="lg.flag" [alt]="lg.label">
+              {{ lg.code.toUpperCase() }}
             </button>
           }
         </div>
 
-        <span class="change-theme-name">{{ dark() ? t('theme.light') : t('theme.dark') }}</span>
         <button
           type="button"
-          class="change-theme"
-          motionInteractive="button"
+          class="lh-header__drawer-theme"
           [attr.aria-label]="dark() ? t('aria.themeLight') : t('aria.themeDark')"
           (click)="toggleTheme()"
         >
-          <i [class]="dark() ? 'ri-sun-line' : 'ri-moon-line'"></i>
+          <i [class]="dark() ? 'ri-sun-line' : 'ri-moon-line'" aria-hidden="true"></i>
+          <span>{{ dark() ? t('theme.light') : t('theme.dark') }}</span>
         </button>
       </div>
-
-      <button type="button" class="nav__close" [attr.aria-label]="t('aria.closeMenu')" (click)="closeMenu()">
-        <i class="ri-close-line"></i>
-      </button>
     </div>
 
-    <div class="nav__actions">
+    <div class="lh-header__actions">
+      <div class="lh-header__lang lh-header__lang--desktop" role="group" [attr.aria-label]="t('aria.language')">
+        @for (lg of langs; track lg.code) {
+          <button
+            type="button"
+            class="lh-header__lang-btn"
+            [class.is-active]="i18n.lang() === lg.code"
+            [attr.aria-label]="lg.label"
+            [attr.aria-pressed]="i18n.lang() === lg.code"
+            (click)="i18n.setLang(lg.code)"
+          >
+            {{ lg.code.toUpperCase() }}
+          </button>
+        }
+      </div>
+
       <button
         type="button"
-        class="nav__search-trigger"
+        class="lh-header__iconbtn lh-header__theme-desktop"
+        motionInteractive="button"
+        [attr.aria-label]="dark() ? t('aria.themeLight') : t('aria.themeDark')"
+        [attr.title]="dark() ? t('theme.light') : t('theme.dark')"
+        (click)="toggleTheme()"
+      >
+        <i [class]="dark() ? 'ri-sun-line' : 'ri-moon-line'" aria-hidden="true"></i>
+      </button>
+
+      <button
+        type="button"
+        class="lh-header__iconbtn"
         motionInteractive="button"
         [attr.aria-label]="t('header.searchOpen')"
         [attr.title]="t('header.searchAria')"
         (click)="openSearchModal()"
       >
-        <i class="ri-search-2-line"></i>
+        <i class="ri-search-2-line" aria-hidden="true"></i>
       </button>
 
       @if (auth.isLoggedIn()) {
-        <div class="nav__profile-wrap">
+        <div class="lh-header__profile-wrap">
           <button
             type="button"
-            class="nav__profile-btn"
+            class="lh-header__profile-btn"
             [attr.aria-label]="t('header.adminProfile')"
             [attr.aria-expanded]="profileMenuOpen()"
             [attr.title]="adminDisplayName()"
             (click)="toggleProfileMenu($event)"
           >
-            <span class="nav__profile-avatar" aria-hidden="true">{{ adminInitials() }}</span>
-            <span class="nav__profile-name">{{ adminDisplayName() }}</span>
-            <i class="ri-arrow-down-s-line nav__profile-chevron" aria-hidden="true"></i>
+            <span class="lh-header__profile-avatar" aria-hidden="true">{{ adminInitials() }}</span>
+            <span class="lh-header__profile-name">{{ adminDisplayName() }}</span>
+            <i class="ri-arrow-down-s-line lh-header__profile-chevron" aria-hidden="true"></i>
           </button>
 
           @if (profileMenuOpen()) {
-            <div class="nav__profile-menu" role="menu" [attr.aria-label]="t('header.adminProfile')">
-              <div class="nav__profile-head">
-                <span class="nav__profile-role">{{ t('header.adminRole') }}</span>
-                <strong class="nav__profile-full">{{ adminDisplayName() }}</strong>
+            <div class="lh-header__profile-menu" role="menu" [attr.aria-label]="t('header.adminProfile')">
+              <div class="lh-header__profile-head">
+                <span class="lh-header__profile-role">{{ t('header.adminRole') }}</span>
+                <strong class="lh-header__profile-full">{{ adminDisplayName() }}</strong>
                 @if (auth.user()?.email; as email) {
-                  <span class="nav__profile-email">{{ email }}</span>
+                  <span class="lh-header__profile-email">{{ email }}</span>
                 }
               </div>
 
-              <div class="nav__profile-list">
+              <div class="lh-header__profile-list">
                 <a
                   routerLink="/admin/dashboard"
-                  class="nav__profile-item nav__profile-item--primary"
+                  class="lh-header__profile-item lh-header__profile-item--primary"
                   role="menuitem"
                   (click)="closeProfileMenu()"
                 >
                   <i class="ri-dashboard-line" aria-hidden="true"></i>
                   <span>{{ t('header.goAdmin') }}</span>
-                  <i class="ri-arrow-right-line nav__profile-arrow" aria-hidden="true"></i>
+                  <i class="ri-arrow-right-line lh-header__profile-arrow" aria-hidden="true"></i>
                 </a>
                 <a
                   routerLink="/admin/bookings"
-                  class="nav__profile-item"
+                  class="lh-header__profile-item"
                   role="menuitem"
                   (click)="closeProfileMenu()"
                 >
@@ -118,7 +159,7 @@
                 </a>
                 <button
                   type="button"
-                  class="nav__profile-item nav__profile-item--danger"
+                  class="lh-header__profile-item lh-header__profile-item--danger"
                   role="menuitem"
                   (click)="logoutAdmin()"
                 >
@@ -131,8 +172,14 @@
         </div>
       }
 
-      <button type="button" class="nav__toggle" [attr.aria-label]="t('aria.openMenu')" (click)="toggleMenu()">
-        <i class="ri-function-line"></i>
+      <button
+        type="button"
+        class="lh-header__iconbtn lh-header__burger"
+        [attr.aria-label]="t('aria.openMenu')"
+        [attr.aria-expanded]="menuOpen()"
+        (click)="toggleMenu()"
+      >
+        <i class="ri-menu-3-line" aria-hidden="true"></i>
       </button>
     </div>
   </nav>

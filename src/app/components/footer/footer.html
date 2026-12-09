@@ -1,29 +1,52 @@
-<footer class="footer section">
-  <div class="footer__container container grid">
-    <div class="footer__content grid" motionStagger [motionStaggerDelay]="0.08">
-      <div class="footer__data">
-        @if (logoOk()) {
-          <img src="img/logo.jpg" alt="Lotus Holidays" class="footer__logo-img" data-fallback="skip" (error)="logoOk.set(false)">
-        } @else {
-          <h3 class="footer__title">Lotus Holidays</h3>
-        }
-        <p class="footer__description">{{ t('footer.tagline') }}</p>
-        <div>
+<footer class="lh-footer">
+  <div class="lh-container">
+    <div class="lh-footer__grid" motionStagger [motionStaggerDelay]="0.07">
+      <div class="lh-footer__brandcol">
+        <a routerLink="/" class="lh-footer__brand" aria-label="Lotus Holidays">
+          @if (logoOk()) {
+            <img
+              src="img/logo.jpg"
+              alt=""
+              class="lh-footer__logo"
+              data-fallback="skip"
+              (error)="logoOk.set(false)"
+            >
+          }
+          <span class="lh-footer__wordmark">Lotus Holidays</span>
+        </a>
+
+        <p class="lh-footer__tagline">{{ t('footer.tagline') }}</p>
+
+        <div class="lh-footer__socials">
           @for (s of socials; track s.label) {
-            <a [href]="s.href" target="_blank" rel="noopener" class="footer__social" motionInteractive="button" [attr.aria-label]="s.label">
-              <i [class]="s.icon"></i>
+            <a
+              [href]="s.href"
+              target="_blank"
+              rel="noopener"
+              class="lh-footer__social"
+              motionInteractive="button"
+              [attr.aria-label]="s.label"
+            >
+              <i [class]="s.icon" aria-hidden="true"></i>
             </a>
           }
         </div>
       </div>
 
       @for (col of columns(); track col.titleKey) {
-        <div class="footer__data">
-          <h3 class="footer__subtitle">{{ t(col.titleKey) }}</h3>
-          <ul>
+        <div class="lh-footer__col">
+          <h3 class="lh-footer__heading">{{ t(col.titleKey) }}</h3>
+          <ul class="lh-footer__list">
             @for (link of col.links; track link.label) {
-              <li class="footer__item">
-                <a [routerLink]="link.path" [fragment]="link.fragment" [queryParams]="link.query" class="footer__link">{{ linkLabel(link) }}</a>
+              <li>
+                <a
+                  [routerLink]="link.path"
+                  [fragment]="link.fragment"
+                  [queryParams]="link.query"
+                  class="lh-footer__link"
+                >
+                  {{ linkLabel(link) }}
+                </a>
               </li>
             }
           </ul>
@@ -31,14 +54,39 @@
       }
     </div>
 
-    <div class="footer__rights" motionInView="fade-up">
-      <div>
-        <p class="footer__copy">&#169; {{ year }} Lotus Holidays. {{ t('footer.rights') }}</p>
-        <p class="footer__copy footer__credits">{{ t('footer.photos') }}</p>
+    <div class="lh-footer__contact-strip">
+      <div class="lh-footer__coords">
+        <a [href]="contact.mapLink" target="_blank" rel="noopener" class="lh-footer__coord">
+          <i class="ri-map-pin-line" aria-hidden="true"></i>
+          <span>{{ t('footer.location') }}</span>
+        </a>
+        <span class="lh-footer__sep" aria-hidden="true">·</span>
+        <a [href]="contact.phoneHref" class="lh-footer__coord">
+          <i class="ri-phone-line" aria-hidden="true"></i>
+          <span>{{ contact.phoneDisplay }}</span>
+        </a>
+        <span class="lh-footer__sep" aria-hidden="true">·</span>
+        <a [href]="'mailto:' + contact.email" class="lh-footer__coord">
+          <i class="ri-mail-line" aria-hidden="true"></i>
+          <span>{{ contact.email }}</span>
+        </a>
       </div>
-      <div class="footer__terms">
-        <a href="#" class="footer__terms-link">{{ t('footer.terms') }}</a>
-        <a href="#" class="footer__terms-link">{{ t('footer.privacy') }}</a>
+
+      <a routerLink="/booking" class="lh-footer__cta">
+        <span>{{ t('footer.bookCta') }}</span>
+        <i class="ri-arrow-right-line" aria-hidden="true"></i>
+      </a>
+    </div>
+
+    <div class="lh-footer__bottom">
+      <div class="lh-footer__legal">
+        <p class="lh-footer__copy">&#169; {{ year }} Lotus Holidays · {{ t('footer.rights') }}</p>
+        <p class="lh-footer__credits">{{ t('footer.photos') }}</p>
+      </div>
+      <div class="lh-footer__terms">
+        <a routerLink="/contact" class="lh-footer__terms-link">{{ t('footer.terms') }}</a>
+        <span class="lh-footer__sep" aria-hidden="true">·</span>
+        <a routerLink="/contact" class="lh-footer__terms-link">{{ t('footer.privacy') }}</a>
       </div>
     </div>
   </div>

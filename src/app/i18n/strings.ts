@@ -50,6 +50,8 @@ export const STRINGS: Record<string, [string, string]> = {
   'footer.photos': ['Photos : Dominik Ruhl (Pexels), Stephan Kelle (Unsplash)', 'Photos: Dominik Ruhl (Pexels), Stephan Kelle (Unsplash)'],
   'footer.terms': ['Conditions générales', 'Terms & conditions'],
   'footer.privacy': ['Confidentialité', 'Privacy'],
+  'footer.location': ['Twenty-Foot Rd, Grand Baie · Île Maurice', 'Twenty-Foot Rd, Grand Baie · Mauritius'],
+  'footer.bookCta': ['Réserver une activité', 'Book an experience'],
 
   // cookies
   'cookies.aria': ['Confirmation des cookies', 'Cookie consent'],

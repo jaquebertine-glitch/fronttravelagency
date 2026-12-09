@@ -179,6 +179,10 @@ export class Header implements OnInit, OnDestroy {
         this.closeProfileMenu();
         return;
       }
+      if (this.menuOpen()) {
+        this.closeMenu();
+        return;
+      }
     }
     if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
       event.preventDefault();
@@ -191,7 +195,7 @@ export class Header implements OnInit, OnDestroy {
   onDocumentClick(event: MouseEvent): void {
     if (!this.profileMenuOpen()) return;
     const target = event.target as HTMLElement | null;
-    if (!target?.closest('.nav__profile-wrap')) {
+    if (!target?.closest('.lh-header__profile-wrap')) {
       this.profileMenuOpen.set(false);
     }
   }
