@@ -87,6 +87,14 @@
         <a routerLink="/contact" class="lh-footer__terms-link">{{ t('footer.terms') }}</a>
         <span class="lh-footer__sep" aria-hidden="true">·</span>
         <a routerLink="/contact" class="lh-footer__terms-link">{{ t('footer.privacy') }}</a>
+        <span class="lh-footer__sep" aria-hidden="true">·</span>
+        <button
+          type="button"
+          class="lh-footer__terms-link lh-footer__cookie-btn"
+          (click)="openCookieModal()"
+        >
+          {{ t('footer.cookies') }}
+        </button>
       </div>
     </div>
   </div>

@@ -2,6 +2,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { CONTACT } from '../../data/contact.data';
 import { CatalogService } from '../../services/catalog.service';
+import { CookieConsentService } from '../../services/cookie-consent.service';
 import { I18n } from '../../i18n/i18n.service';
 import { MOTION_DIRECTIVES } from '../../motion/motion.directives';
 
@@ -27,9 +28,14 @@ export class Footer {
   protected readonly i18n = inject(I18n);
   protected readonly t = this.i18n.t;
   private readonly catalog = inject(CatalogService);
+  private readonly cookieConsent = inject(CookieConsentService);
   protected readonly logoOk = signal(true);
   protected readonly year = new Date().getFullYear();
   protected readonly contact = CONTACT;
+
+  protected openCookieModal(): void {
+    this.cookieConsent.open(true);
+  }
 
   protected readonly columns = computed<FooterColumn[]>(() => [
     {

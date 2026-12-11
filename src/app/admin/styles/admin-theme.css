@@ -5,7 +5,7 @@
 
 .adm-theme {
   /* Typographie */
-  --adm-font: "Jost", sans-serif;
+  --adm-font: "DM Sans", sans-serif;
   --adm-font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
   /* Grille d'espacement 8px */
