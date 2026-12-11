@@ -52,6 +52,7 @@ export class Footer {
       links: [
         { label: 'nav.home', path: '/' },
         { label: 'nav.circuits', path: '/circuits' },
+        { label: 'nav.gallery', path: '/gallery' },
         { label: 'footer.contactUs', path: '/contact' },
       ],
     },

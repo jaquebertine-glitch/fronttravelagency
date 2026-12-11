@@ -1,0 +1,321 @@
+<!--==================== HERO SPLIT ÉDITORIAL GALERIE ====================-->
+<section class="lh-gl-hero">
+  <div class="lh-container lh-gl-container">
+    <div class="lh-gl-hero__split">
+      <div class="lh-gl-hero__copy" motionStagger [motionStaggerDelay]="0.06">
+        <div class="lh-page-hero__crumb lh-gl-crumb">
+          <a routerLink="/">{{ t('nav.home') }}</a>
+          <span aria-hidden="true">/</span>
+          <span>{{ t('nav.gallery') }}</span>
+        </div>
+
+        <p class="lh-kicker">{{ t('gallery.kicker') }}</p>
+        <h1 class="lh-gl-hero__title">
+          {{ t('gallery.h1a') }}
+          <span class="lh-gl-hero__accent">{{ t('gallery.h1b') }}</span>
+        </h1>
+        <p class="lh-gl-hero__lead">{{ t('gallery.lead') }}</p>
+
+        <div class="lh-gl-hero__actions">
+          <a href="#gallery-collection" class="lh-btn lh-btn--primary" motionInteractive="button">
+            <span>{{ t('gallery.ctaExplore') }}</span>
+            <i class="ri-arrow-down-line" aria-hidden="true"></i>
+          </a>
+          <a routerLink="/booking" class="lh-btn lh-btn--outline" motionInteractive="button">
+            <span>{{ t('gallery.ctaBook') }}</span>
+          </a>
+        </div>
+      </div>
+
+      <button
+        type="button"
+        class="lh-gl-hero__visual"
+        [attr.aria-label]="l(heroPhoto.title)"
+        (click)="setCategory('all'); openLightbox(0)"
+      >
+        @if (!brokenImages()[heroPhoto.id]) {
+          <img
+            [src]="heroPhoto.image"
+            [alt]="l(heroPhoto.title)"
+            class="lh-gl-hero__img"
+            referrerPolicy="no-referrer"
+            fetchpriority="high"
+            (error)="markBroken(heroPhoto.id)"
+          >
+        } @else {
+          <div class="lh-gl-fallback">
+            <i class="ri-image-line" aria-hidden="true"></i>
+            <span>{{ l(heroPhoto.title) }}</span>
+          </div>
+        }
+        <div class="lh-gl-hero__scrim" aria-hidden="true"></div>
+        <div class="lh-gl-hero__meta">
+          <span class="lh-gl-hero__coords">{{ heroPhoto.coordinates }} · {{ l(heroPhoto.region) }}</span>
+          <strong class="lh-gl-hero__caption">{{ l(heroPhoto.title) }}</strong>
+        </div>
+      </button>
+    </div>
+
+    <!-- Barre métriques pleine largeur sous le split -->
+    <div class="lh-gl-metrics" motionInView="fade-up">
+      <div class="lh-gl-metric">
+        <span class="lh-gl-metric__val">{{ photos.length }}</span>
+        <span class="lh-gl-metric__label">{{ t('gallery.statPhotos') }}</span>
+      </div>
+      <div class="lh-gl-metric">
+        <span class="lh-gl-metric__val">4</span>
+        <span class="lh-gl-metric__label">{{ t('gallery.statThemes') }}</span>
+      </div>
+      <div class="lh-gl-metric">
+        <span class="lh-gl-metric__val">8</span>
+        <span class="lh-gl-metric__label">{{ t('gallery.statRegions') }}</span>
+      </div>
+      <div class="lh-gl-metric">
+        <span class="lh-gl-metric__val">100%</span>
+        <span class="lh-gl-metric__label">{{ t('gallery.statAuthentic') }}</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!--==================== GALERIE FILTRABLE & GRILLE ÉDITORIALE ====================-->
+<section id="gallery-collection" class="lh-section lh-gl-section">
+  <div class="lh-container lh-gl-container">
+    <div class="lh-gl-toolbar">
+      <div class="lh-gl-filters" role="tablist" [attr.aria-label]="t('gallery.filterAria')">
+        @for (cat of categories; track cat.id) {
+          <button
+            type="button"
+            class="lh-gl-filter"
+            role="tab"
+            [class.is-active]="activeCategory() === cat.id"
+            [attr.aria-selected]="activeCategory() === cat.id"
+            (click)="setCategory(cat.id)"
+          >
+            <span>{{ l(cat.label) }}</span>
+            <span class="lh-gl-filter__count">{{ categoryCount(cat.id) }}</span>
+          </button>
+        }
+      </div>
+
+      <div class="lh-gl-toolbar__right">
+        <span class="lh-gl-count">
+          {{ t('gallery.showing', { n: filteredPhotos().length }) }}
+        </span>
+
+        <div class="lh-seg lh-seg--compact" role="group" [attr.aria-label]="t('gallery.layoutAria')">
+          <button
+            type="button"
+            class="lh-seg__btn"
+            [class.is-active]="layoutMode() === 'editorial'"
+            [attr.aria-pressed]="layoutMode() === 'editorial'"
+            (click)="setLayout('editorial')"
+          >
+            <i class="ri-layout-masonry-line" aria-hidden="true"></i>
+            <span>{{ t('gallery.layoutMosaic') }}</span>
+          </button>
+          <button
+            type="button"
+            class="lh-seg__btn"
+            [class.is-active]="layoutMode() === 'grid'"
+            [attr.aria-pressed]="layoutMode() === 'grid'"
+            (click)="setLayout('grid')"
+          >
+            <i class="ri-layout-grid-line" aria-hidden="true"></i>
+            <span>{{ t('gallery.layoutGrid') }}</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div
+      class="lh-gl-grid"
+      [class.lh-gl-grid--uniform]="layoutMode() === 'grid'"
+      [class.lh-gl-grid--filtered]="layoutMode() === 'editorial' && activeCategory() !== 'all'"
+      motionStagger
+      [motionStaggerDelay]="0.04"
+    >
+      @for (photo of filteredPhotos(); track photo.id; let idx = $index) {
+        <article
+          class="lh-gl-card"
+          [class.lh-gl-card--feature]="layoutMode() === 'editorial' && activeCategory() === 'all' && photo.span === 'feature'"
+          [class.lh-gl-card--wide]="layoutMode() === 'editorial' && activeCategory() === 'all' && photo.span === 'wide'"
+          [class.lh-gl-card--tall]="layoutMode() === 'editorial' && activeCategory() === 'all' && photo.span === 'tall'"
+        >
+          <button
+            type="button"
+            class="lh-gl-card__trigger"
+            [attr.aria-label]="l(photo.title) + ' — ' + t('gallery.openPhoto')"
+            (click)="openLightbox(idx)"
+          >
+            @if (!brokenImages()[photo.id]) {
+              <img
+                [src]="photo.image"
+                [alt]="l(photo.title)"
+                class="lh-gl-card__img"
+                loading="lazy"
+                referrerPolicy="no-referrer"
+                (error)="markBroken(photo.id)"
+              >
+            } @else {
+              <div class="lh-gl-fallback">
+                <i class="ri-landscape-line" aria-hidden="true"></i>
+                <span>{{ l(photo.title) }}</span>
+              </div>
+            }
+
+            <div class="lh-gl-card__scrim" aria-hidden="true"></div>
+
+            <div class="lh-gl-card__top">
+              <span class="lh-gl-card__num">{{ formatIndex(idx) }}</span>
+              <span class="lh-gl-card__expand" aria-hidden="true">
+                <i class="ri-fullscreen-line"></i>
+              </span>
+            </div>
+
+            <div class="lh-gl-card__overlay">
+              <div class="lh-gl-card__meta">
+                <span>{{ l(photo.categoryLabel) }}</span>
+                <span aria-hidden="true">·</span>
+                <span>{{ l(photo.location) }}</span>
+              </div>
+              <h2 class="lh-gl-card__title">{{ l(photo.title) }}</h2>
+              <p class="lh-gl-card__light">{{ l(photo.lightNote) }}</p>
+            </div>
+          </button>
+        </article>
+      }
+    </div>
+  </div>
+</section>
+
+<!--==================== BANNIÈRE EXPÉRIENCE SUR MESURE ====================-->
+<section class="lh-gl-cta">
+  <div class="lh-container lh-gl-container">
+    <div class="lh-gl-cta__box" motionInView="fade-up">
+      <div class="lh-gl-cta__copy">
+        <p class="lh-kicker">{{ t('gallery.ctaKicker') }}</p>
+        <h2 class="lh-gl-cta__title">{{ t('gallery.ctaTitle') }}</h2>
+        <p class="lh-gl-cta__desc">{{ t('gallery.ctaDesc') }}</p>
+      </div>
+      <div class="lh-gl-cta__actions">
+        <a routerLink="/excursions" class="lh-btn lh-btn--outline" motionInteractive="button">
+          {{ t('gallery.ctaExcursions') }}
+        </a>
+        <a routerLink="/booking" class="lh-btn lh-btn--primary" motionInteractive="button">
+          <span>{{ t('gallery.ctaBook') }}</span>
+          <i class="ri-arrow-right-line" aria-hidden="true"></i>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!--==================== VISIONNEUSE PLEIN ÉCRAN (LIGHTBOX) ====================-->
+@if (activePhoto(); as current) {
+  <div
+    class="lh-lightbox"
+    role="dialog"
+    aria-modal="true"
+    [attr.aria-label]="l(current.title)"
+    (click)="closeLightbox()"
+  >
+    <div class="lh-lightbox__shell" (click)="$event.stopPropagation()">
+      <div class="lh-lightbox__bar">
+        <div class="lh-lightbox__meta">
+          <span class="lh-lightbox__counter">{{ activeCounter() }}</span>
+          <span aria-hidden="true">·</span>
+          <span>{{ l(current.categoryLabel) }}</span>
+          <span aria-hidden="true">·</span>
+          <span>{{ current.coordinates }}</span>
+        </div>
+
+        <button
+          type="button"
+          class="lh-lightbox__close"
+          [attr.aria-label]="t('gallery.closeLightbox')"
+          (click)="closeLightbox()"
+        >
+          <span>ESC</span>
+          <i class="ri-close-line" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <div class="lh-lightbox__main">
+        <div class="lh-lightbox__stage">
+          <button
+            type="button"
+            class="lh-lightbox__nav lh-lightbox__nav--prev"
+            [attr.aria-label]="t('gallery.prevPhoto')"
+            (click)="prevPhoto()"
+          >
+            <i class="ri-arrow-left-s-line" aria-hidden="true"></i>
+          </button>
+
+          @if (!brokenImages()[current.id]) {
+            <img
+              [src]="current.image"
+              [alt]="l(current.title)"
+              class="lh-lightbox__img"
+              referrerPolicy="no-referrer"
+              (error)="markBroken(current.id)"
+            >
+          } @else {
+            <div class="lh-gl-fallback lh-gl-fallback--lg">
+              <i class="ri-landscape-line" aria-hidden="true"></i>
+              <span>{{ l(current.title) }}</span>
+            </div>
+          }
+
+          <button
+            type="button"
+            class="lh-lightbox__nav lh-lightbox__nav--next"
+            [attr.aria-label]="t('gallery.nextPhoto')"
+            (click)="nextPhoto()"
+          >
+            <i class="ri-arrow-right-s-line" aria-hidden="true"></i>
+          </button>
+        </div>
+
+        <aside class="lh-lightbox__info">
+          <p class="lh-kicker">{{ l(current.region) }} · {{ l(current.location) }}</p>
+          <h2 class="lh-lightbox__title">{{ l(current.title) }}</h2>
+          <p class="lh-lightbox__caption">{{ l(current.caption) }}</p>
+
+          <dl class="lh-lightbox__specs">
+            <div class="lh-lightbox__spec">
+              <dt>{{ t('gallery.specCategory') }}</dt>
+              <dd>{{ l(current.categoryLabel) }}</dd>
+            </div>
+            <div class="lh-lightbox__spec">
+              <dt>{{ t('gallery.specLight') }}</dt>
+              <dd>{{ l(current.lightNote) }}</dd>
+            </div>
+            <div class="lh-lightbox__spec">
+              <dt>{{ t('gallery.specCoords') }}</dt>
+              <dd>{{ current.coordinates }}</dd>
+            </div>
+          </dl>
+
+          <div class="lh-lightbox__cta">
+            <a
+              [routerLink]="current.relatedRoute"
+              class="lh-btn lh-btn--primary"
+              (click)="closeLightbox()"
+            >
+              <span>{{ l(current.relatedLabel) }}</span>
+              <i class="ri-arrow-right-line" aria-hidden="true"></i>
+            </a>
+            <a
+              routerLink="/booking"
+              class="lh-btn lh-btn--outline lh-lightbox__book"
+              (click)="closeLightbox()"
+            >
+              {{ t('gallery.ctaBook') }}
+            </a>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+}

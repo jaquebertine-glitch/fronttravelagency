@@ -94,13 +94,15 @@ export class App {
           ? 'title.home'
           : p.startsWith('/circuits/')
             ? 'title.circuit'
-            : p.startsWith('/contact')
-              ? 'title.contact'
-              : p.startsWith('/booking')
-              ? 'title.booking'
-              : p.startsWith('/excursions/')
-              ? 'title.excursion'
-              : 'title.tours';
+            : p.startsWith('/gallery')
+              ? 'title.gallery'
+              : p.startsWith('/contact')
+                ? 'title.contact'
+                : p.startsWith('/booking')
+                  ? 'title.booking'
+                  : p.startsWith('/excursions/')
+                    ? 'title.excursion'
+                    : 'title.tours';
       const pageTitle = this.t(key);
       this.title.setTitle(pageTitle);
       this.meta.updateTag({ property: 'og:title', content: pageTitle });

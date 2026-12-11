@@ -32,6 +32,10 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/booking-page/booking-page').then((m) => m.BookingPage),
   },
   {
+    path: 'gallery',
+    loadComponent: () => import('./pages/gallery/gallery').then((m) => m.GalleryPage),
+  },
+  {
     path: 'contact',
     loadComponent: () => import('./pages/contact/contact').then((m) => m.Contact),
   },

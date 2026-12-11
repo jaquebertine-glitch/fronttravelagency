@@ -53,6 +53,7 @@ export class Header implements OnInit, OnDestroy {
     { key: 'nav.home', path: '/', exact: true },
     { key: 'nav.circuits', path: '/circuits' },
     { key: 'nav.excursions', path: '/excursions' },
+    { key: 'nav.gallery', path: '/gallery' },
     { key: 'nav.booking', path: '/booking' },
     { key: 'nav.contact', path: '/contact' },
   ];
